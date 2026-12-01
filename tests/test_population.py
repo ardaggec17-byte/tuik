@@ -183,3 +183,35 @@ def test_age_missing_toplam(fake_population: Any) -> None:
     fake_population.tables["age:0"] = html.replace("<td>TOPLAM</td>", "<td>85+</td>")
     with pytest.raises(TuikResponseError):
         tuik.population_by_age()
+
+
+def _dup_first_row(html: str) -> str:
+    start = html.index("<tr>", html.index("<tbody>"))
+    end = html.index("</tr>", start) + len("</tr>")
+    return html[:end] + html[start:end] + html[end:]
+
+
+def test_country_table_rejects_non_turkiye_level(fake_population: Any) -> None:
+    fake_population.tables[""] = fake_population.tables[""].replace(
+        "T&#xDC;RK&#x130;YE", "ANKARA", 1
+    )
+    with pytest.raises(TuikResponseError, match="Düzey"):
+        tuik.population()
+
+
+def test_country_table_rejects_duplicate_year(fake_population: Any) -> None:
+    fake_population.tables[""] = _dup_first_row(fake_population.tables[""])
+    with pytest.raises(TuikResponseError, match="[Dd]uplicate"):
+        tuik.population()
+
+
+def test_province_table_rejects_duplicate_rows(fake_population: Any) -> None:
+    fake_population.tables["Hepsi"] = _dup_first_row(fake_population.tables["Hepsi"])
+    with pytest.raises(TuikResponseError, match="[Dd]uplicate"):
+        tuik.population(province="all")
+
+
+def test_age_table_rejects_duplicate_rows(fake_population: Any) -> None:
+    fake_population.tables["age:0"] = _dup_first_row(fake_population.tables["age:0"])
+    with pytest.raises(TuikResponseError, match="[Dd]uplicate"):
+        tuik.population_by_age()

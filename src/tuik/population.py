@@ -10,7 +10,7 @@ import pandas as pd
 
 from tuik import _cache, _fetch
 from tuik._http import BASE
-from tuik._text import parse_tr_int
+from tuik._text import parse_tr_int, tr_fold
 from tuik._validate import check_age_total, check_male_female, check_provinces_sum
 from tuik.errors import TuikResponseError
 from tuik.provinces import canonical_from_tuik, resolve_provinces
@@ -64,11 +64,29 @@ def _read_table(html: str, header: list[str], what: str) -> pd.DataFrame:
     return raw
 
 
+def _reject_duplicates(keys: list[tuple[int, str]], what: str) -> None:
+    seen: set[tuple[int, str]] = set()
+    for key in keys:
+        if key in seen:
+            raise TuikResponseError(f"{what} table has duplicate rows for {key[0]} {key[1]!r}")
+        seen.add(key)
+
+
 def _parse(html: str, level: str) -> pd.DataFrame:
     raw = _read_table(html, _HEADER, "Population")
     names: dict[str, tuple[int | None, str]] = {}
     for name in raw["Düzey"].unique():
-        names[name] = (None, "Türkiye") if level == "country" else canonical_from_tuik(name)
+        if level == "country":
+            if tr_fold(name) != "turkiye":
+                raise TuikResponseError(
+                    f"Country population table has Düzey {name!r}, expected 'TÜRKİYE'"
+                )
+            names[name] = (None, "Türkiye")
+        else:
+            names[name] = canonical_from_tuik(name)
+    _reject_duplicates(
+        [(_year(y), n.strip()) for y, n in zip(raw["Yıl"], raw["Düzey"])], "Population"
+    )
     records = [
         (
             _year(y),
@@ -128,6 +146,9 @@ def population(
 
 def _parse_age(html: str) -> tuple[pd.DataFrame, dict[int, tuple[int, int, int]]]:
     raw = _read_table(html, _AGE_HEADER, "Population by age")
+    _reject_duplicates(
+        [(_year(y), g.strip()) for y, g in zip(raw["Yıl"], raw["Yaş Grubu"])], "Population by age"
+    )
     records: list[tuple[int, str, int | None, int, int, int]] = []
     totals: dict[int, tuple[int, int, int]] = {}
     for y, g, t, m, f in raw.itertuples(index=False):
