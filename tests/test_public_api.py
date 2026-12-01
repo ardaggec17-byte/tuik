@@ -10,7 +10,21 @@ def test_all_exact() -> None:
         "cite",
         "clear_cache",
         "__version__",
+        "TuikError",
+        "TuikConnectionError",
+        "TuikResponseError",
+        "ProvinceNotFoundError",
+        "TuikDataWarning",
     ]
+
+
+def test_errors_are_the_same_classes() -> None:
+    from tuik import errors
+
+    for name in ("TuikError", "TuikConnectionError", "TuikResponseError"):
+        assert getattr(tuik, name) is getattr(errors, name)
+    assert tuik.ProvinceNotFoundError is errors.ProvinceNotFoundError
+    assert tuik.TuikDataWarning is errors.TuikDataWarning
 
 
 def test_all_names_resolve() -> None:

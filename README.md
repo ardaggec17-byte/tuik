@@ -128,6 +128,7 @@ Every result carries provenance in `df.attrs` (`source`, `source_url`, `retrieve
 - Provinces are historical: 62 in 1927, 73 in 1990, 81 from 2000. Old names are mapped to today's provinces (e.g. İçel to Mersin); abolished units keep TÜİK's name with an empty `province_code`.
 - The source itself is inconsistent in places (for example the 1960 Amasya figures). The package does not correct or hide such data; it emits a `TuikDataWarning` for unexpected inconsistencies, and known exceptions are listed in the code. Structural changes in TÜİK's responses raise `TuikResponseError`.
 - Data is downloaded from TÜİK's population portal at use time; no TÜİK statistics are bundled.
+- Errors and warnings: `TuikError` (base), `TuikConnectionError`, `TuikResponseError`, `ProvinceNotFoundError` and `TuikDataWarning` can be imported directly from `tuik`, e.g. `from tuik import TuikResponseError`.
 
 ## Citing
 
