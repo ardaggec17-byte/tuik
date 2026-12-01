@@ -56,7 +56,7 @@ class NipClient:
                 self._wait(attempt - 1)
             try:
                 resp = self._session.request(method, url, data=data, timeout=TIMEOUT)
-            except (requests.ConnectionError, requests.Timeout) as exc:
+            except requests.RequestException as exc:
                 last = exc
                 continue
             if resp.status_code >= 500:
@@ -64,6 +64,8 @@ class NipClient:
                 continue
             if resp.status_code >= 400:
                 raise _bad(url, f"HTTP {resp.status_code}")
+            if "charset" not in resp.headers.get("Content-Type", "").lower():
+                resp.encoding = "utf-8"
             return resp.text
         raise TuikConnectionError(f"Could not reach {url} after {self._retries} attempts: {last}")
 

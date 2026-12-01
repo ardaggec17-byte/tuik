@@ -146,3 +146,37 @@ def test_progress_env_disables(rsps, monkeypatch):
     rsps.get(MIGRATION_PAGE, body="")
     rsps.post(MIGRATION_URL, json={"recordsTotal": 1, "data": [{"a": 1}]})
     assert _client().fetch_migration() == [{"a": 1}]
+
+
+def test_chunked_error_retried(rsps):
+    rsps.get(TABLE_PAGE, body="")
+    rsps.post(INFO_URL, body=requests.exceptions.ChunkedEncodingError("cut"))
+    rsps.post(INFO_URL, body="<table></table>")
+    assert "<table" in _client().fetch_table("CinsiyeteGoreNufus")
+    assert sum(1 for c in rsps.calls if c.request.method == "POST") == 2
+
+
+def test_timeout_retried(rsps):
+    rsps.get(TABLE_PAGE, body="")
+    rsps.post(INFO_URL, body=requests.Timeout("slow"))
+    rsps.post(INFO_URL, body="<table></table>")
+    assert "<table" in _client().fetch_table("CinsiyeteGoreNufus")
+
+
+def test_persistent_5xx_gives_up(rsps):
+    rsps.get(TABLE_PAGE, body="")
+    for _ in range(5):
+        rsps.post(INFO_URL, status=500)
+    with pytest.raises(TuikConnectionError):
+        _client().fetch_table("CinsiyeteGoreNufus")
+    assert sum(1 for c in rsps.calls if c.request.method == "POST") == 5
+
+
+def test_no_charset_decodes_utf8(rsps):
+    rsps.get(TABLE_PAGE, body="")
+    rsps.post(
+        INFO_URL,
+        body="<table><th>Yıl</th></table>".encode(),
+        content_type="text/html",
+    )
+    assert "Yıl" in _client().fetch_table("CinsiyeteGoreNufus")
