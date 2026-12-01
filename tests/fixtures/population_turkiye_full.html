@@ -1,0 +1,95 @@
+<div class="col-sm-12 table-responsive">
+    <table data-name="tableCiGoNu" class="table table-separate table-hover text-center tableCustomCss" id="tableCiGoNu" aria-hidden="true">
+        <thead>
+            <tr role="row">
+                <th scope="col">Yıl</th>
+                <th scope="col" class="tableCiGoNuDuzey">Düzey</th>
+                <th scope="col">Toplam Nüfus</th>
+                <th scope="col">Erkek Nüfus</th>
+                <th scope="col">Kadın Nüfus</th>
+            </tr>
+        </thead>
+        <tbody>
+<tr>
+                        <td>2025</td>
+                        <td>T&#xDC;RK&#x130;YE</td>
+                        <td>86.092.168</td>
+                        <td>43.059.434</td>
+                        <td>43.032.734</td>
+                    </tr>
+<tr>
+                        <td>2024</td>
+                        <td>T&#xDC;RK&#x130;YE</td>
+                        <td>85.664.944</td>
+                        <td>42.853.110</td>
+                        <td>42.811.834</td>
+                    </tr>
+<tr>
+                        <td>1990</td>
+                        <td>T&#xDC;RK&#x130;YE</td>
+                        <td>56.473.035</td>
+                        <td>28.607.047</td>
+                        <td>27.865.988</td>
+                    </tr>
+<tr>
+                        <td>1927</td>
+                        <td>T&#xDC;RK&#x130;YE</td>
+                        <td>13.648.270</td>
+                        <td>6.563.879</td>
+                        <td>7.084.391</td>
+                    </tr>
+</tbody>
+    </table>
+    <p style="font-size: 12px; font-style: italic;">Kaynak: Genel Nüfus Sayımı sonuçları, 1927-2000 ve  Adrese Dayalı Nüfus Kayıt Sistemi sonuçları, 2007-2025</p>
+</div>
+
+<script>
+    $(document).ready(function () {
+
+        var duzey = $("#tableDuzey").val();
+        if (duzey === "TÜRKİYE") {
+            $(".tableCiGoNuDuzey").html("Düzey")
+        }
+        else {
+            $(".tableCiGoNuDuzey").html("İl")
+        }
+
+        $('#tableCiGoNu').DataTable(
+            {
+                responsive: true,
+                dom: "<'row tableTopRow'<'col-sm-12 col-md-4 tableFilter'f><'col-sm-12 col-md-4 tableLength'l><'col-sm-12 col-md-4 tableButtons'B>>" +
+                    "<'row tableMiddleRow'<'col-sm-12 tableTable'tr>>" +
+                    "<'row tableBottomRow'<'col-sm-12 col-md-5 tableInfo'i><'col-sm-12 col-md-7 tablePaging'p>>",
+                buttons: [],
+                language: {
+                    //url: "../datatable.turkish.json",
+                    "url": "//cdn.datatables.net/plug-ins/1.12.1/i18n/tr.json"
+                },
+                order: [],
+                paging: true,
+                "pageLength": 10,
+                "lengthMenu": [[10, 30, 50, 100, -1], [10, 30, 50, 100, "Hepsi"]],
+                scrollY: 425,
+                "sScrollX": "100%",
+                "sScrollXInner": "100%",
+                "bScrollCollapse": true,
+                "columnDefs": [
+                    { "type": "turkish", "targets": 1 },
+                    { "type": "formatted-num", "targets": 2 },
+                    { "type": "formatted-num", "targets": 3 },
+                    { "type": "formatted-num", "targets": 4 },
+                ],
+                initComplete: function () {
+                    $('#tableCiGoNu_wrapper .dt-buttons').html(`
+					    <a target="_blank" class="customDatatableAnchorExcel" rel="noopener noreferrer" href="Export/ExportExcel?name=CinsiyeteGoreNufus&value=">
+							<i class="fa-solid fa-file-excel customDatatableExcel"></i>
+						</a>
+						<a target="_blank" rel="noopener noreferrer" href="Export/ExportPdf?name=CinsiyeteGoreNufus&value=">
+							<i class="fa-solid fa-file-pdf customDatatablePdf"></i>
+						</a>
+					`);
+                }
+            }
+        );
+    });
+</script>
