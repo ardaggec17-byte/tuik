@@ -23,3 +23,20 @@ TÜİK's endpoints are undocumented and can change without notice. If you see a
 `TuikResponseError`, or a `TuikDataWarning` that is not already a known exception,
 please open an issue with the full error message, the function call you made and
 the package version (`tuik.__version__`).
+
+## Releasing
+
+Releases are published to PyPI by `.github/workflows/release.yml` using Trusted Publishing
+(no API token). One-time setup on PyPI (Publishing > Add a trusted publisher):
+
+- Owner: `ardaggec17-byte`
+- Repository: `tuik`
+- Workflow: `release.yml`
+- Environment: `pypi`
+
+To release:
+
+1. Bump the version in `src/tuik/_version.py`.
+2. Update `CHANGELOG.md` and set `date-released` in `CITATION.cff`.
+3. Commit, then tag: `git tag vX.Y.Z`.
+4. Push the commit and the tag: `git push && git push origin vX.Y.Z`.
