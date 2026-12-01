@@ -128,6 +128,7 @@ Her sonuç, kaynak bilgisini `df.attrs` içinde taşır (`source`, `source_url`,
 - İl yapısı tarihîdir: 1927'de 62, 1990'da 73, 2000'den itibaren 81 il. Eski adlar bugünkü illerle eşlenir (örneğin İçel, Mersin olur); kaldırılmış birimler TÜİK'teki adıyla ve boş `province_code` ile tutulur.
 - Kaynağın kendisi bazı yerlerde tutarsızdır (örneğin 1960 Amasya rakamları). Paket bu verileri düzeltmez ya da gizlemez; beklenmeyen tutarsızlıklarda `TuikDataWarning` uyarısı verir, bilinen istisnalar kodda listelenir. TÜİK yanıtlarında yapısal bir değişiklik olursa `TuikResponseError` fırlatılır.
 - Veri, kullanım anında TÜİK'in nüfus portalından indirilir; pakete TÜİK istatistiği gömülü değildir.
+- Hatalar ve uyarılar: `TuikError` (temel sınıf), `TuikConnectionError`, `TuikResponseError`, `ProvinceNotFoundError` ve `TuikDataWarning` doğrudan `tuik` paketinden içe aktarılabilir, örneğin `from tuik import TuikResponseError`.
 
 ## Atıf
 

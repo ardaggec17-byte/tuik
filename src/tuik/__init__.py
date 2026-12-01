@@ -3,6 +3,13 @@
 from tuik import _cache
 from tuik._version import __version__
 from tuik.cite import cite
+from tuik.errors import (
+    ProvinceNotFoundError,
+    TuikConnectionError,
+    TuikDataWarning,
+    TuikError,
+    TuikResponseError,
+)
 from tuik.migration import migration
 from tuik.population import population, population_by_age
 from tuik.provinces import provinces
@@ -21,4 +28,9 @@ __all__ = [  # noqa: RUF022 - order is part of the documented public API
     "cite",
     "clear_cache",
     "__version__",
+    "TuikError",
+    "TuikConnectionError",
+    "TuikResponseError",
+    "ProvinceNotFoundError",
+    "TuikDataWarning",
 ]
