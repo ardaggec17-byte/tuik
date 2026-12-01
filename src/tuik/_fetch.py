@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import numbers
-import warnings
 from collections.abc import Callable, Iterable
 from datetime import datetime, timezone
 from typing import TypeVar
@@ -13,6 +12,7 @@ import pandas as pd
 from tuik import _cache
 from tuik._http import NipClient
 from tuik._version import __version__
+from tuik._warn import warn
 from tuik.errors import TuikConnectionError
 
 _SOURCE = "TÜİK – Nüfus İstatistikleri Portalı"
@@ -49,10 +49,9 @@ def get_raw(
     except TuikConnectionError:
         if entry is None:
             raise
-        warnings.warn(
+        warn(
             f"Could not reach TÜİK; using cached data from {entry.retrieved_at.date().isoformat()}",
             UserWarning,
-            stacklevel=2,
         )
         return entry.payload, entry.retrieved_at
     if validate is not None:
@@ -61,7 +60,7 @@ def get_raw(
     try:
         _cache.write(key, payload, retrieved_at)
     except (OSError, ValueError) as exc:
-        warnings.warn(f"could not write cache: {exc}", UserWarning, stacklevel=2)
+        warn(f"could not write cache: {exc}", UserWarning)
     return payload, retrieved_at
 
 

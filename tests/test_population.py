@@ -233,3 +233,10 @@ def test_bad_payloads_not_cached(fake_population: Any) -> None:
     with pytest.raises(TuikResponseError):
         tuik.population_by_age()
     assert _cache.read("population-age") is None
+
+
+def test_population_warning_points_at_caller(fake_population: Any) -> None:
+    fake_population.tables[""] = fake_population.tables[""].replace("43.059.434", "43.059.435", 1)
+    with pytest.warns(TuikDataWarning) as rec:
+        tuik.population()
+    assert rec[0].filename == __file__

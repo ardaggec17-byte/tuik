@@ -132,3 +132,10 @@ def test_known_exception_and_new_violation_together():
     with pytest.warns(TuikDataWarning) as rec:
         assert check_male_female(df) == [(2024, "Ankara")]
     assert "Amasya" not in str(rec[0].message)
+
+
+def test_migration_label_uses_names_mapping():
+    rows = [_mig(2020, 1, 2, 5, 7), _mig(2020, 2, 1, 9, 9)]
+    with pytest.warns(TuikDataWarning, match="2020 Adana→Adıyaman"):
+        res = check_migration_symmetry(rows, {1: "Adana", 2: "Adıyaman"})
+    assert res == [(2020, "Adana→Adıyaman")]

@@ -124,7 +124,9 @@ def migration(
         _load,
         refresh=refresh,
     )
-    check_migration_symmetry(rows)
+    names = dict(zip(df["origin_code"].tolist(), df["origin"].tolist()))
+    names.update(zip(df["destination_code"].tolist(), df["destination"].tolist()))
+    check_migration_symmetry(rows, names)
 
     df = _fetch.filter_years(df, year)
     if format == "matrix":
