@@ -152,3 +152,12 @@ def test_fixture_is_complete(migration_rows: Any) -> None:
 
     df = _parse(migration_rows)
     assert df.groupby("year").size().tolist() == [6, 6]
+
+
+def test_bad_payload_not_cached(fake_migration: Any) -> None:
+    from tuik import _cache
+
+    fake_migration.rows.append(dict(fake_migration.rows[0]))
+    with pytest.raises(TuikResponseError):
+        tuik.migration()
+    assert _cache.read("migration") is None

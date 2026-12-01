@@ -90,6 +90,14 @@ def _check_complete(df: pd.DataFrame) -> None:
             )
 
 
+def _load(payload: str) -> tuple[list[dict[str, Any]], pd.DataFrame]:
+    try:
+        rows = json.loads(payload)
+    except ValueError:
+        raise TuikResponseError("Migration payload is not valid JSON") from None
+    return rows, _parse(rows)
+
+
 def migration(
     year: None | int | Iterable[int] = None,
     origin: None | str | int | Iterable[str | int] = None,
@@ -110,13 +118,12 @@ def migration(
     origins = resolve_provinces(origin)
     destinations = resolve_provinces(destination)
 
-    payload, retrieved_at = _fetch.get_raw(
+    (rows, df), retrieved_at = _fetch.get_parsed(
         "migration",
         lambda: json.dumps(_fetch._client().fetch_migration(), ensure_ascii=False),
+        _load,
         refresh=refresh,
     )
-    rows = json.loads(payload)
-    df = _parse(rows)
     check_migration_symmetry(rows)
 
     df = _fetch.filter_years(df, year)

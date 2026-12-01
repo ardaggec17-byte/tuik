@@ -118,3 +118,50 @@ def test_client_is_lazy_singleton(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(_fetch, "_CLIENT", None)
     a = _fetch._client()
     assert _fetch._client() is a
+
+
+def _reject(payload: str) -> None:
+    raise TuikResponseError(f"bad payload {payload!r}")
+
+
+def test_invalid_download_not_cached(tmp_cache: Any) -> None:
+    with pytest.raises(TuikResponseError):
+        get_raw("k", lambda: "bad", validate=_reject)
+    assert _cache.read("k") is None
+
+
+def test_invalid_download_keeps_existing_cache(tmp_cache: Any) -> None:
+    old = datetime.now(timezone.utc) - timedelta(days=30)
+    _cache.write("k", "good", old)
+    with pytest.raises(TuikResponseError):
+        get_raw("k", lambda: "bad", validate=_reject)
+    entry = _cache.read("k")
+    assert entry is not None and entry.payload == "good" and entry.retrieved_at == old
+    _cache.write("k", "good", datetime.now(timezone.utc))
+    with pytest.raises(TuikResponseError):
+        get_raw("k", lambda: "bad", refresh=True, validate=_reject)
+    entry = _cache.read("k")
+    assert entry is not None and entry.payload == "good"
+
+
+def test_validate_runs_on_download_only(tmp_cache: Any) -> None:
+    seen: list[str] = []
+    get_raw("k", lambda: "new", validate=seen.append)
+    assert seen == ["new"]
+    entry = _cache.read("k")
+    assert entry is not None and entry.payload == "new"
+    get_raw("k", lambda: "newer", validate=seen.append)
+    assert seen == ["new"]
+
+
+def test_get_parsed_parses_once(tmp_cache: Any) -> None:
+    calls: list[str] = []
+
+    def parse(p: str) -> int:
+        calls.append(p)
+        return len(p)
+
+    value, _ = _fetch.get_parsed("k", lambda: "abc", parse)
+    assert value == 3 and calls == ["abc"]
+    value, _ = _fetch.get_parsed("k", lambda: "abcdef", parse)
+    assert value == 3 and calls == ["abc", "abc"]

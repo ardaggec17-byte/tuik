@@ -127,10 +127,12 @@ def population(
         key, value, level = _COUNTRY_KEY, "", "country"
     else:
         key, value, level = _PROVINCE_KEY, "Hepsi", "province"
-    payload, retrieved_at = _fetch.get_raw(
-        key, lambda: _fetch._client().fetch_table(_PAGE, value), refresh=refresh
+    df, retrieved_at = _fetch.get_parsed(
+        key,
+        lambda: _fetch._client().fetch_table(_PAGE, value),
+        lambda html: _parse(html, level),
+        refresh=refresh,
     )
-    df = _parse(payload, level)
     check_male_female(df)
     if not country:
         cached = _cache.read(_COUNTRY_KEY)
@@ -183,12 +185,12 @@ def population_by_age(
     group is kept as ``age_group="unknown"`` (``age_min`` missing) and sorted
     last within its year; all-zero unknown rows are dropped.
     """
-    payload, retrieved_at = _fetch.get_raw(
+    (df, totals), retrieved_at = _fetch.get_parsed(
         _AGE_KEY,
         lambda: _fetch._client().fetch_table(_AGE_PAGE, "0"),
+        _parse_age,
         refresh=refresh,
     )
-    df, totals = _parse_age(payload)
     check_age_total(df, totals)
     df = _fetch.filter_years(df, year)
     df = df.sort_values(["year", "age_min"], na_position="last")
