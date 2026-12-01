@@ -88,8 +88,9 @@ def check_migration_symmetry(raw_rows: list[dict[str, Any]]) -> list[tuple[int, 
         reverse = index.get((year, veren, alan))
         if reverse is not None and int(row["VerdigiGoc"]) == int(reverse["AldigiGoc"]):
             continue
-        # report each unordered pair once, keyed by the smaller (alan, veren) direction
+        # report each unordered pair once, labelled from the lower-code veren
+        # direction (or the only row present) so output ignores row order
         key = (year, min(alan, veren), max(alan, veren))
-        if key not in found:
-            found[key] = (year, f"{row['VerenIlAdi']}→{row['AlanIlAdi']}")
+        canonical = row if reverse is None or veren < alan else reverse
+        found[key] = (year, f"{canonical['VerenIlAdi']}→{canonical['AlanIlAdi']}")
     return _report("migration_symmetry", list(found.values()))

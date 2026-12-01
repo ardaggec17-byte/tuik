@@ -106,3 +106,29 @@ def test_age_total():
     assert _silent(check_age_total, groups, {2020: (7, 3, 4)}) == []
     with pytest.warns(TuikDataWarning, match="age_total"):
         assert check_age_total(groups, {2020: (7, 3, 5)}) == [(2020, "Türkiye")]
+
+
+def test_migration_label_independent_of_row_order():
+    rows = [_mig(2020, 1, 2, 5, 7), _mig(2020, 2, 1, 9, 9)]
+    with pytest.warns(TuikDataWarning):
+        fwd = check_migration_symmetry(rows)
+    with pytest.warns(TuikDataWarning):
+        rev = check_migration_symmetry(rows[::-1])
+    assert fwd == rev
+    assert len(fwd) == 1
+    assert fwd[0][1] == "P1→P2"  # row with veren code 1 < alan code 2
+
+
+def test_known_exception_and_new_violation_together():
+    df = pd.DataFrame(
+        {
+            "year": [1960, 2024],
+            "province": ["Amasya", "Ankara"],
+            "total": [257281, 10],
+            "male": [124227, 4],
+            "female": [113516, 5],
+        }
+    )
+    with pytest.warns(TuikDataWarning) as rec:
+        assert check_male_female(df) == [(2024, "Ankara")]
+    assert "Amasya" not in str(rec[0].message)
