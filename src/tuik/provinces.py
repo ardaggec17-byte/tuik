@@ -1,0 +1,99 @@
+"""Province reference data (81 provinces) and name/code resolution."""
+
+from __future__ import annotations
+
+import difflib
+from collections.abc import Iterable
+from importlib import resources
+from io import StringIO
+
+import pandas as pd
+
+from tuik._text import tr_fold
+from tuik.errors import ProvinceNotFoundError, TuikResponseError
+
+__all__ = ["provinces"]
+
+
+def _read_csv(name: str, **kwargs: object) -> pd.DataFrame:
+    text = resources.files("tuik").joinpath("data", name).read_text(encoding="utf-8")
+    return pd.read_csv(StringIO(text), keep_default_na=False, **kwargs)  # type: ignore[call-overload,no-any-return]
+
+
+def _key(s: str) -> str:
+    """Matching key: folded and with all whitespace removed."""
+    return tr_fold(s).replace(" ", "")
+
+
+_TABLE = _read_csv("provinces.csv", dtype={"nuts1": str, "nuts2": str, "nuts3": str})
+_BY_KEY: dict[str, int] = {_key(n): int(c) for c, n in zip(_TABLE["code"], _TABLE["name"])}
+_BY_KEY.update({_key(n): int(c) for c, n in zip(_TABLE["code"], _TABLE["name_upper"])})
+_NAME_BY_CODE: dict[int, str] = {int(c): n for c, n in zip(_TABLE["code"], _TABLE["name"])}
+_HIST = _read_csv("historical.csv", dtype=str)
+_HISTORICAL: dict[str, tuple[int | None, str]] = {
+    _key(raw): (int(code) if code else None, name)
+    for raw, code, name in zip(_HIST["raw"], _HIST["code"], _HIST["name"])
+}
+
+
+def provinces() -> pd.DataFrame:
+    """Return the 81 provinces with plate code, names and NUTS (İBBS) codes.
+
+    Columns: ``code`` (int plate code), ``name`` (display name), ``name_upper``
+    (TÜİK's uppercase spelling), ``nuts1``, ``nuts2``, ``nuts3``.
+    """
+    return _TABLE.copy()
+
+
+def _not_found(value: object) -> ProvinceNotFoundError:
+    msg = f"Unknown province {value!r}."
+    if isinstance(value, str):
+        key = _key(value)
+        names = {_key(n): n for n in _NAME_BY_CODE.values()}
+        close = difflib.get_close_matches(key, list(names), n=3, cutoff=0.6)
+        if close:
+            msg += " Did you mean: " + ", ".join(names[k] for k in close) + "?"
+    else:
+        msg += " Plate codes run from 1 to 81."
+    return ProvinceNotFoundError(msg)
+
+
+def resolve_province(value: str | int) -> int:
+    """Resolve a province name (any case, with or without diacritics) or plate code."""
+    if isinstance(value, bool):
+        raise _not_found(value)
+    if isinstance(value, int):
+        if value in _NAME_BY_CODE:
+            return value
+        raise _not_found(value)
+    text = value.strip()
+    if text.isdigit():
+        return resolve_province(int(text))
+    code = _BY_KEY.get(_key(text))
+    if code is None:
+        raise _not_found(value)
+    return code
+
+
+def resolve_provinces(value: None | str | int | Iterable[str | int]) -> list[int] | None:
+    """Resolve a single province or an iterable of provinces; ``None`` passes through."""
+    if value is None:
+        return None
+    if isinstance(value, (str, int)):
+        return [resolve_province(value)]
+    return [resolve_province(v) for v in value]
+
+
+def canonical_from_tuik(raw: str) -> tuple[int | None, str]:
+    """Map a TÜİK province spelling to ``(plate code, display name)``.
+
+    Historical spellings map to their current province; abolished units yield
+    ``(None, name)``. Unknown spellings raise ``TuikResponseError``.
+    """
+    key = _key(raw)
+    if key in _HISTORICAL:
+        return _HISTORICAL[key]
+    code = _BY_KEY.get(key)
+    if code is None:
+        raise TuikResponseError(f"Unrecognised province name in TÜİK response: {raw!r}")
+    return code, _NAME_BY_CODE[code]

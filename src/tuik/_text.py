@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 import re
+import unicodedata
 
 _INT_RE = re.compile(r"[0-9]{1,3}(\.[0-9]{3})*")
-_FOLD_TABLE = str.maketrans("ığüşöç", "igusoc")
+_FOLD_TABLE = str.maketrans("ığüşöçâîû", "igusocaiu")
 
 
 def _lower_tr(s: str) -> str:
@@ -17,7 +18,7 @@ def tr_fold(s: str) -> str:
 
     For matching only; the result is not meant for display.
     """
-    folded = _lower_tr(s).translate(_FOLD_TABLE)
+    folded = _lower_tr(unicodedata.normalize("NFC", s)).translate(_FOLD_TABLE)
     return " ".join(folded.split())
 
 

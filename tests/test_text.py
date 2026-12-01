@@ -40,3 +40,10 @@ def test_parse_tr_int() -> None:
     for bad in ["", "-", "2,5", "abc"]:
         with pytest.raises(ValueError):
             parse_tr_int(bad)
+
+
+def test_tr_fold_circumflex_and_nfd() -> None:
+    import unicodedata
+
+    assert tr_fold("Elâzığ") == "elazig"
+    assert tr_fold(unicodedata.normalize("NFD", "İstanbul")) == "istanbul"
