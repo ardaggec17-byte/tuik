@@ -38,3 +38,30 @@ def fake_migration(
     client = FakeClient(migration_rows)
     monkeypatch.setattr("tuik._fetch._client", lambda: client)
     return client
+
+
+_FIXTURES = Path(__file__).parent / "fixtures"
+
+
+class FakeTableClient:
+    """Fake ``NipClient`` exposing ``fetch_table`` backed by HTML fixtures."""
+
+    def __init__(self, tables: dict[str, str]) -> None:
+        self.tables = tables
+        self.calls: list[tuple[str, str]] = []
+
+    def fetch_table(self, page: str, value: str = "") -> str:
+        self.calls.append((page, value))
+        return self.tables[value]
+
+
+@pytest.fixture
+def fake_population(tmp_cache: Path, monkeypatch: pytest.MonkeyPatch) -> FakeTableClient:
+    client = FakeTableClient(
+        {
+            "": (_FIXTURES / "population_turkiye_full.html").read_text(encoding="utf-8"),
+            "Hepsi": (_FIXTURES / "population_hepsi.html").read_text(encoding="utf-8"),
+        }
+    )
+    monkeypatch.setattr("tuik._fetch._client", lambda: client)
+    return client
