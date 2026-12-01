@@ -1,0 +1,120 @@
+from datetime import datetime, timedelta, timezone
+from typing import Any
+from unittest.mock import Mock
+
+import pandas as pd
+import pytest
+
+from tuik import _cache, _fetch
+from tuik._fetch import attach_attrs, filter_years, get_raw
+from tuik.errors import TuikConnectionError, TuikResponseError
+
+
+def _boom() -> str:
+    raise TuikConnectionError("x")
+
+
+def test_fresh_cache_skips_download(tmp_cache: Any) -> None:
+    stamp = datetime.now(timezone.utc) - timedelta(days=1)
+    _cache.write("k", "cached", stamp)
+    dl = Mock(return_value="new")
+    payload, at = get_raw("k", dl)
+    assert payload == "cached"
+    assert at == stamp
+    dl.assert_not_called()
+
+
+def test_miss_downloads_and_writes(tmp_cache: Any) -> None:
+    before = datetime.now(timezone.utc)
+    payload, at = get_raw("k", lambda: "new")
+    assert payload == "new"
+    assert at.tzinfo is not None and at >= before
+    entry = _cache.read("k")
+    assert entry is not None and entry.payload == "new"
+
+
+def test_refresh_forces_download(tmp_cache: Any) -> None:
+    _cache.write("k", "cached", datetime.now(timezone.utc))
+    dl = Mock(return_value="new")
+    payload, _ = get_raw("k", dl, refresh=True)
+    assert payload == "new"
+    dl.assert_called_once()
+    entry = _cache.read("k")
+    assert entry is not None and entry.payload == "new"
+
+
+def test_stale_cache_offline_warns(tmp_cache: Any) -> None:
+    old = datetime.now(timezone.utc) - timedelta(days=30)
+    _cache.write("k", "old", old)
+    with pytest.warns(UserWarning, match="using cached data") as rec:
+        payload, at = get_raw("k", _boom)
+    assert payload == "old"
+    assert at == old
+    assert str(rec[0].message).startswith(
+        f"Could not reach TÜİK; using cached data from {old.date().isoformat()}"
+    )
+
+
+def test_offline_no_cache_raises(tmp_cache: Any) -> None:
+    with pytest.raises(TuikConnectionError):
+        get_raw("k", _boom)
+
+
+def test_response_error_not_masked_by_cache(tmp_cache: Any) -> None:
+    _cache.write("k", "old", datetime.now(timezone.utc) - timedelta(days=30))
+
+    def bad() -> str:
+        raise TuikResponseError("changed")
+
+    with pytest.raises(TuikResponseError):
+        get_raw("k", bad)
+
+
+def test_cache_write_failure_warns_and_returns(
+    tmp_cache: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def deny(*a: Any, **k: Any) -> None:
+        raise PermissionError("nope")
+
+    monkeypatch.setattr(_cache, "write", deny)
+    with pytest.warns(UserWarning, match="could not write cache"):
+        payload, _ = get_raw("k", lambda: "new")
+    assert payload == "new"
+
+
+def test_filter_years() -> None:
+    df = pd.DataFrame({"year": [1990, 2000, 2007, 2008]})
+    assert filter_years(df, None) is df
+    assert filter_years(df, range(2000, 2008)).year.tolist() == [2000, 2007]
+    out = filter_years(df, 2008)
+    assert out.year.tolist() == [2008]
+    assert out.index.tolist() == [0]
+    assert filter_years(df, [1990, 2008, 1850]).year.tolist() == [1990, 2008]
+    with pytest.raises(ValueError, match=r"Available years: \[1990, 2000, 2007, 2008\]"):
+        filter_years(df, 1995)
+    with pytest.raises(ValueError, match=r"No data for year\(s\) \[1995, 1996\]"):
+        filter_years(df, [1996, 1995])
+
+
+def test_filter_years_rejects_bad_types() -> None:
+    df = pd.DataFrame({"year": [2000]})
+    for bad in (True, "2000", [2000, "x"], [True], 2000.0):
+        with pytest.raises(TypeError):
+            filter_years(df, bad)  # type: ignore[arg-type]
+
+
+def test_attach_attrs() -> None:
+    df = pd.DataFrame({"a": [1]})
+    at = datetime(2026, 12, 2, 10, 0, tzinfo=timezone.utc)
+    out = attach_attrs(df, "https://example.org", at)
+    assert out is df
+    assert df.attrs["source"] == "TÜİK – Nüfus İstatistikleri Portalı"
+    assert df.attrs["source_url"] == "https://example.org"
+    assert df.attrs["retrieved_at"] == "2026-12-02T10:00:00+00:00"
+    assert df.attrs["tuik_version"] == "0.1.0"
+
+
+def test_client_is_lazy_singleton(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(_fetch, "_CLIENT", None)
+    a = _fetch._client()
+    assert _fetch._client() is a
