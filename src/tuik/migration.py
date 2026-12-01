@@ -113,7 +113,7 @@ def migration(
     """
     if format not in ("long", "matrix"):
         raise ValueError("format must be 'long' or 'matrix'")
-    if format == "matrix" and not _is_int(year):
+    if format == "matrix" and not _fetch.is_int(year):
         raise ValueError("format='matrix' requires a single year (an int)")
     origins = resolve_provinces(origin)
     destinations = resolve_provinces(destination)

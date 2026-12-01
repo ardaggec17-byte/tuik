@@ -88,3 +88,29 @@ def test_canonical_from_tuik():
     assert canonical_from_tuik("BAYAZIT") == (None, "Bayazıt")
     with pytest.raises(TuikResponseError):
         canonical_from_tuik("ATLANTİS")
+
+
+def test_resolve_numpy_integer():
+    import numpy as np
+
+    assert resolve_province(np.int64(34)) == 34
+    assert type(resolve_province(np.int64(34))) is int
+    assert resolve_provinces(np.int64(6)) == [6]
+    assert resolve_provinces(np.array([6, 34])) == [6, 34]
+
+
+@pytest.mark.parametrize("v", [6.0, None, b"06", 6.5])
+def test_resolve_rejects_other_types(v):
+    with pytest.raises(TypeError, match="plate code"):
+        resolve_province(v)
+
+
+def test_resolve_rejects_bool():
+    with pytest.raises(ProvinceNotFoundError):
+        resolve_province(True)
+
+
+@pytest.mark.parametrize("v", ["²", "٣", "①"])
+def test_resolve_non_ascii_digits(v):
+    with pytest.raises(ProvinceNotFoundError):
+        resolve_province(v)
