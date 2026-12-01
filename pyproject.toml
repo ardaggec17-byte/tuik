@@ -20,7 +20,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest", "responses", "ruff", "mypy", "pandas-stubs", "types-requests"]
+dev = ["pytest", "responses", "ruff", "mypy", "pandas-stubs", "types-requests", "types-tqdm"]
 
 [project.urls]
 Homepage = "https://github.com/ardaggec17-byte/tuik"

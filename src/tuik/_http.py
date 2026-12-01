@@ -1,0 +1,130 @@
+"""Polite HTTP client for the TÜİK population portal (nip.tuik.gov.tr)."""
+
+import json
+import os
+import time
+from typing import Any
+
+import requests
+from tqdm import tqdm
+
+from tuik._version import __version__
+from tuik.errors import TuikConnectionError, TuikResponseError
+
+BASE = "https://nip.tuik.gov.tr"
+MIGRATION_PAGE = BASE + "/?value=IllerArasiGoc"
+MIGRATION_URL = BASE + "/Home/IlYilIcGocIllerArasiForTable"
+INFO_URL = BASE + "/Home/GetInformation"
+PAGE_SIZE = 10000
+TIMEOUT = (10, 180)
+USER_AGENT = f"tuik-python/{__version__} (+https://github.com/ardaggec17-byte/tuik)"
+_ISSUES = "TÜİK may have changed this service; please open an issue at https://github.com/ardaggec17-byte/tuik/issues"
+
+
+def _bad(url: str, problem: str) -> TuikResponseError:
+    return TuikResponseError(f"{problem} (from {url}). {_ISSUES}")
+
+
+class NipClient:
+    """Sequential, retrying client; never issues parallel requests."""
+
+    def __init__(
+        self,
+        session: requests.Session | None = None,
+        retries: int = 5,
+        page_delay: float = 1.0,
+        backoff: tuple[float, ...] = (1, 2, 4, 8),
+    ) -> None:
+        self._session = session or requests.Session()
+        self._session.headers.update(
+            {"X-Requested-With": "XMLHttpRequest", "User-Agent": USER_AGENT}
+        )
+        self._retries = max(1, retries)
+        self._page_delay = page_delay
+        self._backoff = backoff
+        self._visited: set[str] = set()
+
+    def _wait(self, attempt: int) -> None:
+        if not self._backoff:
+            return
+        time.sleep(self._backoff[min(attempt, len(self._backoff) - 1)])
+
+    def _request(self, method: str, url: str, data: dict[str, Any] | None = None) -> str:
+        last: Exception | None = None
+        for attempt in range(self._retries):
+            if attempt:
+                self._wait(attempt - 1)
+            try:
+                resp = self._session.request(method, url, data=data, timeout=TIMEOUT)
+            except (requests.ConnectionError, requests.Timeout) as exc:
+                last = exc
+                continue
+            if resp.status_code >= 500:
+                last = requests.HTTPError(f"HTTP {resp.status_code}")
+                continue
+            if resp.status_code >= 400:
+                raise _bad(url, f"HTTP {resp.status_code}")
+            return resp.text
+        raise TuikConnectionError(f"Could not reach {url} after {self._retries} attempts: {last}")
+
+    def _visit(self, page: str) -> None:
+        if page not in self._visited:
+            self._request("GET", page)
+            self._visited.add(page)
+
+    def fetch_migration(self, progress: bool = True) -> list[dict[str, Any]]:
+        """Download every row of the inter-provincial migration table."""
+        self._visit(MIGRATION_PAGE)
+        disabled = (not progress) or os.environ.get("TUIK_PROGRESS") == "0"
+        rows: list[dict[str, Any]] = []
+        total: int | None = None
+        bar = tqdm(total=None, disable=disabled, unit="page", desc="TÜİK migration")
+        try:
+            while total is None or len(rows) < total:
+                if rows:
+                    time.sleep(self._page_delay)
+                payload = self._migration_page(len(rows))
+                total = payload["recordsTotal"]
+                data = payload["data"]
+                if not data and len(rows) < total:
+                    raise _bad(MIGRATION_URL, "Empty page before reaching recordsTotal")
+                rows.extend(data)
+                bar.total = -(-total // PAGE_SIZE)
+                bar.update(1)
+        finally:
+            bar.close()
+        return rows
+
+    def _migration_page(self, start: int) -> dict[str, Any]:
+        text = self._request(
+            "POST",
+            MIGRATION_URL,
+            data={
+                "draw": 1,
+                "start": start,
+                "length": PAGE_SIZE,
+                "alanIlAdi": "Hepsi",
+                "verenIlAdi": "Hepsi",
+                "search[value]": "",
+            },
+        )
+        try:
+            payload = json.loads(text)
+        except ValueError:
+            raise _bad(MIGRATION_URL, "Response is not JSON") from None
+        if (
+            not isinstance(payload, dict)
+            or not isinstance(payload.get("data"), list)
+            or not isinstance(payload.get("recordsTotal"), int)
+            or isinstance(payload.get("recordsTotal"), bool)
+        ):
+            raise _bad(MIGRATION_URL, "JSON lacks a list 'data' or integer 'recordsTotal'")
+        return payload
+
+    def fetch_table(self, page: str, value: str = "") -> str:
+        """Return the raw HTML fragment for a population table."""
+        self._visit(f"{BASE}/?value={page}")
+        html = self._request("POST", INFO_URL, data={"status": 1, "name": page, "value": value})
+        if "<table" not in html.lower():
+            raise _bad(INFO_URL, f"Response for {page!r} contains no <table>")
+        return html

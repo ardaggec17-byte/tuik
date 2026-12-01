@@ -1,0 +1,63 @@
+{
+ "recordsTotal": 116640,
+ "recordsFiltered": 116640,
+ "data": [
+  {
+   "Yil": 2025,
+   "AlanIlKodu": 1,
+   "AlanIlAdi": "ADANA",
+   "VerenIlKodu": 2,
+   "VerenIlAdi": "ADIYAMAN",
+   "AlanIlNufus": 2283609,
+   "VerenIlNufus": 617821,
+   "AldigiGoc": 539,
+   "VerdigiGoc": 587,
+   "NetGoc": -48,
+   "Id": 314281,
+   "CreatedDate": "2026-03-31T16:23:40.402302",
+   "CreatedUserId": null,
+   "IsUpdated": false,
+   "UpdatedDate": null,
+   "UpdatedUserId": null,
+   "IsDeleted": false
+  },
+  {
+   "Yil": 2025,
+   "AlanIlKodu": 1,
+   "AlanIlAdi": "ADANA",
+   "VerenIlKodu": 3,
+   "VerenIlAdi": "AFYONKARAHİSAR",
+   "AlanIlNufus": 2283609,
+   "VerenIlNufus": 751808,
+   "AldigiGoc": 222,
+   "VerdigiGoc": 213,
+   "NetGoc": 9,
+   "Id": 314282,
+   "CreatedDate": "2026-03-31T16:23:40.402302",
+   "CreatedUserId": null,
+   "IsUpdated": false,
+   "UpdatedDate": null,
+   "UpdatedUserId": null,
+   "IsDeleted": false
+  },
+  {
+   "Yil": 2025,
+   "AlanIlKodu": 1,
+   "AlanIlAdi": "ADANA",
+   "VerenIlKodu": 4,
+   "VerenIlAdi": "AĞRI",
+   "AlanIlNufus": 2283609,
+   "VerenIlNufus": 491489,
+   "AldigiGoc": 221,
+   "VerdigiGoc": 167,
+   "NetGoc": 54,
+   "Id": 314283,
+   "CreatedDate": "2026-03-31T16:23:40.402302",
+   "CreatedUserId": null,
+   "IsUpdated": false,
+   "UpdatedDate": null,
+   "UpdatedUserId": null,
+   "IsDeleted": false
+  }
+ ]
+}
