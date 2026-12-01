@@ -119,3 +119,36 @@ def test_no_warning_on_clean_data(fake_migration: Any) -> None:
     with warnings.catch_warnings():
         warnings.simplefilter("error")
         tuik.migration()
+
+
+def test_duplicate_rows_raise(fake_migration: Any) -> None:
+    fake_migration.rows.append(dict(fake_migration.rows[0]))
+    with pytest.raises(TuikResponseError, match="[Dd]uplicate"):
+        tuik.migration()
+
+
+def test_partly_duplicated_page_raises(fake_migration: Any) -> None:
+    year = fake_migration.rows[0]["Yil"]
+    fake_migration.rows.extend([dict(r) for r in fake_migration.rows if r["Yil"] == year])
+    with pytest.raises(TuikResponseError):
+        tuik.migration(year=year, format="matrix")
+
+
+def test_missing_pair_raises(fake_migration: Any) -> None:
+    del fake_migration.rows[0]
+    with pytest.raises(TuikResponseError, match="expected 6"):
+        tuik.migration()
+
+
+def test_self_pair_raises(fake_migration: Any) -> None:
+    r = fake_migration.rows[0]
+    r["AlanIlKodu"], r["AlanIlAdi"] = r["VerenIlKodu"], r["VerenIlAdi"]
+    with pytest.raises(TuikResponseError, match="same province"):
+        tuik.migration()
+
+
+def test_fixture_is_complete(migration_rows: Any) -> None:
+    from tuik.migration import _parse
+
+    df = _parse(migration_rows)
+    assert df.groupby("year").size().tolist() == [6, 6]
