@@ -1,6 +1,6 @@
 # tuik
 
-[Türkçe](README.tr.md) | English
+[Türkçe](https://github.com/ardaggec17-byte/tuik/blob/main/README.tr.md) | English
 
 Unofficial Python client for TÜİK (Turkish Statistical Institute) population and migration data.
 
@@ -11,7 +11,7 @@ Unofficial Python client for TÜİK (Turkish Statistical Institute) population a
 [![CI](https://github.com/ardaggec17-byte/tuik/actions/workflows/ci.yml/badge.svg)](https://github.com/ardaggec17-byte/tuik/actions/workflows/ci.yml)
 [![Live service check](https://github.com/ardaggec17-byte/tuik/actions/workflows/live.yml/badge.svg)](https://github.com/ardaggec17-byte/tuik/actions/workflows/live.yml)
 
-![Top 10 provinces by net out-migration, 2008-2025](examples/net_migration.png)
+![Top 10 provinces by net out-migration, 2008-2025](https://raw.githubusercontent.com/ardaggec17-byte/tuik/main/examples/net_migration.png)
 
 ## Install
 
@@ -19,7 +19,7 @@ Unofficial Python client for TÜİK (Turkish Statistical Institute) population a
 pip install tuik
 ```
 
-Requires Python 3.10 or newer. Data is downloaded from TÜİK on first use; nothing is bundled with the package.
+Requires Python 3.10 or newer. Data is downloaded from TÜİK on first use; no TÜİK statistics are bundled with the package.
 
 ## Usage
 
@@ -108,7 +108,7 @@ tuik.provinces().head()
 4     5          Amasya          AMASYA   TR8  TR83  TR834
 ```
 
-A full walk-through, including the chart above, is in [`examples/internal_migration.ipynb`](examples/internal_migration.ipynb) (`pip install "tuik[examples]"` for matplotlib).
+A full walk-through, including the chart above, is in [`examples/internal_migration.ipynb`](https://github.com/ardaggec17-byte/tuik/blob/main/examples/internal_migration.ipynb) (`pip install "tuik[examples]"` for matplotlib).
 
 ## Caching
 
@@ -136,7 +136,7 @@ tuik.cite()  # cite the package
 tuik.cite(df)  # also credit the TÜİK source and retrieval date of a result
 ```
 
-See also [`CITATION.cff`](CITATION.cff).
+See also [`CITATION.cff`](https://github.com/ardaggec17-byte/tuik/blob/main/CITATION.cff).
 
 ## See also
 
@@ -144,4 +144,4 @@ For TÜİK's general catalog see [pytuik](https://pypi.org/project/pytuik/).
 
 ## License
 
-MIT, see [LICENSE](LICENSE).
+MIT, see [LICENSE](https://github.com/ardaggec17-byte/tuik/blob/main/LICENSE).
