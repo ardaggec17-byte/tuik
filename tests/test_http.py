@@ -180,3 +180,19 @@ def test_no_charset_decodes_utf8(rsps):
         content_type="text/html",
     )
     assert "Yıl" in _client().fetch_table("CinsiyeteGoreNufus")
+
+
+def test_migration_more_rows_than_total_raises(rsps):
+    rsps.get(MIGRATION_PAGE, body="")
+    rsps.post(MIGRATION_URL, json={"recordsTotal": 1, "data": [{"a": 1}, {"a": 2}]})
+    with pytest.raises(TuikResponseError, match="recordsTotal"):
+        _client().fetch_migration(progress=False)
+
+
+def test_migration_total_changes_between_pages_raises(rsps, monkeypatch):
+    monkeypatch.setattr(_http, "PAGE_SIZE", 2)
+    rsps.get(MIGRATION_PAGE, body="")
+    rsps.post(MIGRATION_URL, json={"recordsTotal": 4, "data": [{"a": 1}, {"a": 2}]})
+    rsps.post(MIGRATION_URL, json={"recordsTotal": 3, "data": [{"a": 3}, {"a": 4}]})
+    with pytest.raises(TuikResponseError, match="recordsTotal"):
+        _client().fetch_migration(progress=False)

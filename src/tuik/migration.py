@@ -59,7 +59,35 @@ def _parse(rows: list[dict[str, Any]]) -> pd.DataFrame:
     df = pd.DataFrame.from_records(records, columns=_COLUMNS)
     for c in ("year", "origin_code", "destination_code", "migrants"):
         df[c] = df[c].astype("int64")
+    _check_complete(df)
     return df
+
+
+def _check_complete(df: pd.DataFrame) -> None:
+    """Require exactly one row per ordered pair of distinct provinces in each year."""
+    self_pairs = df[df["origin_code"] == df["destination_code"]]
+    if not self_pairs.empty:
+        r = self_pairs.iloc[0]
+        raise TuikResponseError(
+            f"Migration response has a row with the same province as origin and destination "
+            f"({int(r['year'])}, {r['origin']})"
+        )
+    dup = df.duplicated(["year", "origin_code", "destination_code"], keep=False)
+    if dup.any():
+        r = df[dup].iloc[0]
+        raise TuikResponseError(
+            f"Migration response has duplicate rows for {int(r['year'])} "
+            f"{r['origin']}→{r['destination']}"
+        )
+    for year in sorted(set(df["year"].tolist())):
+        group = df[df["year"] == year]
+        n = len(set(group["origin_code"]) | set(group["destination_code"]))
+        expected = n * (n - 1)
+        if len(group) != expected:
+            raise TuikResponseError(
+                f"Migration response for {year} has {len(group)} rows; "
+                f"expected {expected} (every ordered pair of {n} provinces)"
+            )
 
 
 def migration(
@@ -124,10 +152,9 @@ def _to_matrix(
         if destinations is not None
         else order
     )
-    m = df.pivot_table(
-        index="origin", columns="destination", values="migrants", aggfunc="sum", fill_value=0
-    )
-    m = m.reindex(index=rows, columns=cols, fill_value=0).astype("int64")
+    # pivot (not pivot_table) raises on duplicate keys instead of summing them
+    m = df.pivot(index="origin", columns="destination", values="migrants")
+    m = m.reindex(index=rows, columns=cols).fillna(0).astype("int64")
     for n in rows:
         if n in m.columns:
             m.loc[n, n] = 0

@@ -86,6 +86,12 @@ class NipClient:
                 if rows:
                     time.sleep(self._page_delay)
                 payload = self._migration_page(len(rows))
+                if total is not None and payload["recordsTotal"] != total:
+                    raise _bad(
+                        MIGRATION_URL,
+                        f"recordsTotal changed between pages ({total} -> "
+                        f"{payload['recordsTotal']})",
+                    )
                 total = payload["recordsTotal"]
                 data = payload["data"]
                 if not data and len(rows) < total:
@@ -95,6 +101,8 @@ class NipClient:
                 bar.update(1)
         finally:
             bar.close()
+        if len(rows) != total:
+            raise _bad(MIGRATION_URL, f"Received {len(rows)} rows but recordsTotal is {total}")
         return rows
 
     def _migration_page(self, start: int) -> dict[str, Any]:
