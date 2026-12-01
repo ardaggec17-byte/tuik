@@ -1,0 +1,24 @@
+import tuik
+
+
+def test_all_exact() -> None:
+    assert tuik.__all__ == [
+        "migration",
+        "population",
+        "population_by_age",
+        "provinces",
+        "cite",
+        "clear_cache",
+        "__version__",
+    ]
+
+
+def test_all_names_resolve() -> None:
+    for name in tuik.__all__:
+        assert hasattr(tuik, name)
+
+
+def test_clear_cache_empties_cache(tmp_cache) -> None:  # type: ignore[no-untyped-def]
+    (tmp_cache / "x.json").write_text("{}", encoding="utf-8")
+    tuik.clear_cache()
+    assert not list(tmp_cache.glob("*.json"))

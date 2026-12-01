@@ -1,8 +1,24 @@
 """Unofficial Python client for TÜİK (Turkish Statistical Institute) data."""
 
+from tuik import _cache
 from tuik._version import __version__
+from tuik.cite import cite
 from tuik.migration import migration
 from tuik.population import population, population_by_age
 from tuik.provinces import provinces
 
-__all__ = ["__version__", "migration", "population", "population_by_age", "provinces"]
+
+def clear_cache() -> None:
+    """Delete all cached TÜİK downloads."""
+    _cache.clear()
+
+
+__all__ = [  # noqa: RUF022 - order is part of the documented public API
+    "migration",
+    "population",
+    "population_by_age",
+    "provinces",
+    "cite",
+    "clear_cache",
+    "__version__",
+]
