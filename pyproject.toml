@@ -1,0 +1,49 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "tuik"
+dynamic = ["version"]
+description = "Unofficial Python client for TÜİK (Turkish Statistical Institute) population and migration data"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Arda Eren Canpolat" }]
+dependencies = [
+    "pandas>=2.0",
+    "requests>=2.31",
+    "lxml>=4.9",
+    "platformdirs>=3",
+    "tqdm>=4.60",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "responses", "ruff", "mypy", "pandas-stubs", "types-requests"]
+
+[project.urls]
+Homepage = "https://github.com/ardaggec17-byte/tuik"
+
+[tool.hatch.version]
+path = "src/tuik/_version.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/tuik"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src/tuik/**/*.py", "src/tuik/py.typed", "src/tuik/data/*.csv", "README*.md", "LICENSE"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+markers = ["live: hits real TÜİK servers"]
+addopts = "-m 'not live'"
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+
+[tool.mypy]
+files = ["src"]
+strict = true
