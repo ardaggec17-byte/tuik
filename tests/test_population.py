@@ -215,3 +215,21 @@ def test_age_table_rejects_duplicate_rows(fake_population: Any) -> None:
     fake_population.tables["age:0"] = _dup_first_row(fake_population.tables["age:0"])
     with pytest.raises(TuikResponseError, match="[Dd]uplicate"):
         tuik.population_by_age()
+
+
+def test_bad_payloads_not_cached(fake_population: Any) -> None:
+    from tuik import _cache
+
+    good = tuik.population()
+    fake_population.tables[""] = _dup_first_row(fake_population.tables[""])
+    with pytest.raises(TuikResponseError):
+        tuik.population(refresh=True)
+    assert tuik.population().equals(good)
+    fake_population.tables["Hepsi"] = _dup_first_row(fake_population.tables["Hepsi"])
+    with pytest.raises(TuikResponseError):
+        tuik.population(province="all")
+    assert _cache.read("population-hepsi") is None
+    fake_population.tables["age:0"] = _dup_first_row(fake_population.tables["age:0"])
+    with pytest.raises(TuikResponseError):
+        tuik.population_by_age()
+    assert _cache.read("population-age") is None

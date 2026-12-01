@@ -5,6 +5,7 @@ from __future__ import annotations
 import warnings
 from collections.abc import Callable, Iterable
 from datetime import datetime, timezone
+from typing import TypeVar
 
 import pandas as pd
 
@@ -15,6 +16,7 @@ from tuik.errors import TuikConnectionError
 
 _SOURCE = "TÜİK – Nüfus İstatistikleri Portalı"
 _CLIENT: NipClient | None = None
+_T = TypeVar("_T")
 
 
 def _client() -> NipClient:
@@ -25,11 +27,18 @@ def _client() -> NipClient:
     return _CLIENT
 
 
-def get_raw(key: str, download: Callable[[], str], refresh: bool = False) -> tuple[str, datetime]:
+def get_raw(
+    key: str,
+    download: Callable[[], str],
+    refresh: bool = False,
+    validate: Callable[[str], object] | None = None,
+) -> tuple[str, datetime]:
     """Return ``(payload, retrieved_at)``, using the cache when fresh.
 
     If the download fails with a connection error and any cached copy exists,
     that copy is returned with a warning. Response-format errors always propagate.
+    A freshly downloaded payload is passed to ``validate`` before it is cached;
+    if ``validate`` raises, nothing is written and any existing entry is kept.
     """
     entry = _cache.read(key)
     if entry is not None and not refresh and _cache.is_fresh(entry):
@@ -45,12 +54,34 @@ def get_raw(key: str, download: Callable[[], str], refresh: bool = False) -> tup
             stacklevel=2,
         )
         return entry.payload, entry.retrieved_at
+    if validate is not None:
+        validate(payload)
     retrieved_at = datetime.now(timezone.utc)
     try:
         _cache.write(key, payload, retrieved_at)
     except (OSError, ValueError) as exc:
         warnings.warn(f"could not write cache: {exc}", UserWarning, stacklevel=2)
     return payload, retrieved_at
+
+
+def get_parsed(
+    key: str,
+    download: Callable[[], str],
+    parse: Callable[[str], _T],
+    refresh: bool = False,
+) -> tuple[_T, datetime]:
+    """Like :func:`get_raw`, but return ``parse(payload)``.
+
+    A fresh download is parsed before it is cached (so an unparsable response is
+    never cached) and that result is reused; a cached payload is parsed once here.
+    """
+    parsed: list[_T] = []
+
+    def validate(payload: str) -> None:
+        parsed.append(parse(payload))
+
+    payload, retrieved_at = get_raw(key, download, refresh=refresh, validate=validate)
+    return (parsed[0] if parsed else parse(payload)), retrieved_at
 
 
 def attach_attrs(df: pd.DataFrame, source_url: str, retrieved_at: datetime) -> pd.DataFrame:
