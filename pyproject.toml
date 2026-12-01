@@ -21,6 +21,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest", "responses", "ruff", "mypy", "pandas-stubs", "types-requests", "types-tqdm"]
+examples = ["matplotlib"]
 
 [project.urls]
 Homepage = "https://github.com/ardaggec17-byte/tuik"
