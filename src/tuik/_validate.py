@@ -1,0 +1,95 @@
+"""Numeric consistency checks on parsed TÜİK data.
+
+Inconsistencies in TÜİK's own data are reported with ``TuikDataWarning``;
+data is never altered. Known source errors are listed and stay silent.
+"""
+
+from __future__ import annotations
+
+import warnings
+from typing import Any
+
+import pandas as pd
+
+from tuik.errors import TuikDataWarning
+
+__all__ = [
+    "KNOWN_EXCEPTIONS",
+    "check_age_total",
+    "check_male_female",
+    "check_migration_symmetry",
+    "check_provinces_sum",
+]
+
+_COUNTRY = "Türkiye"
+_MAX_LISTED = 5
+
+# (check name, year, province or "Türkiye"): known errors in TÜİK's source data.
+KNOWN_EXCEPTIONS: frozenset[tuple[str, int, str]] = frozenset(
+    {("total_equals_male_female", 1960, "Amasya")}
+)
+
+
+def _report(check: str, violations: list[tuple[int, str]]) -> list[tuple[int, str]]:
+    kept = sorted(v for v in violations if (check, v[0], v[1]) not in KNOWN_EXCEPTIONS)
+    if kept:
+        listed = ", ".join(f"{y} {label}" for y, label in kept[:_MAX_LISTED])
+        extra = len(kept) - _MAX_LISTED
+        if extra > 0:
+            listed += f" and {extra} more"
+        warnings.warn(
+            f"TÜİK source data inconsistency ({check}): {listed}",
+            TuikDataWarning,
+            stacklevel=3,
+        )
+    return kept
+
+
+def check_male_female(df: pd.DataFrame) -> list[tuple[int, str]]:
+    """Return ``(year, province)`` rows where ``total != male + female``."""
+    bad = df[df["total"] != df["male"] + df["female"]]
+    found = [(int(y), str(p)) for y, p in zip(bad["year"], bad["province"])]
+    return _report("total_equals_male_female", found)
+
+
+def check_provinces_sum(
+    provinces_df: pd.DataFrame, country_df: pd.DataFrame
+) -> list[tuple[int, str]]:
+    """Return years where the provinces' totals do not sum to the country total."""
+    sums = provinces_df.groupby("year")["total"].sum()
+    country = country_df.groupby("year")["total"].sum()
+    both = sums.index.intersection(country.index)
+    found = [(int(y), _COUNTRY) for y in both if sums[y] != country[y]]
+    return _report("provinces_sum", found)
+
+
+def check_age_total(
+    groups_df: pd.DataFrame, totals: dict[int, tuple[int, int, int]]
+) -> list[tuple[int, str]]:
+    """Return years where age-group sums differ from the TOPLAM (total, male, female)."""
+    sums = groups_df.groupby("year")[["total", "male", "female"]].sum()
+    by_year = {
+        int(y): (int(t), int(m), int(f))
+        for y, t, m, f in zip(sums.index, sums["total"], sums["male"], sums["female"], strict=True)
+    }
+    found: list[tuple[int, str]] = []
+    for year, expected in totals.items():
+        actual = by_year.get(int(year))
+        if actual is not None and actual != tuple(int(v) for v in expected):
+            found.append((int(year), _COUNTRY))
+    return _report("age_total", found)
+
+
+def check_migration_symmetry(raw_rows: list[dict[str, Any]]) -> list[tuple[int, str]]:
+    """Check that A→B ``VerdigiGoc`` equals B→A ``AldigiGoc`` in the same year."""
+    index = {(int(r["Yil"]), int(r["AlanIlKodu"]), int(r["VerenIlKodu"])): r for r in raw_rows}
+    found: dict[tuple[int, int, int], tuple[int, str]] = {}
+    for (year, alan, veren), row in index.items():
+        reverse = index.get((year, veren, alan))
+        if reverse is not None and int(row["VerdigiGoc"]) == int(reverse["AldigiGoc"]):
+            continue
+        # report each unordered pair once, keyed by the smaller (alan, veren) direction
+        key = (year, min(alan, veren), max(alan, veren))
+        if key not in found:
+            found[key] = (year, f"{row['VerenIlAdi']}→{row['AlanIlAdi']}")
+    return _report("migration_symmetry", list(found.values()))
