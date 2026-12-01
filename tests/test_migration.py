@@ -174,3 +174,36 @@ def test_numpy_integers(fake_migration: Any) -> None:
 def test_matrix_rejects_float_year(fake_migration: Any) -> None:
     with pytest.raises(ValueError, match="single year"):
         tuik.migration(year=2024.0, format="matrix")  # type: ignore[arg-type]
+
+
+def test_asymmetry_label_uses_display_names(fake_migration: Any) -> None:
+    fake_migration.rows[0]["VerdigiGoc"] += 1
+    with pytest.warns(TuikDataWarning, match="2023 Ankara→İstanbul$"):
+        tuik.migration()
+
+
+def test_data_warning_points_at_caller(fake_migration: Any) -> None:
+    fake_migration.rows[0]["VerdigiGoc"] += 1
+    with pytest.warns(TuikDataWarning) as rec:
+        tuik.migration()
+    assert rec[0].filename == __file__
+
+
+def test_offline_warning_points_at_caller(fake_migration: Any) -> None:
+    from datetime import datetime, timedelta, timezone
+
+    from tuik import _cache
+    from tuik.errors import TuikConnectionError
+
+    tuik.migration()
+    entry = _cache.read("migration")
+    assert entry is not None
+    _cache.write("migration", entry.payload, datetime.now(timezone.utc) - timedelta(days=30))
+
+    def offline(progress: bool = True) -> list[dict[str, Any]]:
+        raise TuikConnectionError("down")
+
+    fake_migration.fetch_migration = offline
+    with pytest.warns(UserWarning, match="using cached data") as rec:
+        tuik.migration()
+    assert rec[0].filename == __file__

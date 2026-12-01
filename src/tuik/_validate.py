@@ -6,11 +6,12 @@ data is never altered. Known source errors are listed and stay silent.
 
 from __future__ import annotations
 
-import warnings
+from collections.abc import Mapping
 from typing import Any
 
 import pandas as pd
 
+from tuik._warn import warn
 from tuik.errors import TuikDataWarning
 
 __all__ = [
@@ -37,11 +38,7 @@ def _report(check: str, violations: list[tuple[int, str]]) -> list[tuple[int, st
         extra = len(kept) - _MAX_LISTED
         if extra > 0:
             listed += f" and {extra} more"
-        warnings.warn(
-            f"TÜİK source data inconsistency ({check}): {listed}",
-            TuikDataWarning,
-            stacklevel=3,
-        )
+        warn(f"TÜİK source data inconsistency ({check}): {listed}", TuikDataWarning)
     return kept
 
 
@@ -80,8 +77,15 @@ def check_age_total(
     return _report("age_total", found)
 
 
-def check_migration_symmetry(raw_rows: list[dict[str, Any]]) -> list[tuple[int, str]]:
-    """Check that A→B ``VerdigiGoc`` equals B→A ``AldigiGoc`` in the same year."""
+def check_migration_symmetry(
+    raw_rows: list[dict[str, Any]], names: Mapping[int, str] | None = None
+) -> list[tuple[int, str]]:
+    """Check that A→B ``VerdigiGoc`` equals B→A ``AldigiGoc`` in the same year.
+
+    Violations are labelled ``"origin→destination"`` using ``names`` (plate code
+    to display name) when given, otherwise TÜİK's raw province spelling.
+    """
+    labels = names or {}
     index = {(int(r["Yil"]), int(r["AlanIlKodu"]), int(r["VerenIlKodu"])): r for r in raw_rows}
     found: dict[tuple[int, int, int], tuple[int, str]] = {}
     for (year, alan, veren), row in index.items():
@@ -92,5 +96,7 @@ def check_migration_symmetry(raw_rows: list[dict[str, Any]]) -> list[tuple[int, 
         # direction (or the only row present) so output ignores row order
         key = (year, min(alan, veren), max(alan, veren))
         canonical = row if reverse is None or veren < alan else reverse
-        found[key] = (year, f"{canonical['VerenIlAdi']}→{canonical['AlanIlAdi']}")
+        origin = labels.get(int(canonical["VerenIlKodu"]), canonical["VerenIlAdi"])
+        destination = labels.get(int(canonical["AlanIlKodu"]), canonical["AlanIlAdi"])
+        found[key] = (year, f"{origin}→{destination}")
     return _report("migration_symmetry", list(found.values()))
