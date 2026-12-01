@@ -165,3 +165,15 @@ def test_get_parsed_parses_once(tmp_cache: Any) -> None:
     assert value == 3 and calls == ["abc"]
     value, _ = _fetch.get_parsed("k", lambda: "abcdef", parse)
     assert value == 3 and calls == ["abc", "abc"]
+
+
+def test_filter_years_numpy() -> None:
+    import numpy as np
+
+    df = pd.DataFrame({"year": [2000, 2001]})
+    assert filter_years(df, np.int64(2001)).year.tolist() == [2001]
+    assert filter_years(df, np.array([2000, 2001])).year.tolist() == [2000, 2001]
+    with pytest.raises(TypeError):
+        filter_years(df, np.float64(2000.0))  # type: ignore[arg-type]
+    with pytest.raises(TypeError):
+        filter_years(df, np.bool_(True))  # type: ignore[arg-type]

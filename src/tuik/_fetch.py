@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import numbers
 import warnings
 from collections.abc import Callable, Iterable
 from datetime import datetime, timezone
@@ -93,8 +94,9 @@ def attach_attrs(df: pd.DataFrame, source_url: str, retrieved_at: datetime) -> p
     return df
 
 
-def _is_int(x: object) -> bool:
-    return isinstance(x, int) and not isinstance(x, bool)
+def is_int(x: object) -> bool:
+    """True for Python and NumPy integers, False for ``bool``."""
+    return isinstance(x, numbers.Integral) and not isinstance(x, bool)
 
 
 def filter_years(df: pd.DataFrame, year: None | int | Iterable[int]) -> pd.DataFrame:
@@ -103,16 +105,16 @@ def filter_years(df: pd.DataFrame, year: None | int | Iterable[int]) -> pd.DataF
         return df
     wanted: set[int]
     req: object
-    if isinstance(year, int) and not isinstance(year, bool):
-        wanted = {year}
-        req = year
+    if is_int(year):
+        req = int(year)  # type: ignore[arg-type]
+        wanted = {req}
     elif isinstance(year, (bool, str, bytes)) or not isinstance(year, Iterable):
         raise TypeError("year must be an int, an iterable of ints, or None")
     else:
         items = list(year)
-        if not all(_is_int(i) for i in items):
+        if not all(is_int(i) for i in items):
             raise TypeError("year must contain only ints")
-        wanted = set(items)
+        wanted = {int(i) for i in items}
         req = sorted(wanted)
     out = df[df["year"].isin(wanted)]
     if out.empty:

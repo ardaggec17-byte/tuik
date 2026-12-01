@@ -161,3 +161,16 @@ def test_bad_payload_not_cached(fake_migration: Any) -> None:
     with pytest.raises(TuikResponseError):
         tuik.migration()
     assert _cache.read("migration") is None
+
+
+def test_numpy_integers(fake_migration: Any) -> None:
+    m = tuik.migration(year=np.int64(2024), format="matrix")
+    assert m.loc["Ankara", "İstanbul"] == 2452
+    assert tuik.migration(year=np.array([2023, 2024])).year.unique().tolist() == [2023, 2024]
+    assert set(tuik.migration(origin=np.int64(6)).origin) == {"Ankara"}
+    assert set(tuik.migration(origin=np.array([6, 34])).origin) == {"Ankara", "İstanbul"}
+
+
+def test_matrix_rejects_float_year(fake_migration: Any) -> None:
+    with pytest.raises(ValueError, match="single year"):
+        tuik.migration(year=2024.0, format="matrix")  # type: ignore[arg-type]

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import difflib
+import numbers
 from collections.abc import Iterable
 from importlib import resources
 from io import StringIO
@@ -59,15 +60,24 @@ def _not_found(value: object) -> ProvinceNotFoundError:
 
 
 def resolve_province(value: str | int) -> int:
-    """Resolve a province name (any case, with or without diacritics) or plate code."""
+    """Resolve a province name (any case, with or without diacritics) or plate code.
+
+    Plate codes may be Python or NumPy integers; ``bool`` is rejected.
+    """
     if isinstance(value, bool):
         raise _not_found(value)
-    if isinstance(value, int):
-        if value in _NAME_BY_CODE:
-            return value
-        raise _not_found(value)
+    if isinstance(value, numbers.Integral):
+        code = int(value)
+        if code in _NAME_BY_CODE:
+            return code
+        raise _not_found(code)
+    if not isinstance(value, str):
+        raise TypeError(
+            "province must be a name (str) or a plate code (int), "
+            f"not {type(value).__name__} {value!r}"
+        )
     text = value.strip()
-    if text.isdigit():
+    if text.isascii() and text.isdigit():
         return resolve_province(int(text))
     code = _BY_KEY.get(_key(text))
     if code is None:
@@ -79,8 +89,8 @@ def resolve_provinces(value: None | str | int | Iterable[str | int]) -> list[int
     """Resolve a single province or an iterable of provinces; ``None`` passes through."""
     if value is None:
         return None
-    if isinstance(value, (str, int)):
-        return [resolve_province(value)]
+    if isinstance(value, (str, bytes, numbers.Integral)) or not isinstance(value, Iterable):
+        return [resolve_province(value)]  # type: ignore[arg-type]
     return [resolve_province(v) for v in value]
 
 
