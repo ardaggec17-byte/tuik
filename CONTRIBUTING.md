@@ -37,6 +37,10 @@ Releases are published to PyPI by `.github/workflows/release.yml` using Trusted 
 To release:
 
 1. Bump the version in `src/tuik/_version.py`.
-2. Update `CHANGELOG.md` and set `date-released` in `CITATION.cff`.
+2. Update `CHANGELOG.md`, and in `CITATION.cff` bump `version:` to the same number and
+   add or update `date-released:` (YYYY-MM-DD).
 3. Commit, then tag: `git tag vX.Y.Z`.
 4. Push the commit and the tag: `git push && git push origin vX.Y.Z`.
+
+The release workflow runs the offline tests and refuses to build if the tag (without the
+leading `v`) differs from `tuik.__version__`.
