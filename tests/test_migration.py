@@ -1,0 +1,121 @@
+import warnings
+from typing import Any
+
+import numpy as np
+import pytest
+
+import tuik
+from tuik.errors import TuikDataWarning, TuikResponseError
+
+
+def test_long_schema(fake_migration: Any) -> None:
+    df = tuik.migration()
+    assert list(df.columns) == [
+        "year",
+        "origin_code",
+        "origin",
+        "destination_code",
+        "destination",
+        "migrants",
+    ]
+    assert df.dtypes["migrants"] == "int64" and len(df) == 12
+    assert df.index.tolist() == list(range(len(df)))
+    keys = list(zip(df.year, df.origin_code, df.destination_code))
+    assert keys == sorted(keys)
+    row = df[(df.year == 2024) & (df.origin == "Ankara") & (df.destination == "İstanbul")].iloc[0]
+    assert row.migrants == 2452
+    assert row.origin_code == 6 and row.destination_code == 34
+
+
+def test_filters(fake_migration: Any) -> None:
+    assert set(tuik.migration(destination="ankara").destination) == {"Ankara"}
+    assert set(tuik.migration(origin=[34, "izmir"]).origin) == {"İstanbul", "İzmir"}
+    assert tuik.migration(year=2024).year.unique().tolist() == [2024]
+    both = tuik.migration(origin="Ankara", destination="İzmir")
+    assert len(both) == 2
+
+
+def test_matrix(fake_migration: Any) -> None:
+    m = tuik.migration(year=2024, format="matrix")
+    assert m.shape == (3, 3) and (np.diag(m.values) == 0).all()
+    assert list(m.index) == list(m.columns) == ["Ankara", "İstanbul", "İzmir"]
+    assert m.index.name == "origin" and m.columns.name == "destination"
+    assert all(t == "int64" for t in m.dtypes)
+    assert m.loc["Ankara", "İstanbul"] == 2452
+    assert m.attrs["source_url"].endswith("IllerArasiGoc")
+
+
+def test_matrix_filter(fake_migration: Any) -> None:
+    m = tuik.migration(year=2024, format="matrix", origin="Ankara")
+    assert list(m.index) == ["Ankara"] and list(m.columns) == ["Ankara", "İstanbul", "İzmir"]
+
+
+@pytest.mark.parametrize("year", [None, [2024], [2023, 2024], range(2023, 2025)])
+def test_matrix_needs_single_year(fake_migration: Any, year: Any) -> None:
+    with pytest.raises(ValueError, match="single year"):
+        tuik.migration(year=year, format="matrix")
+
+
+def test_bad_format(fake_migration: Any) -> None:
+    with pytest.raises(ValueError, match="format"):
+        tuik.migration(format="wide")  # type: ignore[arg-type]
+
+
+def test_missing_year(fake_migration: Any) -> None:
+    with pytest.raises(ValueError, match="Available years"):
+        tuik.migration(year=2030)
+
+
+def test_attrs(fake_migration: Any) -> None:
+    assert tuik.migration().attrs["source_url"].endswith("IllerArasiGoc")
+
+
+def test_cached(fake_migration: Any) -> None:
+    tuik.migration()
+    tuik.migration()
+    assert fake_migration.calls == 1
+    tuik.migration(refresh=True)
+    assert fake_migration.calls == 2
+
+
+def test_unknown_province_name_from_tuik(fake_migration: Any) -> None:
+    fake_migration.rows[0]["AlanIlAdi"] = "ATLANTIS"
+    with pytest.raises(TuikResponseError):
+        tuik.migration()
+
+
+def test_code_name_mismatch(fake_migration: Any) -> None:
+    fake_migration.rows[0]["AlanIlKodu"] = 35
+    with pytest.raises(TuikResponseError, match="does not match"):
+        tuik.migration()
+
+
+def test_missing_key(fake_migration: Any) -> None:
+    del fake_migration.rows[3]["AldigiGoc"]
+    with pytest.raises(TuikResponseError, match="AldigiGoc"):
+        tuik.migration()
+
+
+def test_non_integer(fake_migration: Any) -> None:
+    fake_migration.rows[2]["AldigiGoc"] = "12"
+    with pytest.raises(TuikResponseError):
+        tuik.migration()
+
+
+def test_empty(fake_migration: Any) -> None:
+    fake_migration.rows.clear()
+    with pytest.raises(TuikResponseError):
+        tuik.migration()
+
+
+def test_asymmetry_warns_data_unchanged(fake_migration: Any) -> None:
+    fake_migration.rows[0]["VerdigiGoc"] += 1
+    with pytest.warns(TuikDataWarning):
+        df = tuik.migration()
+    assert len(df) == 12
+
+
+def test_no_warning_on_clean_data(fake_migration: Any) -> None:
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        tuik.migration()
