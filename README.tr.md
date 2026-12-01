@@ -1,17 +1,17 @@
 # tuik
 
-Türkçe | [English](README.md)
+Türkçe | [English](https://github.com/ardaggec17-byte/tuik/blob/main/README.md)
 
 TÜİK (Türkiye İstatistik Kurumu) nüfus ve göç verileri için resmi olmayan Python istemcisi.
 
-> Bu resmi olmayan bir projedir. TÜİK (Türkiye İstatistik Kurumu) ile bağlantılı değildir, TÜİK tarafından desteklenmemekte veya onaylanmamaktadır.
+> Bu proje resmî değildir. TÜİK (Türkiye İstatistik Kurumu) ile ilgisi veya bağlantısı yoktur; TÜİK tarafından desteklenmemekte ya da onaylanmamaktadır.
 
 [![PyPI](https://img.shields.io/pypi/v/tuik)](https://pypi.org/project/tuik/)
 [![Python versions](https://img.shields.io/pypi/pyversions/tuik)](https://pypi.org/project/tuik/)
 [![CI](https://github.com/ardaggec17-byte/tuik/actions/workflows/ci.yml/badge.svg)](https://github.com/ardaggec17-byte/tuik/actions/workflows/ci.yml)
 [![Live service check](https://github.com/ardaggec17-byte/tuik/actions/workflows/live.yml/badge.svg)](https://github.com/ardaggec17-byte/tuik/actions/workflows/live.yml)
 
-![Net göç veren ilk 10 il, 2008-2025](examples/net_migration.png)
+![Net göç veren ilk 10 il, 2008-2025](https://raw.githubusercontent.com/ardaggec17-byte/tuik/main/examples/net_migration.png)
 
 ## Kurulum
 
@@ -19,7 +19,7 @@ TÜİK (Türkiye İstatistik Kurumu) nüfus ve göç verileri için resmi olmaya
 pip install tuik
 ```
 
-Python 3.10 veya üstü gerekir. Veri ilk kullanımda TÜİK'ten indirilir; pakete hiçbir veri gömülü değildir.
+Python 3.10 veya üstü gerekir. Veri ilk kullanımda TÜİK'ten indirilir; pakete hiçbir TÜİK istatistiği gömülü değildir.
 
 ## Kullanım
 
@@ -93,7 +93,7 @@ tuik.population_by_age(year=2024).head()
 
 ### `tuik.provinces()`
 
-81 ilin statik başvuru listesi (plaka kodu, ad, TÜİK'in büyük harfli yazımı, İBBS kodları). Diğer fonksiyonlarda il argümanı olarak ad (büyük/küçük harf ve Türkçe karakter duyarsız) veya plaka kodu verilebilir.
+81 ilin statik referans listesi (plaka kodu, ad, TÜİK'in büyük harfli yazımı, İBBS kodları). Diğer fonksiyonlarda il argümanı olarak ad (büyük/küçük harf ve Türkçe karakter duyarsız) veya plaka kodu verilebilir.
 
 ```python
 tuik.provinces().head()
@@ -108,7 +108,7 @@ tuik.provinces().head()
 4     5          Amasya          AMASYA   TR8  TR83  TR834
 ```
 
-Yukarıdaki grafiği de içeren tam örnek [`examples/internal_migration.ipynb`](examples/internal_migration.ipynb) dosyasındadır (matplotlib için `pip install "tuik[examples]"`).
+Yukarıdaki grafiği de içeren tam örnek [`examples/internal_migration.ipynb`](https://github.com/ardaggec17-byte/tuik/blob/main/examples/internal_migration.ipynb) dosyasındadır (matplotlib için `pip install "tuik[examples]"`).
 
 ## Önbellek
 
@@ -132,11 +132,11 @@ Her sonuç, kaynak bilgisini `df.attrs` içinde taşır (`source`, `source_url`,
 ## Atıf
 
 ```python
-tuik.cite()  # paketi anın
+tuik.cite()  # paket için atıf metni üretir
 tuik.cite(df)  # ayrıca bir sonucun TÜİK kaynağını ve erişim tarihini belirtir
 ```
 
-Ayrıca bkz. [`CITATION.cff`](CITATION.cff).
+Ayrıca bkz. [`CITATION.cff`](https://github.com/ardaggec17-byte/tuik/blob/main/CITATION.cff).
 
 ## Ayrıca bakınız
 
@@ -144,4 +144,4 @@ TÜİK'in genel kataloğuna erişim için [pytuik](https://pypi.org/project/pytu
 
 ## Lisans
 
-MIT, bkz. [LICENSE](LICENSE).
+MIT, bkz. [LICENSE](https://github.com/ardaggec17-byte/tuik/blob/main/LICENSE).
