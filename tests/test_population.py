@@ -1,6 +1,7 @@
 import warnings
 from typing import Any
 
+import pandas as pd
 import pytest
 
 import tuik
@@ -110,3 +111,75 @@ def test_unknown_name_in_response(fake_population: Any) -> None:
     )
     with pytest.raises(TuikResponseError, match="province name"):
         tuik.population(province="all")
+
+
+AGE_COLUMNS = ["year", "age_group", "age_min", "total", "male", "female"]
+
+
+def test_age_schema_2024(fake_population: Any) -> None:
+    df = tuik.population_by_age(year=2024)
+    assert list(df.columns) == AGE_COLUMNS
+    groups = df.age_group.tolist()
+    assert groups[0] == "0-4" and groups[-1] == "85+" and len(df) == 18
+    assert "TOPLAM" not in set(df.age_group)
+    assert df.age_min.tolist()[:3] == [0, 5, 10] and df.age_min.iloc[-1] == 85
+    assert df.attrs["source_url"].endswith("YasGrubunaGoreNufus")
+    assert fake_population.calls == [("YasGrubunaGoreNufus", "0")]
+
+
+def test_age_dtypes(fake_population: Any) -> None:
+    df = tuik.population_by_age()
+    assert str(df.age_min.dtype) == "Int64"
+    for c in ("year", "total", "male", "female"):
+        assert str(df[c].dtype) == "int64"
+    assert df.year.is_monotonic_increasing
+
+
+def test_unknown_kept_1980(fake_population: Any) -> None:
+    df = tuik.population_by_age(year=1980)
+    last = df.iloc[-1]
+    assert last.age_group == "unknown" and last.total == 167440 and pd.isna(last.age_min)
+    assert (last.male, last.female) == (86652, 80788)
+
+
+def test_age_year_missing(fake_population: Any) -> None:
+    with pytest.raises(ValueError, match="Available years"):
+        tuik.population_by_age(year=1999)
+
+
+def test_age_total_ok_no_warning(fake_population: Any) -> None:
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        tuik.population_by_age()
+
+
+def _age_html(fake_population: Any, old: str, new: str) -> None:
+    html = fake_population.tables["age:0"]
+    assert old in html
+    fake_population.tables["age:0"] = html.replace(old, new, 1)
+
+
+def test_age_total_mismatch_warns(fake_population: Any) -> None:
+    clean = tuik.population_by_age(year=2024)
+    html = fake_population.tables["age:0"]
+    marker = "<td>TOPLAM</td>"
+    i = html.index(marker, html.index("<td>2024</td>"))
+    j = html.index("<td>", i + len(marker))
+    k = html.index("</td>", j)
+    fake_population.tables["age:0"] = html[:j] + "<td>1" + html[k:]
+    with pytest.warns(TuikDataWarning):
+        df = tuik.population_by_age(year=2024, refresh=True)
+    assert df.equals(clean)
+
+
+def test_age_bad_label(fake_population: Any) -> None:
+    _age_html(fake_population, "<td>0-4</td>", "<td>zero</td>")
+    with pytest.raises(TuikResponseError, match="age group"):
+        tuik.population_by_age()
+
+
+def test_age_missing_toplam(fake_population: Any) -> None:
+    html = fake_population.tables["age:0"]
+    fake_population.tables["age:0"] = html.replace("<td>TOPLAM</td>", "<td>85+</td>")
+    with pytest.raises(TuikResponseError):
+        tuik.population_by_age()

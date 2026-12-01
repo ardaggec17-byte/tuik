@@ -52,6 +52,8 @@ class FakeTableClient:
 
     def fetch_table(self, page: str, value: str = "") -> str:
         self.calls.append((page, value))
+        if page == "YasGrubunaGoreNufus":
+            return self.tables["age:" + value]
         return self.tables[value]
 
 
@@ -61,6 +63,7 @@ def fake_population(tmp_cache: Path, monkeypatch: pytest.MonkeyPatch) -> FakeTab
         {
             "": (_FIXTURES / "population_turkiye_full.html").read_text(encoding="utf-8"),
             "Hepsi": (_FIXTURES / "population_hepsi.html").read_text(encoding="utf-8"),
+            "age:0": (_FIXTURES / "age_all.html").read_text(encoding="utf-8"),
         }
     )
     monkeypatch.setattr("tuik._fetch._client", lambda: client)

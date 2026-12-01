@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterable
 from io import StringIO
 
@@ -10,7 +11,7 @@ import pandas as pd
 from tuik import _cache, _fetch
 from tuik._http import BASE
 from tuik._text import parse_tr_int
-from tuik._validate import check_male_female, check_provinces_sum
+from tuik._validate import check_age_total, check_male_female, check_provinces_sum
 from tuik.errors import TuikResponseError
 from tuik.provinces import canonical_from_tuik, resolve_provinces
 
@@ -20,6 +21,15 @@ _HEADER = ["Yıl", "Düzey", "Toplam Nüfus", "Erkek Nüfus", "Kadın Nüfus"]
 _COLUMNS = ["year", "level", "province_code", "province", "total", "male", "female"]
 _COUNTRY_KEY = "population-turkiye"
 _PROVINCE_KEY = "population-hepsi"
+
+
+_AGE_PAGE = "YasGrubunaGoreNufus"
+_AGE_SOURCE_URL = f"{BASE}/?value={_AGE_PAGE}"
+_AGE_HEADER = ["Yıl", "Yaş Grubu", "Toplam", "Erkek", "Kadın"]
+_AGE_COLUMNS = ["year", "age_group", "age_min", "total", "male", "female"]
+_AGE_KEY = "population-age"
+_RANGE = re.compile(r"^(\d+)-\d+$")
+_OPEN = re.compile(r"^(\d+)\+$")
 
 
 def _number(cell: str) -> int:
@@ -35,22 +45,27 @@ def _year(cell: str) -> int:
     return int(cell)
 
 
-def _parse(html: str, level: str) -> pd.DataFrame:
+def _read_table(html: str, header: list[str], what: str) -> pd.DataFrame:
     try:
         tables = pd.read_html(
             StringIO(html),
             keep_default_na=False,
-            converters={i: str for i in range(len(_HEADER))},
+            converters={i: str for i in range(len(header))},
         )
     except ValueError:
-        raise TuikResponseError("Population response contains no table") from None
+        raise TuikResponseError(f"{what} response contains no table") from None
     raw = tables[0]
-    if list(raw.columns) != _HEADER:
+    if list(raw.columns) != header:
         raise TuikResponseError(
-            f"Unexpected population table header {list(raw.columns)!r}, expected {_HEADER!r}"
+            f"Unexpected {what.lower()} table header {list(raw.columns)!r}, expected {header!r}"
         )
     if raw.empty:
-        raise TuikResponseError("Population table has no rows")
+        raise TuikResponseError(f"{what} table has no rows")
+    return raw
+
+
+def _parse(html: str, level: str) -> pd.DataFrame:
+    raw = _read_table(html, _HEADER, "Population")
     names: dict[str, tuple[int | None, str]] = {}
     for name in raw["Düzey"].unique():
         names[name] = (None, "Türkiye") if level == "country" else canonical_from_tuik(name)
@@ -109,3 +124,51 @@ def population(
     df = _fetch.filter_years(df, year)
     df = df.sort_values(["year", "province_code", "province"], na_position="last")
     return _fetch.attach_attrs(df.reset_index(drop=True), _SOURCE_URL, retrieved_at)
+
+
+def _parse_age(html: str) -> tuple[pd.DataFrame, dict[int, tuple[int, int, int]]]:
+    raw = _read_table(html, _AGE_HEADER, "Population by age")
+    records: list[tuple[int, str, int | None, int, int, int]] = []
+    totals: dict[int, tuple[int, int, int]] = {}
+    for y, g, t, m, f in raw.itertuples(index=False):
+        year, label = _year(y), g.strip()
+        nums = (_number(t), _number(m), _number(f))
+        if label == "TOPLAM":
+            totals[year] = nums
+        elif label == "BİLİNMEYEN":
+            if any(nums):
+                records.append((year, "unknown", None, *nums))
+        elif match := _RANGE.match(label) or _OPEN.match(label):
+            records.append((year, label, int(match.group(1)), *nums))
+        else:
+            raise TuikResponseError(f"Population table contains an unexpected age group: {g!r}")
+    missing = sorted({r[0] for r in records} - set(totals))
+    if missing or not totals:
+        raise TuikResponseError(f"Population by age table has no TOPLAM row for year(s) {missing}")
+    df = pd.DataFrame.from_records(records, columns=_AGE_COLUMNS)
+    for c in ("year", "total", "male", "female"):
+        df[c] = df[c].astype("int64")
+    df["age_min"] = df["age_min"].astype("Int64")
+    return df, totals
+
+
+def population_by_age(
+    year: None | int | Iterable[int] = None,
+    refresh: bool = False,
+) -> pd.DataFrame:
+    """Türkiye population by sex and age group, by year.
+
+    Rows are ordered by ``year`` and then ``age_min``; a non-zero unknown-age
+    group is kept as ``age_group="unknown"`` (``age_min`` missing) and sorted
+    last within its year; all-zero unknown rows are dropped.
+    """
+    payload, retrieved_at = _fetch.get_raw(
+        _AGE_KEY,
+        lambda: _fetch._client().fetch_table(_AGE_PAGE, "0"),
+        refresh=refresh,
+    )
+    df, totals = _parse_age(payload)
+    check_age_total(df, totals)
+    df = _fetch.filter_years(df, year)
+    df = df.sort_values(["year", "age_min"], na_position="last")
+    return _fetch.attach_attrs(df.reset_index(drop=True), _AGE_SOURCE_URL, retrieved_at)
