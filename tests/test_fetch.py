@@ -112,7 +112,7 @@ def test_attach_attrs() -> None:
     assert df.attrs["source"] == "TÜİK – Nüfus İstatistikleri Portalı"
     assert df.attrs["source_url"] == "https://example.org"
     assert df.attrs["retrieved_at"] == "2026-12-02T10:00:00+00:00"
-    assert df.attrs["tuik_version"] == "0.1.0"
+    assert df.attrs["tuik_version"] == "0.2.0"
 
 
 def test_client_is_lazy_singleton(monkeypatch: pytest.MonkeyPatch) -> None:

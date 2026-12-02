@@ -2,7 +2,7 @@
 
 Türkçe | [English](https://github.com/ardaggec17-byte/tuik/blob/main/README.md)
 
-TÜİK (Türkiye İstatistik Kurumu) nüfus ve göç verileri için resmi olmayan Python istemcisi.
+TÜİK (Türkiye İstatistik Kurumu) nüfus, göç, doğum, ölüm ve ilgili veriler için resmi olmayan Python istemcisi.
 
 > Bu proje resmî değildir. TÜİK (Türkiye İstatistik Kurumu) ile ilgisi veya bağlantısı yoktur; TÜİK tarafından desteklenmemekte ya da onaylanmamaktadır.
 
@@ -109,6 +109,120 @@ tuik.provinces().head()
 ```
 
 Yukarıdaki grafiği de içeren tam örnek [`examples/internal_migration.ipynb`](https://github.com/ardaggec17-byte/tuik/blob/main/examples/internal_migration.ipynb) dosyasındadır (matplotlib için `pip install "tuik[examples]"`).
+
+## Diğer veri setleri (v0.2)
+
+On iki fonksiyon daha, TÜİK Nüfus İstatistikleri Portalı'ndan temiz DataFrame'ler döndürür. Hepsinin imzası `tuik.<fonksiyon>(province=None, year=None, refresh=False)` biçimindedir, `province` ve `year` için `population()` gibi davranır ve `year, level, province_code, province` sütunlarıyla başlar. Adetler nullable `Int64`, oranlar, yaşlar ve ortalamalar `Float64` olur. Değerler TÜİK'in yayımladığı gibidir (yuvarlanmaz).
+
+| Fonksiyon | Ana sütunlar | Yıllar |
+|---|---|---|
+| `births()` | `births`, `crude_birth_rate`, `total_fertility_rate` | 2009- |
+| `deaths()` | `deaths`, `crude_death_rate`, `infant_deaths`, `infant_mortality_rate`, `under5_deaths`, `under5_mortality_rate` | 2009- |
+| `marriages()` | `marriages`, `crude_marriage_rate`, `mean_age_first_marriage_male`, `mean_age_first_marriage_female` | 2010- |
+| `divorces()` | `divorces`, `crude_divorce_rate` | 2001- |
+| `migration_summary()` | `inflow`, `outflow`, `net`, `net_migration_rate` | 2008- |
+| `international_migration()` | `inflow`, `inflow_male`, `inflow_female`, `outflow`, `outflow_male`, `outflow_female` | 2016-2024 |
+| `migration_reasons()` | uzun: `direction` (`in`/`out`), `reason`, `count` | 2018- |
+| `population_indicators()` | `growth_rate`, `density`, `median_age`, `median_age_male`, `median_age_female` | yayımlandığı kadar |
+| `age_dependency()` | `total`, `age_0_14`, `age_15_64`, `age_65_plus` (ve `male_*`/`female_*`), `share_*`, bağımlılık oranları | yayımlandığı kadar |
+| `households()` | `households`, `mean_household_size`, `one_person`, `nuclear_family_plus_others`, `single_nuclear_family`, `multi_person_no_nuclear` | yayımlandığı kadar |
+| `marital_status()` | uzun: `status`, `sex`, `count` | yayımlandığı kadar |
+| `foreign_population()` | `total`, `male`, `female` | yayımlandığı kadar |
+
+```python
+tuik.deaths(province=["Ankara", "İzmir"], year=2023)
+```
+
+```
+   year     level  province_code province  deaths  crude_death_rate  infant_deaths  infant_mortality_rate  under5_deaths  under5_mortality_rate
+0  2023  province              6   Ankara   29856               5.1            463                    8.5            566                   10.3
+1  2023  province             35    İzmir   30842               6.9            317                    8.1            384                    9.8
+```
+
+```python
+tuik.births(year=2023)  # Türkiye
+tuik.marriages(year=2023)
+tuik.divorces(year=2023)
+tuik.international_migration(province="İstanbul", year=2024)
+tuik.population_indicators(year=2024)
+tuik.age_dependency(year=2024)
+tuik.households(year=2024)
+tuik.foreign_population(year=2024)
+```
+
+`migration_reasons()` ve `marital_status()` uzun tablolardır:
+
+```python
+tuik.migration_reasons(province="Ankara", year=2024).head()
+```
+
+```
+   year     level  province_code province direction        reason   count
+0  2024  province              6   Ankara        in         total  202402
+1  2024  province              6   Ankara        in  job_transfer   24074
+2  2024  province              6   Ankara        in       new_job   19217
+3  2024  province              6   Ankara        in     education   32839
+4  2024  province              6   Ankara        in        family   11609
+```
+
+**`migration_summary()` ve Türkiye satırı.** İller için `inflow` (gelen), `outflow` (giden) ve `net` verir. TÜİK, Türkiye için yalnızca tek bir "toplam iç göç" değeri yayımlar; ülke içi göçte gidenler ile gelenler aynı kişiler olduğundan Türkiye satırlarında `inflow = outflow = toplam`, `net = 0` ve `net_migration_rate = 0.0` olur.
+
+```python
+tuik.migration_summary(province=["Ankara", "İstanbul"], year=2024)
+```
+
+```
+   year     level  province_code  province  inflow  outflow    net  net_migration_rate
+0  2024  province              6    Ankara  202402   150373  52029                 8.9
+1  2024  province             34  İstanbul  395485   369453  26032                 1.6
+```
+
+**İl takma adları.** Yaygın kısa ve eski adlar tanınır: Afyon, Antep, Urfa, Maraş, K.Maraş, İçel ve Elaziz (resmî adlara ve plaka kodlarına ek olarak).
+
+### `tuik.datasets()` ve `tuik.dataset()`
+
+`datasets()` portalın 50 veri setlik kataloğunu listeler (`name`, `title_tr`, `topic`, `function`, `supported`, `page`). `dataset()` desteklenen 27 veri setinden istediğinizi TÜİK'in özgün Türkçe sütun başlıklarıyla döndürür.
+
+```python
+tuik.datasets().head(3)
+```
+
+```
+            name                 title_tr   topic function  supported   page
+0     CanliDogum       Canlı Doğum Sayısı  births   births       True  Dogum
+1  KabaDogumHizi          Kaba Doğum Hızı  births   births       True  Dogum
+2   ToplamDoHizi  Toplam Doğurganlık Hızı  births   births       True  Dogum
+```
+
+```python
+tuik.dataset("CanliDogum", year=2023)
+```
+
+```
+   year    level  province_code province  Canlı Dogum Sayısı
+0  2023  country           <NA>  Türkiye              963075
+```
+
+Desteklenmeyen veri setleri (ek filtre gerektirenler) `ValueError` verir; bilinmeyen adlarda yakın bir öneri sunulur. `dataset()` için bir veri setinin Türkiye ve il tabloları farklı sütunlara sahip olabilir (örneğin `UlkeIciGoc`).
+
+## Sonuçları kaydetme
+
+Paket diske veri dosyası yazmaz; pandas DataFrame döndürür. Kaydetmek için pandas'ı kullanın:
+
+```python
+df = tuik.population(province="all", year=2024)
+
+# utf-8-sig: Türkçe karakterler Excel'de doğru görünür
+df.to_csv("nufus.csv", index=False, encoding="utf-8-sig")
+
+# openpyxl gerekir: pip install openpyxl
+df.to_excel("nufus.xlsx", index=False)
+
+# pyarrow veya fastparquet gerekir
+df.to_parquet("nufus.parquet")
+```
+
+Diskteki önbellek (aşağıya bakın) paketin kendi indirme önbelleğidir, sizin verileriniz değildir; ona güvenmeyin ve elle değiştirmeyin.
 
 ## Önbellek
 

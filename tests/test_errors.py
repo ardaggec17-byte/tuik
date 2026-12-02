@@ -9,7 +9,7 @@ from tuik.errors import (
 
 
 def test_version():
-    assert tuik.__version__ == "0.1.0"
+    assert tuik.__version__ == "0.2.0"
 
 
 def test_hierarchy():
