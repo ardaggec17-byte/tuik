@@ -120,3 +120,15 @@ def test_shares_cache_with_population(fake_nip) -> None:  # type: ignore[no-unty
     tuik.population()
     tuik.dataset("CinsiyeteGoreNufus")
     assert len(fake_nip.calls) == 1
+
+
+@pytest.mark.parametrize(
+    ("name", "function"),
+    [("YasGrubunaGoreNufus", "population_by_age"), ("IllerArasiGoc", "migration")],
+)
+def test_unsupported_with_function_points_to_it(fake_nip, name, function) -> None:  # type: ignore[no-untyped-def]
+    with pytest.raises(ValueError, match="is available through") as exc:
+        tuik.dataset(name)
+    assert f"tuik.{function}()" in str(exc.value)
+    assert "extra filters" not in str(exc.value)
+    assert fake_nip.calls == []

@@ -55,7 +55,9 @@ def migration_summary(
     else:
         headers = _nip.DATASETS["UlkeIciGoc"].header["province"][2:]
         df = df.rename(
-            columns=dict(zip(headers, ("inflow", "outflow", "net", "net_migration_rate")))
+            columns=dict(
+                zip(headers, ("inflow", "outflow", "net", "net_migration_rate"), strict=True)
+            )
         )
         _validate.check_difference(df, "inflow", "outflow", "net", "inflow_minus_outflow_net")
     return _nip.finalize(df, codes, year, f"{BASE}/?value=UlkeIciGoc", ["UlkeIciGoc"], [when])
@@ -76,7 +78,7 @@ def international_migration(
         "outflow_male",
         "outflow_female",
     )
-    df = df.rename(columns=dict(zip(headers, english)))
+    df = df.rename(columns=dict(zip(headers, english, strict=True)))
     _validate.check_parts_sum(
         df, ["inflow_male", "inflow_female"], "inflow", "inflow_male_female_total"
     )

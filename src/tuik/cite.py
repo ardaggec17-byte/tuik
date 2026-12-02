@@ -13,7 +13,7 @@ _REPO_URL = "https://github.com/ardaggec17-byte/tuik"
 def _package_citation() -> str:
     return (
         f"Canpolat, A. E. ({_RELEASE_YEAR}). tuik: Unofficial Python client for TÜİK "
-        f"population and migration data (Version {__version__}) [Computer software]. "
+        f"population, migration and vital statistics data (Version {__version__}) [Computer software]. "
         f"{_REPO_URL}"
     )
 

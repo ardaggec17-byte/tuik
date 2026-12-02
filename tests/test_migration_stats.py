@@ -135,3 +135,26 @@ def test_reasons_total_check(fake_nip: Any) -> None:
     with pytest.warns(TuikDataWarning, match=r"\(migration_reasons_total\).*2025 Türkiye"):
         df = tuik.migration_reasons()
     assert isinstance(df, pd.DataFrame)
+
+
+@pytest.mark.parametrize(
+    ("name", "fn"),
+    [
+        ("UlkeIciGoc", "migration_summary"),
+        ("UluslarArasiIl", "international_migration"),
+    ],
+)
+def test_header_english_length_mismatch_raises(
+    monkeypatch: pytest.MonkeyPatch, name: str, fn: str
+) -> None:
+    import dataclasses
+
+    from tuik import _nip
+
+    ds = _nip.DATASETS[name]
+    longer = {**ds.header, "province": (*ds.header["province"], "Extra")}
+    patched = dataclasses.replace(ds, header=longer)
+    monkeypatch.setitem(_nip.DATASETS, name, patched)
+    monkeypatch.setattr(_nip, "load", lambda *a, **k: (pd.DataFrame(), None))
+    with pytest.raises(ValueError):
+        getattr(tuik, fn)("all")
