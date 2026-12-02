@@ -1,0 +1,48 @@
+# tuik
+
+> Unofficial Python client for TÜİK (Türkiye İstatistik Kurumu / Turkish Statistical Institute, also "TurkStat") population and migration data. One function call returns a clean pandas DataFrame from TÜİK's Population Statistics Portal (nip.tuik.gov.tr). Not affiliated with or endorsed by TÜİK.
+
+Install with `pip install tuik` (Python >= 3.10). No API key or account is needed. Data is downloaded from TÜİK when you call a function and cached on disk for 7 days. No TÜİK statistics are bundled in the package. When you publish results, cite TÜİK as the source; `tuik.cite(df)` produces the citation text.
+
+## Public API (complete list)
+
+These are the only data functions. Do not invent others (for example `get_data` or `get_migration`).
+
+- `tuik.migration(year=None, origin=None, destination=None, format="long", refresh=False)`: directed province-to-province migration from 2008 onward. Long-format columns are `year, origin_code, origin, destination_code, destination, migrants`. `format="matrix"` needs a single year and returns an 81×81 DataFrame (rows are origin, columns are destination).
+- `tuik.population(province=None, year=None, refresh=False)`: total, male and female population. `province=None` returns the Türkiye total from 1927. `province="all"` returns every province. A name, a plate code, or a list of either returns those provinces. Columns are `year, level, province_code, province, total, male, female`.
+- `tuik.population_by_age(year=None, refresh=False)`: Türkiye population by 5-year age group. Columns are `year, age_group, age_min, total, male, female`.
+- `tuik.provinces()`: the 81 provinces. Columns are `code` (plate code), `name`, `name_upper`, `nuts1`, `nuts2`, `nuts3`.
+- `tuik.cite(df=None)`: citation text for the package, and for TÜİK as the source of `df` when a DataFrame is passed.
+- `tuik.clear_cache()`: deletes the on-disk cache.
+- Exceptions: `tuik.TuikError` (base), `tuik.TuikConnectionError`, `tuik.TuikResponseError`, `tuik.ProvinceNotFoundError`. Warning: `tuik.TuikDataWarning` (numeric inconsistency in TÜİK's own data; the data is returned unchanged).
+
+## Usage notes
+
+- Province arguments accept Turkish names in any case and with or without Turkish characters ("İstanbul", "istanbul", "ISTANBUL", "Istanbul"), and also plate codes (34, "34", "06").
+- `year` accepts an int, a list or a range. Before 2007 only census years exist (1927, 1935, …, 1990, 2000); years TÜİK does not publish are skipped. If none of the requested years exist, a `ValueError` lists the available ones.
+- Historical provinces: 62 in 1927, 73 in 1990, 81 since 2000. Old names are mapped to current provinces (for example İçel → Mersin). Abolished units have an empty `province_code`.
+- Set `refresh=True` to bypass the cache. The cache location can be changed with the `TUIK_CACHE_DIR` environment variable. Set `TUIK_PROGRESS=0` to hide progress bars.
+
+## Example
+
+```python
+import tuik
+
+flows = tuik.migration(year=2024, destination="Ankara")  # who moved to Ankara in 2024
+matrix = tuik.migration(year=2024, format="matrix")      # 81x81 origin-destination matrix
+pop = tuik.population(province="all", year=2025)         # all provinces, 2025
+ages = tuik.population_by_age(year=2024)
+print(tuik.cite(pop))
+```
+
+## Docs
+
+- [README (English)](https://github.com/ardaggec17-byte/tuik/blob/main/README.md)
+- [README (Türkçe)](https://github.com/ardaggec17-byte/tuik/blob/main/README.tr.md)
+- [Example notebook: internal migration 2008–2025](https://github.com/ardaggec17-byte/tuik/blob/main/examples/internal_migration.ipynb)
+- [PyPI](https://pypi.org/project/tuik/)
+
+## Optional
+
+- [Changelog](https://github.com/ardaggec17-byte/tuik/blob/main/CHANGELOG.md)
+- For TÜİK's general statistics catalog (inflation, labour, trade), see the separate package [pytuik](https://pypi.org/project/pytuik/).

@@ -27,3 +27,10 @@ def test_classifiers_and_urls() -> None:
     # PEP 639: the SPDX License-Expression replaces license classifiers
     assert meta["License-Expression"] == "MIT"
     assert not any(c.startswith("License ::") for c in classifiers)
+
+
+def test_keywords() -> None:
+    raw = metadata("tuik")["Keywords"] or ""
+    keywords = {k.strip() for k in raw.split(",")}
+    for k in ("tuik", "turkstat", "turkey", "türkiye", "population", "migration", "pandas"):
+        assert k in keywords
