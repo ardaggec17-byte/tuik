@@ -1,0 +1,176 @@
+<div class="col-sm-12 table-responsive">
+    <table data-name="tableYaBaOr" class="table table-separate table-hover text-center tableCustomCss" id="tableYaBaOr" aria-hidden="true">
+        <thead>
+            <tr role="row">
+                <th scope="col">Yıl</th>
+                <th scope="col" class="tableYaBaOrDuzey">Düzey</th>
+                <th scope="col">Toplam</th>
+                <th scope="col">Toplam <br /> (0-14)</th>
+                <th scope="col">Toplam <br /> (15-64)</th>
+                <th scope="col">Toplam <br /> (65+)</th>
+                <th scope="col">Erkek</th>
+                <th scope="col">Erkek <br /> (0-14)</th>
+                <th scope="col">Erkek <br /> (15-64)</th>
+                <th scope="col">Erkek <br /> (65+)</th>
+                <th scope="col">Kadın</th>
+                <th scope="col">Kadın <br /> (0-14)</th>
+                <th scope="col">Kadın <br /> (15-64)</th>
+                <th scope="col">Kadın <br /> (65+)</th>
+                <th scope="col">Bilinmeyen <br /> Toplam</th>
+                <th scope="col">Bilinmeyen <br /> Erkek</th>
+                <th scope="col">Bilinmeyen <br /> Kadın</th>
+                <th scope="col">Oran <br /> (0-14) (%)</th>
+                <th scope="col">Oran <br /> (15-64) (%)</th>
+                <th scope="col">Oran <br /> (65+) (%)</th>
+                <th scope="col">Toplam <br /> Bağımlılık <br /> Oranı (%)</th>
+                <th scope="col">Çocuk <br /> Bağımlılık <br /> Oranı (%)</th>
+                <th scope="col">Yaşlı <br /> Bağımlılık <br /> Oranı (%)</th>
+            </tr>
+        </thead>
+        <tbody>
+                    <tr>
+                        <td>2025</td>
+                        <td>T&#xDC;RK&#x130;YE</td>
+                        <td>86.092.168</td>
+                        <td>17.530.723</td>
+                        <td>58.978.386</td>
+                        <td>9.583.059</td>
+                        <td>43.059.434</td>
+                        <td>8.992.538</td>
+                        <td>29.781.806</td>
+                        <td>4.285.090</td>
+                        <td>43.032.734</td>
+                        <td>8.538.185</td>
+                        <td>29.196.580</td>
+                        <td>5.297.969</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>20,4</td>
+                        <td>68,5</td>
+                        <td>11,1</td>
+                        <td>46,0</td>
+                        <td>29,7</td>
+                        <td>16,2</td>
+                    </tr>
+                    <tr>
+                        <td>2010</td>
+                        <td>T&#xDC;RK&#x130;YE</td>
+                        <td>73.722.988</td>
+                        <td>18.878.582</td>
+                        <td>49.516.670</td>
+                        <td>5.327.736</td>
+                        <td>37.043.182</td>
+                        <td>9.691.297</td>
+                        <td>25.020.856</td>
+                        <td>2.331.029</td>
+                        <td>36.679.806</td>
+                        <td>9.187.285</td>
+                        <td>24.495.814</td>
+                        <td>2.996.707</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>25,6</td>
+                        <td>67,2</td>
+                        <td>7,2</td>
+                        <td>48,9</td>
+                        <td>38,1</td>
+                        <td>10,8</td>
+                    </tr>
+                    <tr>
+                        <td>1935</td>
+                        <td>T&#xDC;RK&#x130;YE</td>
+                        <td>16.157.450</td>
+                        <td>6.662.593</td>
+                        <td>8.795.512</td>
+                        <td>628.041</td>
+                        <td>7.936.512</td>
+                        <td>3.491.381</td>
+                        <td>4.130.788</td>
+                        <td>278.846</td>
+                        <td>8.220.938</td>
+                        <td>3.171.212</td>
+                        <td>4.664.724</td>
+                        <td>349.195</td>
+                        <td>71.872</td>
+                        <td>35.755</td>
+                        <td>36.117</td>
+                        <td>41,4</td>
+                        <td>54,7</td>
+                        <td>3,9</td>
+                        <td>82,9</td>
+                        <td>75,7</td>
+                        <td>7,1</td>
+                    </tr>
+        </tbody>
+    </table>
+</div>
+
+<script>
+    $(document).ready(function () {
+
+        var duzey = $("#tableDuzey").val();
+        if (duzey === "TÜRKİYE") {
+            $(".tableYaBaOrDuzey").html("Düzey")
+        }
+        else {
+            $(".tableYaBaOrDuzey").html("İl")
+        }
+
+        $('#tableYaBaOr').DataTable(
+            {
+                responsive: true,
+                dom: "<'row tableTopRow'<'col-sm-12 col-md-4 tableFilter'f><'col-sm-12 col-md-4 tableLength'l><'col-sm-12 col-md-4 tableButtons'B>>" +
+                    "<'row tableMiddleRow'<'col-sm-12 tableTable'tr>>" +
+                    "<'row tableBottomRow'<'col-sm-12 col-md-5 tableInfo'i><'col-sm-12 col-md-7 tablePaging'p>>",
+                buttons: [],
+                language: {
+                    "url": "//cdn.datatables.net/plug-ins/1.12.1/i18n/tr.json"
+                },
+                "order": [],
+                paging: true,
+                "pageLength": 10,
+                "lengthMenu": [[10, 30, 50, 100, -1], [10, 30, 50, 100, "Hepsi"]],
+                scrollY: 425,
+                "sScrollX": "100%",
+                "sScrollXInner": "100%",
+                "bScrollCollapse": true,
+                "columnDefs": [
+                    { "type": "turkish", "targets": 1 },
+                    { "type": "formatted-num", "targets": 2 },
+                    { "type": "formatted-num", "targets": 3 },
+                    { "type": "formatted-num", "targets": 4 },
+                    { "type": "formatted-num", "targets": 5 },
+                    { "type": "formatted-num", "targets": 6 },
+                    { "type": "formatted-num", "targets": 7 },
+                    { "type": "formatted-num", "targets": 8 },
+                    { "type": "formatted-num", "targets": 9 },
+                    { "type": "formatted-num", "targets": 10 },
+                    { "type": "formatted-num", "targets": 11 },
+                    { "type": "formatted-num", "targets": 12 },
+                    { "type": "formatted-num", "targets": 13 },
+                    { "type": "formatted-num", "targets": 14 },
+                    { "type": "formatted-num", "targets": 15 },
+                    { "type": "formatted-num", "targets": 16 },
+                    { "type": "formatted-num", "targets": 17 },
+                    { "type": "formatted-num", "targets": 18 },
+                    { "type": "formatted-num", "targets": 19 },
+                    { "type": "formatted-num", "targets": 20 },
+                    { "type": "formatted-num", "targets": 21 },
+                    { "type": "formatted-num", "targets": 22 }
+                ],
+                initComplete: function () {
+                    $('#tableYaBaOr_wrapper .dt-buttons').html(`
+					    <a target="_blank" class="customDatatableAnchorExcel" rel="noopener noreferrer" href="Export/ExportExcel?name=YasBagimlilikOrani&value=">
+							<i class="fa-solid fa-file-excel customDatatableExcel"></i>
+						</a>
+						<a target="_blank" rel="noopener noreferrer" href="Export/ExportPdf?name=YasBagimlilikOrani&value=">
+							<i class="fa-solid fa-file-pdf customDatatablePdf"></i>
+						</a>
+					`);
+                }
+            }
+        );
+    });
+</script>

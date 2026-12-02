@@ -4,12 +4,12 @@ from __future__ import annotations
 
 import re
 from collections.abc import Iterable
-from io import StringIO
 
 import pandas as pd
 
 from tuik import _cache, _fetch
 from tuik._http import BASE
+from tuik._nip import read_table as _read_table
 from tuik._text import parse_tr_int, tr_fold
 from tuik._validate import check_age_total, check_male_female, check_provinces_sum
 from tuik.errors import TuikResponseError
@@ -46,25 +46,6 @@ def _year(cell: str) -> int:
     if not cell.strip().isdigit():
         raise TuikResponseError(f"Population table contains an invalid year: {cell!r}")
     return int(cell)
-
-
-def _read_table(html: str, header: list[str], what: str) -> pd.DataFrame:
-    try:
-        tables = pd.read_html(
-            StringIO(html),
-            keep_default_na=False,
-            converters={i: str for i in range(len(header))},
-        )
-    except ValueError:
-        raise TuikResponseError(f"{what} response contains no table") from None
-    raw = tables[0]
-    if list(raw.columns) != header:
-        raise TuikResponseError(
-            f"Unexpected {what.lower()} table header {list(raw.columns)!r}, expected {header!r}"
-        )
-    if raw.empty:
-        raise TuikResponseError(f"{what} table has no rows")
-    return raw
 
 
 def _reject_duplicates(keys: list[tuple[int, str]], what: str) -> None:

@@ -1,0 +1,77 @@
+<div class="col-sm-12  table-responsive">
+    <table data-name="tableKaDoHi" class="table table-separate table-hover text-center tableCustomCss" id="tableKaDoHi" aria-hidden="true">
+        <thead>
+            <tr role="row">
+                <th scope="col">Yıl</th>
+                <th scope="col" class="tableKaDoHiDuzey">Düzey</th>
+                <th scope="col">Kaba Doğum Hızı (Binde)</th>
+            </tr>
+        </thead>
+        <tbody>
+                    <tr>
+                        <td>2025</td>
+                        <td>T&#xFC;rkiye</td>
+                        <td>10,4</td>
+                    </tr>
+                    <tr>
+                        <td>2017</td>
+                        <td>T&#xFC;rkiye</td>
+                        <td>16,1</td>
+                    </tr>
+                    <tr>
+                        <td>2009</td>
+                        <td>T&#xFC;rkiye</td>
+                        <td>17,5</td>
+                    </tr>
+        </tbody>
+    </table>
+</div>
+
+<script>
+    $(document).ready(function () {
+
+        var duzey = $("#tableDuzey").val();
+        if (duzey === "TÜRKİYE") {
+            $(".tableKaDoHiDuzey").html("Düzey")
+        }
+        else {
+            $(".tableKaDoHiDuzey").html("İl")
+        }
+
+        $('#tableKaDoHi').DataTable(
+            {
+                responsive: true,
+                dom: "<'row tableTopRow'<'col-sm-12 col-md-4 tableFilter'f><'col-sm-12 col-md-4 tableLength'l><'col-sm-12 col-md-4 tableButtons'B>>" +
+                    "<'row tableMiddleRow'<'col-sm-12 tableTable'tr>>" +
+                    "<'row tableBottomRow'<'col-sm-12 col-md-5 tableInfo'i><'col-sm-12 col-md-7 tablePaging'p>>",
+                buttons: [],
+                language: {
+                    "url": "//cdn.datatables.net/plug-ins/1.12.1/i18n/tr.json"
+                },
+                "order": [],
+                paging: true,
+                "pageLength": 30,
+                "lengthMenu": [[30, 50, 100, -1], [30, 50, 100, "Hepsi"]],
+                initComplete: function () {
+                    $('#tableKaDoHi_wrapper .dt-buttons').html(`
+					    <a target="_blank" class="customDatatableAnchorExcel" rel="noopener noreferrer" href="Export/ExportExcel?name=KabaDogumHizi&value=">
+							<i class="fa-solid fa-file-excel customDatatableExcel"></i>
+						</a>
+						<a target="_blank" rel="noopener noreferrer" href="Export/ExportPdf?name=KabaDogumHizi&value=">
+							<i class="fa-solid fa-file-pdf customDatatablePdf"></i>
+						</a>
+					`);
+
+                },
+                scrollY: 425,
+                "sScrollX": "100%",
+                "sScrollXInner": "100%",
+                "bScrollCollapse": true,
+                "columnDefs": [
+                    { "type": "turkish", "targets": 1 },
+                    { "type": "formatted-num", "targets": 2 },
+                ]
+            }
+        );
+    });
+</script>

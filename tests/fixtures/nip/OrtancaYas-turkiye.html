@@ -1,0 +1,86 @@
+<div class="col-sm-12 table-responsive">
+    <table data-name="tableOrYa" class="table table-separate table-hover text-center tableCustomCss" id="tableOrYa" aria-hidden="true">
+        <thead>
+            <tr role="row">
+                <th scope="col">Yıl</th>
+                <th scope="col" class="tableOrYaDuzey">Düzey</th>
+                <th scope="col">Toplam</th>
+                <th scope="col">Erkek</th>
+                <th scope="col">Kadın</th>
+            </tr>
+        </thead>
+        <tbody>
+                    <tr>
+                        <td>2025</td>
+                        <td>T&#xDC;RK&#x130;YE</td>
+                        <td>34,9</td>
+                        <td>34,2</td>
+                        <td>35,7</td>
+                    </tr>
+                    <tr>
+                        <td>2010</td>
+                        <td>T&#xDC;RK&#x130;YE</td>
+                        <td>29,2</td>
+                        <td>28,7</td>
+                        <td>29,8</td>
+                    </tr>
+                    <tr>
+                        <td>1935</td>
+                        <td>T&#xDC;RK&#x130;YE</td>
+                        <td>21,2</td>
+                        <td>19,1</td>
+                        <td>23,4</td>
+                    </tr>
+        </tbody>
+    </table>
+</div>
+
+<script>
+    $(document).ready(function () {
+
+        var duzey = $("#tableDuzey").val();
+        if (duzey === "TÜRKİYE") {
+            $(".tableOrYaDuzey").html("Düzey")
+        }
+        else {
+            $(".tableOrYaDuzey").html("İl")
+        }
+
+        $('#tableOrYa').DataTable(
+            {
+                responsive: true,
+                dom: "<'row tableTopRow'<'col-sm-12 col-md-4 tableFilter'f><'col-sm-12 col-md-4 tableLength'l><'col-sm-12 col-md-4 tableButtons'B>>" +
+                    "<'row tableMiddleRow'<'col-sm-12 tableTable'tr>>" +
+                    "<'row tableBottomRow'<'col-sm-12 col-md-5 tableInfo'i><'col-sm-12 col-md-7 tablePaging'p>>",
+                buttons: [],
+                language: {
+                    "url": "//cdn.datatables.net/plug-ins/1.12.1/i18n/tr.json"
+                },
+                "order": [],
+                paging: true,
+                "pageLength": 10,
+                "lengthMenu": [[10, 30, 50, 100, -1], [10, 30, 50, 100, "Hepsi"]],
+                initComplete: function () {
+                    $('#tableOrYa_wrapper .dt-buttons').html(`
+					    <a target="_blank" class="customDatatableAnchorExcel" rel="noopener noreferrer" href="Export/ExportExcel?name=OrtancaYas&value=">
+							<i class="fa-solid fa-file-excel customDatatableExcel"></i>
+						</a>
+						<a target="_blank" rel="noopener noreferrer" href="Export/ExportPdf?name=OrtancaYas&value=">
+							<i class="fa-solid fa-file-pdf customDatatablePdf"></i>
+						</a>
+					`);
+                },
+                scrollY: 425,
+                "sScrollX": "100%",
+                "sScrollXInner": "100%",
+                "bScrollCollapse": true,
+                "columnDefs": [
+                    { "type": "turkish", "targets": 1 },
+                    { "type": "formatted-num", "targets": 2 },
+                    { "type": "formatted-num", "targets": 3 },
+                    { "type": "formatted-num", "targets": 4 }
+                ]
+            }
+        );
+    });
+</script>

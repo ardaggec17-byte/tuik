@@ -1,0 +1,77 @@
+<div class="col-sm-12 table-responsive">
+    <table data-name="tableKaEvHi" class="table table-separate table-hover text-center tableCustomCss" id="tableKaEvHi" aria-hidden="true">
+        <thead>
+            <tr role="row">
+                <th scope="col">Yıl</th>
+                <th scope="col" class="tableKaEvHiDuzey">Düzey</th>
+                <th scope="col">Kaba Evlenme Hızı (Binde)</th>
+            </tr>
+        </thead>
+        <tbody>
+                    <tr>
+                        <td>2025</td>
+                        <td>T&#xFC;rkiye</td>
+                        <td>6,4</td>
+                    </tr>
+                    <tr>
+                        <td>2018</td>
+                        <td>T&#xFC;rkiye</td>
+                        <td>6,8</td>
+                    </tr>
+                    <tr>
+                        <td>2010</td>
+                        <td>T&#xFC;rkiye</td>
+                        <td>7,9</td>
+                    </tr>
+        </tbody>
+    </table>
+</div>
+
+<script>
+    $(document).ready(function () {
+
+        var duzey = $("#tableDuzey").val();
+        if (duzey === "TÜRKİYE") {
+            $(".tableKaEvHiDuzey").html("Düzey")
+        }
+        else {
+            $(".tableKaEvHiDuzey").html("İl")
+        }
+
+        $('#tableKaEvHi').DataTable(
+            {
+                responsive: true,
+                dom: "<'row tableTopRow'<'col-sm-12 col-md-4 tableFilter'f><'col-sm-12 col-md-4 tableLength'l><'col-sm-12 col-md-4 tableButtons'B>>" +
+                    "<'row tableMiddleRow'<'col-sm-12 tableTable'tr>>" +
+                    "<'row tableBottomRow'<'col-sm-12 col-md-5 tableInfo'i><'col-sm-12 col-md-7 tablePaging'p>>",
+                buttons: [],
+                language: {
+                    "url": "//cdn.datatables.net/plug-ins/1.12.1/i18n/tr.json"
+                },
+                "order": [],
+                paging: true,
+                "pageLength": 30,
+                "lengthMenu": [[30, 50, 100, -1], [30, 50, 100, "Hepsi"]],
+                scrollY: 425,
+                "sScrollX": "100%",
+                "sScrollXInner": "100%",
+                "bScrollCollapse": true,
+                "columnDefs": [
+                    { "type": "formatted-num", "targets": 0 },
+                    { "type": "turkish", "targets": 1 },
+                    { "type": "formatted-num", "targets": 2 }
+                ],
+                initComplete: function () {
+                    $('#tableKaEvHi_wrapper .dt-buttons').html(`
+					    <a target="_blank" class="customDatatableAnchorExcel" rel="noopener noreferrer" href="Export/ExportExcel?name=KabaEvlenmeHizi&value=">
+							<i class="fa-solid fa-file-excel customDatatableExcel"></i>
+						</a>
+						<a target="_blank" rel="noopener noreferrer" href="Export/ExportPdf?name=KabaEvlenmeHizi&value=">
+							<i class="fa-solid fa-file-pdf customDatatablePdf"></i>
+						</a>
+					`);
+                }
+            }
+        );
+    });
+</script>

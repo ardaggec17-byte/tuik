@@ -1,0 +1,96 @@
+<div class="col-sm-12 table-responsive">
+    <table data-name="tableHaTi" class="table table-separate table-hover text-center tableCustomCss" id="tableHaTi" aria-hidden="true">
+        <thead>
+            <tr role="row">
+                <th scope="col">Yıl</th>
+                <th scope="col" class="tableHaTiDuzey">Düzey</th>
+                <th scope="col">Toplam</th>
+                <th scope="col">Tek Kişilik <br />Hanehalkı</th>
+                <th scope="col">En Az Bir Çekirdek Aile ve <br />Diğer Kişilerden Oluşan <br />Hanehalkı</th>
+                <th scope="col">Tek Çekirdek Aileden <br />Oluşan Hanehalkı</th>
+                <th scope="col">Çekirdek Aile Bulunmayan <br />Birden Fazla Kişiden Oluşan <br />Hanehalkı</th>
+            </tr>
+        </thead>
+        <tbody>
+                    <tr>
+                        <td>2025</td>
+                        <td>T&#xFC;rkiye</td>
+                        <td>26.977.795</td>
+                        <td>5.523.321</td>
+                        <td>3.640.617</td>
+                        <td>16.928.026</td>
+                        <td>885.831</td>
+                    </tr>
+                    <tr>
+                        <td>2020</td>
+                        <td>T&#xFC;rkiye</td>
+                        <td>24.604.086</td>
+                        <td>4.404.997</td>
+                        <td>3.456.651</td>
+                        <td>16.050.444</td>
+                        <td>691.994</td>
+                    </tr>
+                    <tr>
+                        <td>2014</td>
+                        <td>T&#xFC;rkiye</td>
+                        <td>21.091.075</td>
+                        <td>2.931.085</td>
+                        <td>3.512.384</td>
+                        <td>14.212.489</td>
+                        <td>435.117</td>
+                    </tr>
+        </tbody>
+    </table>
+</div>
+
+<script>
+    $(document).ready(function () {
+
+        var duzey = $("#tableDuzey").val();
+        if (duzey === "TÜRKİYE") {
+            $(".tableHaTiDuzey").html("Düzey")
+        }
+        else {
+            $(".tableHaTiDuzey").html("İl")
+        }
+
+        $('#tableHaTi').DataTable(
+            {
+                responsive: true,
+                dom: "<'row tableTopRow'<'col-sm-12 col-md-4 tableFilter'f><'col-sm-12 col-md-4 tableLength'l><'col-sm-12 col-md-4 tableButtons'B>>" +
+                    "<'row tableMiddleRow'<'col-sm-12 tableTable'tr>>" +
+                    "<'row tableBottomRow'<'col-sm-12 col-md-5 tableInfo'i><'col-sm-12 col-md-7 tablePaging'p>>",
+                buttons: [],
+                language: {
+                    "url": "//cdn.datatables.net/plug-ins/1.12.1/i18n/tr.json"
+                },
+                "order": [],
+                paging: true,
+                "pageLength": 10,
+                "lengthMenu": [[10, 30, 50, 100, -1], [10, 30, 50, 100, "Hepsi"]],
+                scrollY: 425,
+                "sScrollX": "100%",
+                "sScrollXInner": "100%",
+                "bScrollCollapse": true,
+                "columnDefs": [
+                    { "type": "turkish", "targets": 1 },
+                    { "type": "formatted-num", "targets": 2 },
+                    { "type": "formatted-num", "targets": 3 },
+                    { "type": "formatted-num", "targets": 4 },
+                    { "type": "formatted-num", "targets": 5 },
+                    { "type": "formatted-num", "targets": 6 }
+                ],
+                initComplete: function () {
+                    $('#tableHaTi_wrapper .dt-buttons').html(`
+					    <a target="_blank" class="customDatatableAnchorExcel" rel="noopener noreferrer" href="Export/ExportExcel?name=HanehalkiTipi&value=">
+							<i class="fa-solid fa-file-excel customDatatableExcel"></i>
+						</a>
+						<a target="_blank" rel="noopener noreferrer" href="Export/ExportPdf?name=HanehalkiTipi&value=">
+							<i class="fa-solid fa-file-pdf customDatatablePdf"></i>
+						</a>
+					`);
+                }
+            }
+        );
+    });
+</script>

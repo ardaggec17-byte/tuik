@@ -1,0 +1,86 @@
+<div class="col-sm-12 table-responsive">
+    <table data-name="tableYaNuBu" class="table table-separate table-hover text-center tableCustomCss" id="tableYaNuBu" aria-hidden="true">
+        <thead>
+            <tr role="row">
+                <th scope="col">Yıl</th>
+                <th scope="col" class="tableTaYaDuzey">Düzey</th>
+                <th scope="col">Toplam</th>
+                <th scope="col">Erkek</th>
+                <th scope="col">Kadın</th>
+            </tr>
+        </thead>
+        <tbody>
+                    <tr>
+                        <td>2025</td>
+                        <td>T&#xDC;RK&#x130;YE</td>
+                        <td>1.519.515</td>
+                        <td>748.935</td>
+                        <td>770.580</td>
+                    </tr>
+                    <tr>
+                        <td>2017</td>
+                        <td>T&#xDC;RK&#x130;YE</td>
+                        <td>919.061</td>
+                        <td>450.443</td>
+                        <td>468.618</td>
+                    </tr>
+                    <tr>
+                        <td>2008</td>
+                        <td>T&#xDC;RK&#x130;YE</td>
+                        <td>104.441</td>
+                        <td>45.581</td>
+                        <td>58.860</td>
+                    </tr>
+        </tbody>
+    </table>
+</div>
+
+<script>
+    $(document).ready(function () {
+
+        var duzey = $("#tableDuzey").val();
+        if (duzey === "TÜRKİYE") {
+            $(".tableTaYaDuzey").html("Düzey")
+        }
+        else {
+            $(".tableTaYaDuzey").html("İl")
+        }
+
+        $('#tableYaNuBu').DataTable(
+            {
+                responsive: true,
+                dom: "<'row tableTopRow'<'col-sm-12 col-md-4 tableFilter'f><'col-sm-12 col-md-4 tableLength'l><'col-sm-12 col-md-4 tableButtons'B>>" +
+                    "<'row tableMiddleRow'<'col-sm-12 tableTable'tr>>" +
+                    "<'row tableBottomRow'<'col-sm-12 col-md-5 tableInfo'i><'col-sm-12 col-md-7 tablePaging'p>>",
+                buttons: [],
+                language: {
+                    "url": "//cdn.datatables.net/plug-ins/1.12.1/i18n/tr.json"
+                },
+                "order": [],
+                paging: true,
+                "pageLength": 10,
+                "lengthMenu": [[10, 30, 50, 100, -1], [10, 30, 50, 100, "Hepsi"]],
+                scrollY: 425,
+                "sScrollX": "100%",
+                "sScrollXInner": "100%",
+                "bScrollCollapse": true,
+                "columnDefs": [
+                    { "type": "turkish", "targets": 1 },
+                    { "type": "formatted-num", "targets": 2 },
+                    { "type": "formatted-num", "targets": 3 },
+                    { "type": "formatted-num", "targets": 4 }
+                ],
+                initComplete: function () {
+                    $('#tableYaNuBu_wrapper .dt-buttons').html(`
+					    <a target="_blank" class="customDatatableAnchorExcel" rel="noopener noreferrer" href="Export/ExportExcel?name=YabanciNufusBuyuklugu&value=">
+							<i class="fa-solid fa-file-excel customDatatableExcel"></i>
+						</a>
+						<a target="_blank" rel="noopener noreferrer" href="Export/ExportPdf?name=YabanciNufusBuyuklugu&value=">
+							<i class="fa-solid fa-file-pdf customDatatablePdf"></i>
+						</a>
+					`);
+                }
+            }
+        );
+    });
+</script>

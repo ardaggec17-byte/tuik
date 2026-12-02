@@ -1,0 +1,97 @@
+<div class="col-sm-12 table-responsive">
+    <table data-name="tableUlArIlGo" class="table table-separate table-hover text-center tableCustomCss" id="tableUlArIlGo" aria-hidden="true">
+        <thead>
+            <tr role="row">
+                <th scope="col">Yıl</th>
+                <th scope="col" class="tableUlArIlGoDuzey">Düzey</th>
+                <th scope="col">Gelen</th>
+                <th scope="col">Erkek Gelen</th>
+                <th scope="col">Kadın Gelen</th>
+                <th scope="col">Giden</th>
+                <th scope="col">Erkek Giden</th>
+                <th scope="col">Kadın Giden</th>
+            </tr>
+        </thead>
+        <tbody>
+                    <tr>
+                        <td>2024</td>
+                        <td>T&#xFC;rkiye</td>
+                        <td>314.588</td>
+                        <td>171.336</td>
+                        <td>143.252</td>
+                        <td>424.345</td>
+                        <td>236.396</td>
+                        <td>187.949</td>
+                    </tr>
+                    <tr>
+                        <td>2020</td>
+                        <td>T&#xFC;rkiye</td>
+                        <td>340.845</td>
+                        <td>182.796</td>
+                        <td>158.049</td>
+                        <td>420.463</td>
+                        <td>234.979</td>
+                        <td>185.484</td>
+                    </tr>
+                    <tr>
+                        <td>2016</td>
+                        <td>T&#xFC;rkiye</td>
+                        <td>380.921</td>
+                        <td>201.631</td>
+                        <td>179.290</td>
+                        <td>177.960</td>
+                        <td>98.240</td>
+                        <td>79.720</td>
+                    </tr>
+        </tbody>
+    </table>
+</div>
+
+<script>
+    $(document).ready(function () {
+
+        var duzey = $("#tableDuzey").val();
+        if (duzey === "TÜRKİYE") {
+            $(".tableUlArIlGoDuzey").html("Düzey")
+        }
+        else {
+            $(".tableUlArIlGoDuzey").html("İl")
+        }
+
+        $('#tableUlArIlGo').DataTable(
+            {
+                responsive: true,
+                dom: "<'row tableTopRow'<'col-sm-12 col-md-4 tableFilter'f><'col-sm-12 col-md-4 tableLength'l><'col-sm-12 col-md-4 tableButtons'B>>" +
+                    "<'row tableMiddleRow'<'col-sm-12 tableTable'tr>>" +
+                    "<'row tableBottomRow'<'col-sm-12 col-md-5 tableInfo'i><'col-sm-12 col-md-7 tablePaging'p>>",
+                buttons: [],
+                language: {
+                    "url": "//cdn.datatables.net/plug-ins/1.12.1/i18n/tr.json"
+                },
+                "order": [],
+                paging: true,
+                "pageLength": 30,
+                "lengthMenu": [[30, 50, 100, -1], [30, 50, 100, "Hepsi"]],
+                scrollY: 425,
+                "sScrollX": "100%",
+                "sScrollXInner": "100%",
+                "bScrollCollapse": true,
+                "columnDefs": [
+                    { "type": "formatted-num", "targets": 0 },
+                    { "type": "turkish", "targets": 1 },
+                    { "type": "formatted-num", "targets": 2 }
+                ],
+                initComplete: function () {
+                    $('#tableUlArIlGo_wrapper .dt-buttons').html(`
+					    <a target="_blank" class="customDatatableAnchorExcel" rel="noopener noreferrer" href="Export/ExportExcel?name=UluslarArasiIl&value=">
+							<i class="fa-solid fa-file-excel customDatatableExcel"></i>
+						</a>
+						<a target="_blank" rel="noopener noreferrer" href="Export/ExportPdf?name=UluslarArasiIl&value=">
+							<i class="fa-solid fa-file-pdf customDatatablePdf"></i>
+						</a>
+					`);
+                }
+            }
+        );
+    });
+</script>
