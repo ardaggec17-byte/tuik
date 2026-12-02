@@ -21,6 +21,9 @@ def test_all_exact() -> None:
         "deaths",
         "marriages",
         "divorces",
+        "migration_summary",
+        "international_migration",
+        "migration_reasons",
     ]
 
 
