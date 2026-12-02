@@ -5,7 +5,8 @@ from __future__ import annotations
 import re
 import unicodedata
 
-_INT_RE = re.compile(r"[0-9]{1,3}(\.[0-9]{3})*")
+_INT_RE = re.compile(r"-?[0-9]{1,3}(\.[0-9]{3})*")
+_FLOAT_RE = re.compile(r"-?[0-9]{1,3}(\.[0-9]{3})*(,[0-9]+)?")
 _FOLD_TABLE = str.maketrans("ığüşöçâîû", "igusocaiu")
 
 
@@ -37,9 +38,24 @@ def title_tr(s: str) -> str:
 def parse_tr_int(s: str) -> int:
     """Parse an integer with Turkish thousands separators, e.g. ``"2.283.609"``.
 
+    An optional leading ``-`` is accepted (``"-6.279"``).
+
     Raises ``ValueError`` for anything that is not such a number.
     """
     text = s.strip()
     if not _INT_RE.fullmatch(text):
         raise ValueError(f"not a Turkish-formatted integer: {s!r}")
     return int(text.replace(".", ""))
+
+
+def parse_tr_float(s: str) -> float:
+    """Parse a Turkish-formatted number, e.g. ``"1.234,5"``, ``"-2,7"``, ``"112"``.
+
+    Thousands use ``.`` in groups of three, the decimal part uses ``,``.
+    The value is converted exactly as given (no rounding).
+    Raises ``ValueError`` for anything else.
+    """
+    text = s.strip()
+    if not _FLOAT_RE.fullmatch(text):
+        raise ValueError(f"not a Turkish-formatted number: {s!r}")
+    return float(text.replace(".", "").replace(",", "."))
