@@ -17,9 +17,12 @@ from tuik.errors import TuikDataWarning
 __all__ = [
     "KNOWN_EXCEPTIONS",
     "check_age_total",
+    "check_difference",
     "check_male_female",
     "check_migration_symmetry",
+    "check_parts_sum",
     "check_provinces_sum",
+    "check_provinces_total",
 ]
 
 _COUNTRY = "Türkiye"
@@ -100,3 +103,47 @@ def check_migration_symmetry(
         destination = labels.get(int(canonical["AlanIlKodu"]), canonical["AlanIlAdi"])
         found[key] = (year, f"{origin}→{destination}")
     return _report("migration_symmetry", list(found.values()))
+
+
+def check_parts_sum(
+    df: pd.DataFrame, parts: list[str], total: str, check: str
+) -> list[tuple[int, str]]:
+    """Return ``(year, province)`` rows where ``sum(parts) != total``.
+
+    Rows with a missing value in any involved column are skipped.
+    """
+    columns = [*parts, total]
+    complete = df[columns].notna().all(axis=1)
+    sub = df[complete]
+    bad = sub[parts].sum(axis=1) != sub[total]
+    hit = sub[bad]
+    found = [(int(y), str(p)) for y, p in zip(hit["year"], hit["province"], strict=True)]
+    return _report(check, found)
+
+
+def check_difference(
+    df: pd.DataFrame, a: str, b: str, result: str, check: str
+) -> list[tuple[int, str]]:
+    """Return ``(year, province)`` rows where ``a - b != result``.
+
+    Rows with a missing value in any involved column are skipped.
+    """
+    sub = df[df[[a, b, result]].notna().all(axis=1)]
+    hit = sub[sub[a] - sub[b] != sub[result]]
+    found = [(int(y), str(p)) for y, p in zip(hit["year"], hit["province"], strict=True)]
+    return _report(check, found)
+
+
+def check_provinces_total(
+    provinces_df: pd.DataFrame, country_df: pd.DataFrame, column: str, check: str
+) -> list[tuple[int, str]]:
+    """Return years where the provinces' ``column`` does not sum to the country value.
+
+    Missing province values are left out of the sum; only years present in both
+    frames are compared.
+    """
+    sums = provinces_df.groupby("year")[column].sum()
+    country = country_df.groupby("year")[column].sum()
+    both = sums.index.intersection(country.index)
+    found = [(int(y), _COUNTRY) for y in both if sums[y] != country[y]]
+    return _report(check, found)

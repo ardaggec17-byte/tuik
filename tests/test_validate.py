@@ -6,9 +6,12 @@ import pytest
 from tuik._validate import (
     KNOWN_EXCEPTIONS,
     check_age_total,
+    check_difference,
     check_male_female,
     check_migration_symmetry,
+    check_parts_sum,
     check_provinces_sum,
+    check_provinces_total,
 )
 from tuik.errors import TuikDataWarning
 
@@ -139,3 +142,90 @@ def test_migration_label_uses_names_mapping():
     with pytest.warns(TuikDataWarning, match="2020 Adana→Adıyaman"):
         res = check_migration_symmetry(rows, {1: "Adana", 2: "Adıyaman"})
     assert res == [(2020, "Adana→Adıyaman")]
+
+
+def _frame(**cols):
+    n = len(next(iter(cols.values())))
+    data = {"year": [2020] * n, "province": [f"P{i}" for i in range(n)]}
+    data.update({k: pd.array(v, dtype="Int64") for k, v in cols.items()})
+    return pd.DataFrame(data)
+
+
+def test_parts_sum_clean_silent():
+    df = _frame(a=[1, 2], b=[3, 4], t=[4, 6])
+    assert _silent(check_parts_sum, df, ["a", "b"], "t", "x") == []
+
+
+def test_parts_sum_violation_warns():
+    df = _frame(a=[1, 2], b=[3, 4], t=[4, 7])
+    with pytest.warns(TuikDataWarning, match=r"\(x\).*2020 P1"):
+        assert check_parts_sum(df, ["a", "b"], "t", "x") == [(2020, "P1")]
+
+
+def test_parts_sum_skips_na():
+    df = _frame(a=[1, None], b=[3, 4], t=[9, 7])
+    df.loc[0, "t"] = pd.NA
+    assert _silent(check_parts_sum, df, ["a", "b"], "t", "x") == []
+
+
+def test_parts_sum_known_exception(monkeypatch):
+    monkeypatch.setattr("tuik._validate.KNOWN_EXCEPTIONS", frozenset({("x", 2020, "P0")}))
+    df = _frame(a=[1], b=[3], t=[5])
+    assert _silent(check_parts_sum, df, ["a", "b"], "t", "x") == []
+
+
+def test_difference_clean_silent():
+    df = _frame(a=[5, 6], b=[2, 1], r=[3, 5])
+    assert _silent(check_difference, df, "a", "b", "r", "d") == []
+
+
+def test_difference_violation_warns():
+    df = _frame(a=[5, 6], b=[2, 1], r=[3, 4])
+    with pytest.warns(TuikDataWarning, match=r"\(d\).*2020 P1"):
+        assert check_difference(df, "a", "b", "r", "d") == [(2020, "P1")]
+
+
+def test_difference_skips_na():
+    df = _frame(a=[5, None], b=[2, 1], r=[9, 4])
+    df.loc[0, "r"] = pd.NA
+    assert _silent(check_difference, df, "a", "b", "r", "d") == []
+
+
+def test_difference_known_exception(monkeypatch):
+    monkeypatch.setattr("tuik._validate.KNOWN_EXCEPTIONS", frozenset({("d", 2020, "P0")}))
+    df = _frame(a=[5], b=[2], r=[9])
+    assert _silent(check_difference, df, "a", "b", "r", "d") == []
+
+
+def _prov_country(prov_vals, country_vals, years=(2020, 2021)):
+    prov = pd.DataFrame(
+        {
+            "year": [y for y in years for _ in prov_vals],
+            "v": pd.array(prov_vals * len(years), dtype="Int64"),
+        }
+    )
+    country = pd.DataFrame({"year": list(years), "v": pd.array(country_vals, dtype="Int64")})
+    return prov, country
+
+
+def test_provinces_total_clean_silent():
+    prov, country = _prov_country([1, 2], [3, 3])
+    assert _silent(check_provinces_total, prov, country, "v", "pt") == []
+
+
+def test_provinces_total_violation_warns():
+    prov, country = _prov_country([1, 2], [3, 4])
+    with pytest.warns(TuikDataWarning, match=r"\(pt\).*2021 Türkiye"):
+        assert check_provinces_total(prov, country, "v", "pt") == [(2021, "Türkiye")]
+
+
+def test_provinces_total_skips_na_and_unshared_years():
+    prov, country = _prov_country([1, None], [1, 1])
+    prov = pd.concat([prov, prov.assign(year=1999)], ignore_index=True)
+    assert _silent(check_provinces_total, prov, country, "v", "pt") == []
+
+
+def test_provinces_total_known_exception(monkeypatch):
+    monkeypatch.setattr("tuik._validate.KNOWN_EXCEPTIONS", frozenset({("pt", 2020, "Türkiye")}))
+    prov, country = _prov_country([1, 2], [9, 3])
+    assert _silent(check_provinces_total, prov, country, "v", "pt") == []
