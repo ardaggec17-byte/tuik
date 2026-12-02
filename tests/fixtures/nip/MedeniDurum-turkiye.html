@@ -1,0 +1,161 @@
+<div class="col-sm-12 table-responsive">
+    <table data-name="tableMeDu" class="table table-separate table-hover text-center tableCustomCss" id="tableMeDu" aria-hidden="true">
+        <thead>
+            <tr role="row">
+                <th scope="col">Yıl</th>
+                <th scope="col" class="tableMeDuDuzey">Düzey</th>
+                <th scope="col">Toplam</th>
+                <th scope="col">Erkek</th>
+                <th scope="col">Kadın</th>
+                <th scope="col">Hiç Evlenmedi <br /> Toplam</th>
+                <th scope="col">Hiç Evlenmedi <br /> Erkek</th>
+                <th scope="col">Hiç Evlenmedi <br /> Kadın</th>
+                <th scope="col">Evli <br /> Toplam</th>
+                <th scope="col">Evli <br /> Erkek</th>
+                <th scope="col">Evli <br /> Kadın</th>
+                <th scope="col">Boşandı <br /> Toplam</th>
+                <th scope="col">Boşandı <br /> Erkek</th>
+                <th scope="col">Boşandı <br /> Kadın</th>
+                <th scope="col">Eşi Öldü <br /> Toplam</th>
+                <th scope="col">Eşi Öldü <br /> Erkek</th>
+                <th scope="col">Eşi Öldü <br /> Kadın</th>
+                <th scope="col">Bilinmeyen <br /> Toplam</th>
+                <th scope="col">Bilinmeyen <br /> Erkek</th>
+                <th scope="col">Bilinmeyen <br /> Kadın</th>
+            </tr>
+        </thead>
+        <tbody>
+                    <tr>
+                        <td>2025</td>
+                        <td>T&#xDC;RK&#x130;YE</td>
+                        <td>68.561.445</td>
+                        <td>34.066.896</td>
+                        <td>34.494.549</td>
+                        <td>19.861.472</td>
+                        <td>11.221.924</td>
+                        <td>8.639.548</td>
+                        <td>41.271.735</td>
+                        <td>20.678.781</td>
+                        <td>20.592.954</td>
+                        <td>3.567.484</td>
+                        <td>1.592.134</td>
+                        <td>1.975.350</td>
+                        <td>3.860.754</td>
+                        <td>574.057</td>
+                        <td>3.286.697</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                    </tr>
+                    <tr>
+                        <td>2011</td>
+                        <td>T&#xDC;RK&#x130;YE</td>
+                        <td>55.618.439</td>
+                        <td>27.738.198</td>
+                        <td>27.880.241</td>
+                        <td>15.260.068</td>
+                        <td>8.768.359</td>
+                        <td>6.491.709</td>
+                        <td>35.667.658</td>
+                        <td>17.848.866</td>
+                        <td>17.818.792</td>
+                        <td>1.673.661</td>
+                        <td>692.716</td>
+                        <td>980.945</td>
+                        <td>3.017.052</td>
+                        <td>428.257</td>
+                        <td>2.588.795</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                    </tr>
+                    <tr>
+                        <td>1935</td>
+                        <td>T&#xDC;RK&#x130;YE</td>
+                        <td>16.157.450</td>
+                        <td>7.936.512</td>
+                        <td>8.220.938</td>
+                        <td>8.397.292</td>
+                        <td>4.611.363</td>
+                        <td>3.785.929</td>
+                        <td>6.466.334</td>
+                        <td>3.160.367</td>
+                        <td>3.305.967</td>
+                        <td>48.908</td>
+                        <td>13.173</td>
+                        <td>35.735</td>
+                        <td>1.160.249</td>
+                        <td>110.412</td>
+                        <td>1.049.837</td>
+                        <td>84.667</td>
+                        <td>41.197</td>
+                        <td>43.470</td>
+                    </tr>
+        </tbody>
+    </table>
+</div>
+
+<script>
+    $(document).ready(function () {
+
+        var duzey = $("#tableDuzey").val();
+        if (duzey === "TÜRKİYE") {
+            $(".tableMeDuDuzey").html("Düzey")
+        }
+        else {
+            $(".tableMeDuDuzey").html("İl")
+        }
+
+        $('#tableMeDu').DataTable(
+            {
+                responsive: true,
+                dom: "<'row tableTopRow'<'col-sm-12 col-md-4 tableFilter'f><'col-sm-12 col-md-4 tableLength'l><'col-sm-12 col-md-4 tableButtons'B>>" +
+                    "<'row tableMiddleRow'<'col-sm-12 tableTable'tr>>" +
+                    "<'row tableBottomRow'<'col-sm-12 col-md-5 tableInfo'i><'col-sm-12 col-md-7 tablePaging'p>>",
+                buttons: [],
+                language: {
+                    "url": "//cdn.datatables.net/plug-ins/1.12.1/i18n/tr.json"
+                },
+                "order": [],
+                paging: true,
+                "pageLength": 10,
+                "lengthMenu": [[10, 30, 50, 100, -1], [10, 30, 50, 100, "Hepsi"]],
+                scrollY: 425,
+                "sScrollX": "100%",
+                "sScrollXInner": "100%",
+                "bScrollCollapse": true,
+                "columnDefs": [
+                    { "type": "turkish", "targets": 1 },
+                    { "type": "formatted-num", "targets": 2 },
+                    { "type": "formatted-num", "targets": 3 },
+                    { "type": "formatted-num", "targets": 4 },
+                    { "type": "formatted-num", "targets": 5 },
+                    { "type": "formatted-num", "targets": 6 },
+                    { "type": "formatted-num", "targets": 7 },
+                    { "type": "formatted-num", "targets": 8 },
+                    { "type": "formatted-num", "targets": 9 },
+                    { "type": "formatted-num", "targets": 10 },
+                    { "type": "formatted-num", "targets": 11 },
+                    { "type": "formatted-num", "targets": 12 },
+                    { "type": "formatted-num", "targets": 13 },
+                    { "type": "formatted-num", "targets": 14 },
+                    { "type": "formatted-num", "targets": 15 },
+                    { "type": "formatted-num", "targets": 16 },
+                    { "type": "formatted-num", "targets": 17 },
+                    { "type": "formatted-num", "targets": 18 },
+                    { "type": "formatted-num", "targets": 19 }
+                ],
+                initComplete: function () {
+                    $('#tableMeDu_wrapper .dt-buttons').html(`
+					    <a target="_blank" class="customDatatableAnchorExcel" rel="noopener noreferrer" href="Export/ExportExcel?name=MedeniDurum&value=">
+							<i class="fa-solid fa-file-excel customDatatableExcel"></i>
+						</a>
+						<a target="_blank" rel="noopener noreferrer" href="Export/ExportPdf?name=MedeniDurum&value=">
+							<i class="fa-solid fa-file-pdf customDatatablePdf"></i>
+						</a>
+					`);
+                }
+            }
+        );
+    });
+</script>

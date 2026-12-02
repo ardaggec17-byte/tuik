@@ -1,0 +1,77 @@
+<div class="col-sm-12  table-responsive">
+    <table data-name="tableToDoHi" class="table table-separate table-hover text-center tableCustomCss" id="tableToDoHi" aria-hidden="true">
+        <thead>
+            <tr role="row">
+                <th scope="col">Yıl</th>
+                <th scope="col" class="tableToDoHiDuzey">Düzey</th>
+                <th scope="col">Toplam Doğurganlık Hızı (Çocuk Sayısı)</th>
+            </tr>
+        </thead>
+        <tbody>
+                    <tr>
+                        <td>2025</td>
+                        <td>T&#xFC;rkiye</td>
+                        <td>1,4</td>
+                    </tr>
+                    <tr>
+                        <td>2017</td>
+                        <td>T&#xFC;rkiye</td>
+                        <td>2,0</td>
+                    </tr>
+                    <tr>
+                        <td>2009</td>
+                        <td>T&#xFC;rkiye</td>
+                        <td>2,1</td>
+                    </tr>
+        </tbody>
+    </table>
+</div>
+
+<script>
+    $(document).ready(function () {
+
+        var duzey = $("#tableDuzey").val();
+        if (duzey === "TÜRKİYE") {
+            $(".tableToDoHiDuzey").html("Düzey")
+        }
+        else {
+            $(".tableToDoHiDuzey").html("İl")
+        }
+
+        $('#tableToDoHi').DataTable(
+            {
+                responsive: true,
+                dom: "<'row tableTopRow'<'col-sm-12 col-md-4 tableFilter'f><'col-sm-12 col-md-4 tableLength'l><'col-sm-12 col-md-4 tableButtons'B>>" +
+                    "<'row tableMiddleRow'<'col-sm-12 tableTable'tr>>" +
+                    "<'row tableBottomRow'<'col-sm-12 col-md-5 tableInfo'i><'col-sm-12 col-md-7 tablePaging'p>>",
+                buttons: [],
+                language: {
+                    "url": "//cdn.datatables.net/plug-ins/1.12.1/i18n/tr.json"
+                },
+                "order": [],
+                paging: true,
+                "pageLength": 30,
+                "lengthMenu": [[30, 50, 100, -1], [30, 50, 100, "Hepsi"]],
+                initComplete: function () {
+                    $('#tableToDoHi_wrapper .dt-buttons').html(`
+					    <a target="_blank" class="customDatatableAnchorExcel" rel="noopener noreferrer" href="Export/ExportExcel?name=ToplamDoHizi&value=">
+							<i class="fa-solid fa-file-excel customDatatableExcel"></i>
+						</a>
+						<a target="_blank" rel="noopener noreferrer" href="Export/ExportPdf?name=ToplamDoHizi&value=">
+							<i class="fa-solid fa-file-pdf customDatatablePdf"></i>
+						</a>
+					`);
+
+                },
+                scrollY: 425,
+                "sScrollX": "100%",
+                "sScrollXInner": "100%",
+                "bScrollCollapse": true,
+                "columnDefs": [
+                    { "type": "turkish", "targets": 1 },
+                    { "type": "formatted-num", "targets": 2 },
+                ]
+            }
+        );
+    });
+</script>

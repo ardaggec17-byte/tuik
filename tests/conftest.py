@@ -68,3 +68,40 @@ def fake_population(tmp_cache: Path, monkeypatch: pytest.MonkeyPatch) -> FakeTab
     )
     monkeypatch.setattr("tuik._fetch._client", lambda: client)
     return client
+
+
+_NIP = _FIXTURES / "nip"
+
+
+class FakeNipClient:
+    """Fake ``NipClient`` serving ``(dataset name, value)`` from recorded NIP fixtures."""
+
+    def __init__(self, tables: dict[tuple[str, str], str]) -> None:
+        self.tables = tables
+        self.calls: list[tuple[str, str, str | None]] = []
+
+    def fetch_table(self, page: str, value: str = "", name: str | None = None) -> str:
+        self.calls.append((page, value, name))
+        return self.tables[(name or page, value)]
+
+
+def _nip_tables() -> dict[tuple[str, str], str]:
+    values = {"turkiye": "", "hepsi": "Hepsi"}
+    tables: dict[tuple[str, str], str] = {}
+    for path in _NIP.glob("*.html"):
+        name, suffix = path.stem.rsplit("-", 1)
+        tables[(name, values[suffix])] = path.read_text(encoding="utf-8")
+    tables[("CinsiyeteGoreNufus", "")] = (_FIXTURES / "population_turkiye_full.html").read_text(
+        encoding="utf-8"
+    )
+    tables[("CinsiyeteGoreNufus", "Hepsi")] = (_FIXTURES / "population_hepsi.html").read_text(
+        encoding="utf-8"
+    )
+    return tables
+
+
+@pytest.fixture
+def fake_nip(tmp_cache: Path, monkeypatch: pytest.MonkeyPatch) -> FakeNipClient:
+    client = FakeNipClient(_nip_tables())
+    monkeypatch.setattr("tuik._fetch._client", lambda: client)
+    return client
