@@ -114,3 +114,42 @@ def test_resolve_rejects_bool():
 def test_resolve_non_ascii_digits(v):
     with pytest.raises(ProvinceNotFoundError):
         resolve_province(v)
+
+
+@pytest.mark.parametrize(
+    ("alias", "code"),
+    [
+        ("Afyon", 3),
+        ("Antep", 27),
+        ("Urfa", 63),
+        ("Maraş", 46),
+        ("K.Maraş", 46),
+        ("K. Maraş", 46),
+        ("İçel", 33),
+        ("Elaziz", 23),
+        ("afyon", 3),
+        ("URFA", 63),
+        ("k.maraş", 46),
+    ],
+)
+def test_alias_resolves(alias, code):
+    assert resolve_province(alias) == code
+
+
+def test_alias_suggestion():
+    with pytest.raises(ProvinceNotFoundError, match="Afyonkarahisar"):
+        resolve_province("Afyo")
+
+
+def test_alias_keys_do_not_shadow_names():
+    mod = __import__("tuik.provinces", fromlist=["x"])
+    names = {mod._key(n) for n in mod._NAME_BY_CODE.values()} | {
+        mod._key(n) for n in mod._TABLE["name_upper"]
+    }
+    assert mod._ALIASES
+    assert not names & set(mod._ALIASES)
+
+
+def test_alias_does_not_change_canonical_from_tuik():
+    with pytest.raises(TuikResponseError):
+        canonical_from_tuik("Antep")

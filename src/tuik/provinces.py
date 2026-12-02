@@ -30,6 +30,10 @@ _TABLE: pd.DataFrame = _read_csv("provinces.csv", dtype={"nuts1": str, "nuts2": 
 _BY_KEY: dict[str, int] = {_key(n): int(c) for c, n in zip(_TABLE["code"], _TABLE["name"])}
 _BY_KEY.update({_key(n): int(c) for c, n in zip(_TABLE["code"], _TABLE["name_upper"])})
 _NAME_BY_CODE: dict[int, str] = {int(c): n for c, n in zip(_TABLE["code"], _TABLE["name"])}
+_ALIAS_TABLE = _read_csv("aliases.csv", dtype=str)
+_ALIASES: dict[str, int] = {
+    _key(a): int(c) for a, c in zip(_ALIAS_TABLE["alias"], _ALIAS_TABLE["code"])
+}
 _HIST = _read_csv("historical.csv", dtype=str)
 _HISTORICAL: dict[str, tuple[int | None, str]] = {
     _key(raw): (int(code) if code else None, name)
@@ -52,9 +56,11 @@ def _not_found(value: object) -> ProvinceNotFoundError:
     if isinstance(value, str):
         key = _key(value)
         names = {_key(n): n for n in _NAME_BY_CODE.values()}
-        close = difflib.get_close_matches(key, list(names), n=3, cutoff=0.6)
-        if close:
-            msg += " Did you mean: " + ", ".join(names[k] for k in close) + "?"
+        names.update({k: _NAME_BY_CODE[c] for k, c in _ALIASES.items()})
+        close = difflib.get_close_matches(key, list(names), n=6, cutoff=0.6)
+        shown = list(dict.fromkeys(names[k] for k in close))[:3]
+        if shown:
+            msg += " Did you mean: " + ", ".join(shown) + "?"
     else:
         msg += " Plate codes run from 1 to 81."
     return ProvinceNotFoundError(msg)
@@ -80,7 +86,10 @@ def resolve_province(value: str | int) -> int:
     text = value.strip()
     if text.isascii() and text.isdigit():
         return resolve_province(int(text))
-    code = _BY_KEY.get(_key(text))
+    key = _key(text)
+    code = _BY_KEY.get(key)
+    if code is None:
+        code = _ALIASES.get(key)
     if code is None:
         raise _not_found(value)
     return code
