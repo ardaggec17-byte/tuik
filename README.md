@@ -132,6 +132,8 @@ Every result carries provenance in `df.attrs` (`source`, `source_url`, `retrieve
 
 ## Citing
 
+**Always credit TÜİK as the source of the data.** TÜİK's [legal notice](https://www.tuik.gov.tr/Kurumsal/Yasal_Uyari) allows reuse of its published data without permission, provided the source is cited. When you publish results, cite TÜİK (for example with `tuik.cite(df)`); citing this package as well is appreciated.
+
 ```python
 tuik.cite()  # cite the package
 tuik.cite(df)  # also credit the TÜİK source and retrieval date of a result
