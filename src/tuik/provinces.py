@@ -17,7 +17,7 @@ __all__ = ["provinces"]
 
 
 def _read_csv(name: str, **kwargs: object) -> pd.DataFrame:
-    text = resources.files("tuik").joinpath("data", name).read_text(encoding="utf-8")
+    text = resources.files("tuik").joinpath("data").joinpath(name).read_text(encoding="utf-8")
     return pd.read_csv(StringIO(text), keep_default_na=False, **kwargs)  # type: ignore[call-overload,no-any-return]
 
 
@@ -26,7 +26,7 @@ def _key(s: str) -> str:
     return tr_fold(s).replace(" ", "")
 
 
-_TABLE = _read_csv("provinces.csv", dtype={"nuts1": str, "nuts2": str, "nuts3": str})
+_TABLE: pd.DataFrame = _read_csv("provinces.csv", dtype={"nuts1": str, "nuts2": str, "nuts3": str})
 _BY_KEY: dict[str, int] = {_key(n): int(c) for c, n in zip(_TABLE["code"], _TABLE["name"])}
 _BY_KEY.update({_key(n): int(c) for c, n in zip(_TABLE["code"], _TABLE["name_upper"])})
 _NAME_BY_CODE: dict[int, str] = {int(c): n for c, n in zip(_TABLE["code"], _TABLE["name"])}
@@ -43,7 +43,8 @@ def provinces() -> pd.DataFrame:
     Columns: ``code`` (int plate code), ``name`` (display name), ``name_upper``
     (TÜİK's uppercase spelling), ``nuts1``, ``nuts2``, ``nuts3``.
     """
-    return _TABLE.copy()
+    table: pd.DataFrame = _TABLE.copy()
+    return table
 
 
 def _not_found(value: object) -> ProvinceNotFoundError:

@@ -99,7 +99,7 @@ def _parse(html: str, level: str) -> pd.DataFrame:
         )
         for y, n, t, m, f in raw.itertuples(index=False)
     ]
-    df = pd.DataFrame.from_records(records, columns=_COLUMNS)
+    df: pd.DataFrame = pd.DataFrame.from_records(records, columns=_COLUMNS)
     for c in ("year", "total", "male", "female"):
         df[c] = df[c].astype("int64")
     df["province_code"] = df["province_code"].astype("Int64")

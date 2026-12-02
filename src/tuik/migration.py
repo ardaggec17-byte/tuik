@@ -56,7 +56,7 @@ def _parse(rows: list[dict[str, Any]]) -> pd.DataFrame:
                 r["AldigiGoc"],
             )
         )
-    df = pd.DataFrame.from_records(records, columns=_COLUMNS)
+    df: pd.DataFrame = pd.DataFrame.from_records(records, columns=_COLUMNS)
     for c in ("year", "origin_code", "destination_code", "migrants"):
         df[c] = df[c].astype("int64")
     _check_complete(df)
@@ -162,7 +162,7 @@ def _to_matrix(
         else order
     )
     # pivot (not pivot_table) raises on duplicate keys instead of summing them
-    m = df.pivot(index="origin", columns="destination", values="migrants")
+    m: pd.DataFrame = df.pivot(index="origin", columns="destination", values="migrants")
     m = m.reindex(index=rows, columns=cols).fillna(0).astype("int64")
     for n in rows:
         if n in m.columns:
