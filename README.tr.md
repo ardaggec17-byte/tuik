@@ -132,6 +132,8 @@ Her sonuç, kaynak bilgisini `df.attrs` içinde taşır (`source`, `source_url`,
 
 ## Atıf
 
+**Verinin kaynağı olarak her zaman TÜİK'i belirtin.** TÜİK'in [yasal uyarısı](https://www.tuik.gov.tr/Kurumsal/Yasal_Uyari), yayımlanan verilerin kaynak gösterilmesi koşuluyla izin gerekmeksizin yeniden kullanılmasına olanak tanır. Sonuçlarınızı yayımlarken TÜİK'i kaynak gösterin (örneğin `tuik.cite(df)` ile). Bu paketi de belirtmeniz memnuniyetle karşılanır.
+
 ```python
 tuik.cite()  # paket için atıf metni üretir
 tuik.cite(df)  # ayrıca bir sonucun TÜİK kaynağını ve erişim tarihini belirtir
