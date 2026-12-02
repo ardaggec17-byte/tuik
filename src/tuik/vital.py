@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Mapping
+from collections.abc import Callable, Iterable, Mapping
 
 import pandas as pd
 
@@ -22,6 +22,7 @@ def topic_table(
     year: YearArg,
     refresh: bool,
     totals: Iterable[str] = (),
+    post: Callable[[pd.DataFrame], pd.DataFrame] | None = None,
 ) -> pd.DataFrame:
     """Build one topic table from several "Yıl | Düzey" datasets.
 
@@ -32,6 +33,8 @@ def topic_table(
     attrs). At province level, every English column named in ``totals`` is checked
     against the Türkiye value (a ``TuikDataWarning`` on mismatch), per source table
     before merging and only if that dataset's country table is already cached.
+    ``post``, if given, receives the merged frame (before ``finalize``) and returns
+    the frame to finalize; use it for checks across datasets and to drop columns.
     ``page`` is the portal page used for ``attrs["source_url"]``.
     """
     level, codes = _nip.select(province)
@@ -53,9 +56,10 @@ def topic_table(
                         _validate.check_provinces_total(df, country, col, f"{col}_provinces_total")
         frames.append(df)
         retrieved.append(when)
-    return _nip.finalize(
-        _nip.merge(frames), codes, year, f"{BASE}/?value={page}", list(columns), retrieved
-    )
+    merged = _nip.merge(frames)
+    if post is not None:
+        merged = post(merged)
+    return _nip.finalize(merged, codes, year, f"{BASE}/?value={page}", list(columns), retrieved)
 
 
 def births(

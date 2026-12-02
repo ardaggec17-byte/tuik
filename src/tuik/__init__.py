@@ -4,6 +4,13 @@ from tuik import _cache
 from tuik._version import __version__
 from tuik.catalog import dataset, datasets
 from tuik.cite import cite
+from tuik.demography import (
+    age_dependency,
+    foreign_population,
+    households,
+    marital_status,
+    population_indicators,
+)
 from tuik.errors import (
     ProvinceNotFoundError,
     TuikConnectionError,
@@ -45,4 +52,9 @@ __all__ = [  # noqa: RUF022 - order is part of the documented public API
     "migration_summary",
     "international_migration",
     "migration_reasons",
+    "population_indicators",
+    "age_dependency",
+    "households",
+    "marital_status",
+    "foreign_population",
 ]

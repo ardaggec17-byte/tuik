@@ -24,6 +24,11 @@ def test_all_exact() -> None:
         "migration_summary",
         "international_migration",
         "migration_reasons",
+        "population_indicators",
+        "age_dependency",
+        "households",
+        "marital_status",
+        "foreign_population",
     ]
 
 
