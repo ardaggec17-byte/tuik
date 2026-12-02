@@ -105,6 +105,12 @@ def test_bad_number(fake_population: Any) -> None:
         tuik.population()
 
 
+def test_negative_number_rejected(fake_population: Any) -> None:
+    fake_population.tables[""] = fake_population.tables[""].replace("86.092.168", "-5", 1)
+    with pytest.raises(TuikResponseError, match="invalid number"):
+        tuik.population()
+
+
 def test_unknown_name_in_response(fake_population: Any) -> None:
     fake_population.tables["Hepsi"] = fake_population.tables["Hepsi"].replace(
         "<td>ADANA</td>", "<td>ATLANTIS</td>", 1
@@ -240,3 +246,14 @@ def test_population_warning_points_at_caller(fake_population: Any) -> None:
     with pytest.warns(TuikDataWarning) as rec:
         tuik.population()
     assert rec[0].filename == __file__
+
+
+def test_age_negative_number_rejected(fake_population: Any) -> None:
+    import re
+
+    html = fake_population.tables["age:0"]
+    new, n = re.subn(r"(<td>0-4</td>\s*<td>)[^<]*(</td>)", r"\g<1>-5\g<2>", html, count=1)
+    assert n == 1
+    fake_population.tables["age:0"] = new
+    with pytest.raises(TuikResponseError, match="invalid number"):
+        tuik.population_by_age()

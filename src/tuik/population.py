@@ -34,9 +34,12 @@ _OPEN = re.compile(r"^(\d+)\+$")
 
 def _number(cell: str) -> int:
     try:
-        return parse_tr_int(cell)
+        value = parse_tr_int(cell)
     except ValueError:
         raise TuikResponseError(f"Population table contains an invalid number: {cell!r}") from None
+    if value < 0:
+        raise TuikResponseError(f"Population table contains an invalid number: {cell!r}")
+    return value
 
 
 def _year(cell: str) -> int:
