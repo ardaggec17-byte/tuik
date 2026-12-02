@@ -14,6 +14,7 @@ from tuik.errors import (
 from tuik.migration import migration
 from tuik.population import population, population_by_age
 from tuik.provinces import provinces
+from tuik.vital import births, deaths, divorces, marriages
 
 
 def clear_cache() -> None:
@@ -36,4 +37,8 @@ __all__ = [  # noqa: RUF022 - order is part of the documented public API
     "TuikDataWarning",
     "datasets",
     "dataset",
+    "births",
+    "deaths",
+    "marriages",
+    "divorces",
 ]
