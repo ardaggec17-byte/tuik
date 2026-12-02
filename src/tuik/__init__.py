@@ -12,6 +12,7 @@ from tuik.errors import (
     TuikResponseError,
 )
 from tuik.migration import migration
+from tuik.migration_stats import international_migration, migration_reasons, migration_summary
 from tuik.population import population, population_by_age
 from tuik.provinces import provinces
 from tuik.vital import births, deaths, divorces, marriages
@@ -41,4 +42,7 @@ __all__ = [  # noqa: RUF022 - order is part of the documented public API
     "deaths",
     "marriages",
     "divorces",
+    "migration_summary",
+    "international_migration",
+    "migration_reasons",
 ]
