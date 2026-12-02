@@ -15,6 +15,8 @@ def test_all_exact() -> None:
         "TuikResponseError",
         "ProvinceNotFoundError",
         "TuikDataWarning",
+        "datasets",
+        "dataset",
     ]
 
 

@@ -2,6 +2,7 @@
 
 from tuik import _cache
 from tuik._version import __version__
+from tuik.catalog import dataset, datasets
 from tuik.cite import cite
 from tuik.errors import (
     ProvinceNotFoundError,
@@ -33,4 +34,6 @@ __all__ = [  # noqa: RUF022 - order is part of the documented public API
     "TuikResponseError",
     "ProvinceNotFoundError",
     "TuikDataWarning",
+    "datasets",
+    "dataset",
 ]
