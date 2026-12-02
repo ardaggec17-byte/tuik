@@ -30,7 +30,14 @@ _MAX_LISTED = 5
 
 # (check name, year, province or "Türkiye"): known errors in TÜİK's source data.
 KNOWN_EXCEPTIONS: frozenset[tuple[str, int, str]] = frozenset(
-    {("total_equals_male_female", 1960, "Amasya")}
+    {
+        ("total_equals_male_female", 1960, "Amasya"),
+        # YasBagimlilikOrani, Türkiye 1935: the age groups plus "unknown" exceed the
+        # printed totals by 568 (258 male, 310 female) in TÜİK's own table.
+        ("age_groups_total_total", 1935, "Türkiye"),
+        ("age_groups_total_male", 1935, "Türkiye"),
+        ("age_groups_total_female", 1935, "Türkiye"),
+    }
 )
 
 
