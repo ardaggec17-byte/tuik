@@ -59,7 +59,9 @@ class NipClient:
             except requests.RequestException as exc:
                 last = exc
                 continue
-            if resp.status_code >= 500:
+            if resp.status_code == 403:
+                raise TuikConnectionError(f"HTTP 403 (access refused) from {url}")
+            if resp.status_code == 429 or resp.status_code >= 500:
                 last = requests.HTTPError(f"HTTP {resp.status_code}")
                 continue
             if resp.status_code >= 400:
@@ -131,10 +133,15 @@ class NipClient:
             raise _bad(MIGRATION_URL, "JSON lacks a list 'data' or integer 'recordsTotal'")
         return payload
 
-    def fetch_table(self, page: str, value: str = "") -> str:
-        """Return the raw HTML fragment for a population table."""
+    def fetch_table(self, page: str, value: str = "", name: str | None = None) -> str:
+        """Return the raw HTML fragment for a table.
+
+        ``page`` is the portal page used for the session cookie; ``name`` is the
+        dataset name posted to the service (defaults to ``page``).
+        """
+        dataset = name or page
         self._visit(f"{BASE}/?value={page}")
-        html = self._request("POST", INFO_URL, data={"status": 1, "name": page, "value": value})
+        html = self._request("POST", INFO_URL, data={"status": 1, "name": dataset, "value": value})
         if "<table" not in html.lower():
-            raise _bad(INFO_URL, f"Response for {page!r} contains no <table>")
+            raise _bad(INFO_URL, f"Response for {dataset!r} contains no <table>")
         return html

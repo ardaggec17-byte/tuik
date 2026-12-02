@@ -196,3 +196,36 @@ def test_migration_total_changes_between_pages_raises(rsps, monkeypatch):
     rsps.post(MIGRATION_URL, json={"recordsTotal": 3, "data": [{"a": 3}, {"a": 4}]})
     with pytest.raises(TuikResponseError, match="recordsTotal"):
         _client().fetch_migration(progress=False)
+
+
+def test_fetch_table_name_differs_from_page(rsps):
+    rsps.get(_http.BASE + "/?value=Dogum", body="")
+    rsps.post(INFO_URL, body="<table></table>")
+    out = _client().fetch_table("Dogum", name="CanliDogum")
+    assert "<table" in out
+    assert rsps.calls[0].request.url == _http.BASE + "/?value=Dogum"
+    assert _form(rsps.calls[1])["name"] == "CanliDogum"
+
+
+def test_403_is_connection_error(rsps):
+    rsps.get(TABLE_PAGE, body="")
+    rsps.post(INFO_URL, status=403)
+    with pytest.raises(TuikConnectionError, match="HTTP 403"):
+        _client().fetch_table("CinsiyeteGoreNufus")
+    assert len(rsps.calls) == 2
+
+
+def test_429_retried_then_succeeds(rsps):
+    rsps.get(TABLE_PAGE, body="")
+    rsps.post(INFO_URL, status=429)
+    rsps.post(INFO_URL, status=429)
+    rsps.post(INFO_URL, body="<table></table>")
+    assert "<table" in _client().fetch_table("CinsiyeteGoreNufus")
+
+
+def test_429_exhausted_is_connection_error(rsps):
+    rsps.get(TABLE_PAGE, body="")
+    for _ in range(5):
+        rsps.post(INFO_URL, status=429)
+    with pytest.raises(TuikConnectionError):
+        _client().fetch_table("CinsiyeteGoreNufus")
