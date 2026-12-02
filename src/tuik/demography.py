@@ -114,6 +114,7 @@ def households(
         province,
         year,
         refresh,
+        totals=("households",),
         post=post,
     )
 
@@ -130,7 +131,7 @@ def marital_status(
     headers = _nip.DATASETS["MedeniDurum"].header["province"][2:]
     pairs = [(status, sex) for status in ("total", *_STATUSES) for sex in _SEXES]
     names = {(s, x): f"{s}_{x}" for s, x in pairs}
-    df = df.rename(columns=dict(zip(headers, (names[p] for p in pairs))))
+    df = df.rename(columns=dict(zip(headers, (names[p] for p in pairs), strict=True)))
     for status in ("total", *_STATUSES):
         _validate.check_parts_sum(
             df,
@@ -172,5 +173,6 @@ def foreign_population(
         province,
         year,
         refresh,
+        totals=("total", "male", "female"),
         post=post,
     )

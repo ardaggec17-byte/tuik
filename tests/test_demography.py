@@ -1,3 +1,4 @@
+import re
 import warnings
 from typing import Any
 
@@ -236,45 +237,126 @@ def _doctor(fake_nip: Any, dataset: str, old: str, new: str) -> None:
     fake_nip.tables[key] = fake_nip.tables[key].replace(old, new, 1)
 
 
-# (function, dataset, cell as printed, doctored cell, check that must fire)
+def _fired(rec: Any) -> set[str]:
+    names = set()
+    for w in rec:
+        assert issubclass(w.category, TuikDataWarning)
+        match = re.search(r"inconsistency \((\w+)\)", str(w.message))
+        assert match, str(w.message)
+        names.add(match.group(1))
+    return names
+
+
+# (function, dataset, cell as printed, doctored cell, exact set of checks that fire)
 DOCTORED = [
-    ("age_dependency", "YasBagimlilikOrani", "86.092.168", "86.092.169", "age_groups_total_total"),
-    ("age_dependency", "YasBagimlilikOrani", "43.059.434", "43.059.435", "age_groups_total_male"),
-    ("age_dependency", "YasBagimlilikOrani", "43.032.734", "43.032.735", "age_groups_total_female"),
-    ("households", "HanehalkiTipi", "26.977.795", "26.977.796", "household_types_total"),
-    ("households", "HanehalkiTipi", "5.523.321", "5.523.322", "household_types_sum"),
+    (
+        "age_dependency",
+        "YasBagimlilikOrani",
+        "86.092.168",
+        "86.092.169",
+        {"age_groups_total_total"},
+    ),
+    ("age_dependency", "YasBagimlilikOrani", "43.059.434", "43.059.435", {"age_groups_total_male"}),
+    (
+        "age_dependency",
+        "YasBagimlilikOrani",
+        "43.032.734",
+        "43.032.735",
+        {"age_groups_total_female"},
+    ),
+    ("households", "HanehalkiTipi", "26.977.795", "26.977.796", {"household_types_total"}),
+    ("households", "HanehalkiTipi", "5.523.321", "5.523.322", {"household_types_sum"}),
     (
         "foreign_population",
         "YabanciNufusBuyuklugu",
         "1.519.515",
         "1.519.516",
-        "foreign_male_female_total",
+        {"foreign_male_female_total"},
     ),
     (
         "marital_status",
         "MedeniDurum",
         "20.678.781",
         "20.678.782",
-        "marital_married_male_female_total",
+        {"marital_married_male_female_total", "marital_statuses_total_male"},
     ),
     (
         "marital_status",
         "MedeniDurum",
         "68.561.445",
         "68.561.446",
-        "marital_total_male_female_total",
+        {"marital_total_male_female_total", "marital_statuses_total_total"},
     ),
-    ("marital_status", "MedeniDurum", "574.057", "574.058", "marital_statuses_total_male"),
+    (
+        "marital_status",
+        "MedeniDurum",
+        "574.057",
+        "574.058",
+        {"marital_widowed_male_female_total", "marital_statuses_total_male"},
+    ),
 ]
 
 
-@pytest.mark.parametrize(("fn", "dataset", "old", "new", "check"), DOCTORED)
+@pytest.mark.parametrize(("fn", "dataset", "old", "new", "checks"), DOCTORED)
 def test_checks_fire_on_doctored_data(
-    fn: str, dataset: str, old: str, new: str, check: str, fake_nip: Any
+    fn: str, dataset: str, old: str, new: str, checks: set[str], fake_nip: Any
 ) -> None:
     _doctor(fake_nip, dataset, old, new)
-    with pytest.warns(TuikDataWarning, match=rf"\({check}\).*2025 Türkiye"):
+    with pytest.warns(TuikDataWarning) as rec:
         getattr(tuik, fn)()
+    assert _fired(rec) == checks
+    assert all("2025 Türkiye" in str(w.message) for w in rec)
+
+
+# (function, dataset, country cell as printed in 2025, doctored cell, checks that fire)
+PROVINCE_TOTALS = [
+    ("households", "HanehalkiSayisi", "26.977.795", "26.977.796", {"households_provinces_total"}),
+    (
+        "foreign_population",
+        "YabanciNufusBuyuklugu",
+        "1.519.515",
+        "1.519.516",
+        {"total_provinces_total"},
+    ),
+    ("foreign_population", "YabanciNufusBuyuklugu", "748.935", "748.936", {"male_provinces_total"}),
+    (
+        "foreign_population",
+        "YabanciNufusBuyuklugu",
+        "770.580",
+        "770.581",
+        {"female_provinces_total"},
+    ),
+]
+
+
+@pytest.mark.parametrize(("fn", "dataset", "old", "new", "checks"), PROVINCE_TOTALS)
+def test_province_total_check(
+    fn: str, dataset: str, old: str, new: str, checks: set[str], fake_nip: Any
+) -> None:
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        getattr(tuik, fn)()  # caches the real country tables
+        getattr(tuik, fn)("all")  # real data: silent
+    tuik.clear_cache()
+    _doctor(fake_nip, dataset, old, new)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")  # the doctored country row also trips its own checks
+        getattr(tuik, fn)()
+    with pytest.warns(TuikDataWarning) as rec:
+        getattr(tuik, fn)("all")
+    assert _fired(rec) == checks
+    assert all("2025 Türkiye" in str(w.message) for w in rec)
+
+
+@pytest.mark.parametrize("fn", ["households", "foreign_population"])
+def test_province_total_skipped_without_cached_country(fn: str, fake_nip: Any) -> None:
+    dataset = "HanehalkiSayisi" if fn == "households" else "YabanciNufusBuyuklugu"
+    old = "26.977.795" if fn == "households" else "1.519.515"
+    _doctor(fake_nip, dataset, old, old[:-1] + "6")
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        df = getattr(tuik, fn)("all")
+    assert isinstance(df, pd.DataFrame)
 
 
 def test_age_dependency_1935_is_known_exception(fake_nip: Any) -> None:
