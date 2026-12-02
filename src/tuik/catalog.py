@@ -75,6 +75,11 @@ def dataset(
     canonical = by_key[key]
     row = cat[cat["name"] == canonical].iloc[0]
     if not row["supported"]:
+        if pd.notna(row["function"]):
+            raise ValueError(
+                f"Dataset {canonical!r} is available through tuik.{row['function']}(); "
+                "it is not supported in tuik 0.2 via tuik.dataset()."
+            )
         raise ValueError(
             f"Dataset {canonical!r} requires extra filters and is not supported in tuik 0.2. "
             "See tuik.datasets() for the supported datasets."
