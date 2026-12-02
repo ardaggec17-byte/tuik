@@ -4,8 +4,9 @@ from unittest.mock import Mock
 
 import pandas as pd
 import pytest
+import responses
 
-from tuik import _cache, _fetch
+from tuik import _cache, _fetch, _http
 from tuik._fetch import attach_attrs, filter_years, get_raw
 from tuik.errors import TuikConnectionError, TuikResponseError
 
@@ -177,3 +178,21 @@ def test_filter_years_numpy() -> None:
         filter_years(df, np.float64(2000.0))  # type: ignore[arg-type]
     with pytest.raises(TypeError):
         filter_years(df, np.bool_(True))  # type: ignore[arg-type]
+
+
+def test_403_falls_back_to_stale_cache(tmp_cache: Any) -> None:
+    from tuik._http import NipClient
+
+    old = datetime.now(timezone.utc) - timedelta(days=30)
+    _cache.write("k", "old", old)
+
+    def download() -> str:
+        client = NipClient(page_delay=0, backoff=())
+        with responses.RequestsMock() as r:
+            r.get(_http.BASE + "/?value=P", body="")
+            r.post(_http.INFO_URL, status=403)
+            return client.fetch_table("P")
+
+    with pytest.warns(UserWarning, match="using cached data"):
+        payload, _ = get_raw("k", download)
+    assert payload == "old"
