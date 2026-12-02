@@ -119,4 +119,5 @@ def filter_years(df: pd.DataFrame, year: None | int | Iterable[int]) -> pd.DataF
     if out.empty:
         available = sorted(int(y) for y in df["year"].unique())
         raise ValueError(f"No data for year(s) {req}. Available years: {available}")
-    return out.reset_index(drop=True)
+    result: pd.DataFrame = out.reset_index(drop=True)
+    return result
