@@ -1,0 +1,51 @@
+name,title_tr,topic,function,supported,page
+CanliDogum,Canlı Doğum Sayısı,births,births,true,Dogum
+KabaDogumHizi,Kaba Doğum Hızı,births,births,true,Dogum
+ToplamDoHizi,Toplam Doğurganlık Hızı,births,births,true,Dogum
+Olum,Ölüm Sayısı,deaths,deaths,true,Olum
+KabaOlumHizi,Kaba Ölüm Hızı,deaths,deaths,true,Olum
+BebekOlumu,Bebek Ölüm Sayısı,deaths,deaths,true,Olum
+BebekOlumHizi,Bebek Ölüm Hızı,deaths,deaths,true,Olum
+BesYasAltiOlum,Beş Yaş Altı Ölüm Sayısı,deaths,deaths,true,Olum
+BesYasAltiOlumHizi,Beş Yaş Altı Ölüm Hızı,deaths,deaths,true,Olum
+Evlenme,Evlenme Sayısı,marriages,marriages,true,Evlenme
+KabaEvlenmeHizi,Kaba Evlenme Hızı,marriages,marriages,true,Evlenme
+OrtaIlkEvlenYasi,Ortalama İlk Evlenme Yaşı,marriages,marriages,true,Evlenme
+Bosanma,Boşanma Sayısı,divorces,divorces,true,Bosanma
+KabaBosanmaHizi,Kaba Boşanma Hızı,divorces,divorces,true,Bosanma
+UlkeIciGoc,Ülke İçi Göç,migration_summary,migration_summary,true,UlkeIciGoc
+NufusArtisHizi,Nüfus Artış Hızı,population_indicators,population_indicators,true,NufusArtisHizi
+NufusYogunlugu,Nüfus Yoğunluğu,population_indicators,population_indicators,true,NufusYogunlugu
+OrtancaYas,Ortanca Yaş,population_indicators,population_indicators,true,OrtancaYas
+YasBagimlilikOrani,Geniş Yaş Grupları ve Yaş Bağımlılık Oranı,age_dependency,age_dependency,true,YasBagimlilikOrani
+HanehalkiSayisi,Hanehalkı Sayısı,households,households,true,HanehalkiSayisi
+OrtalamaHanehalkiBuyuklugu,Ortalama Hanehalkı Büyüklüğü,households,households,true,OrtalamaHanehalkiBuyuklugu
+HanehalkiTipi,Hanehalkı Tipi,households,households,true,HanehalkiTipi
+MedeniDurum,Medeni Durum,marital_status,marital_status,true,MedeniDurum
+YabanciNufusBuyuklugu,Yabancı Nüfus Büyüklüğü,foreign_population,foreign_population,true,YabanciNufusBuyuklugu
+UluslarArasiIl,İl Düzeyinde Uluslararası Göç,international_migration,international_migration,true,UluslararasiGoc
+IllerArasiGocNeden,İller Arası Göç Etme Nedenleri,migration_reasons,migration_reasons,true,GocEtmeNedenleri
+CinsiyeteGoreNufus,Cinsiyete Göre Nüfus,population,population,true,CinsiyeteGoreNufus
+YasGrubunaGoreNufus,Yaş Grubuna Göre Nüfus,population_by_age,population_by_age,false,YasGrubunaGoreNufus
+IllerArasiGoc,İller Arası Göç,migration,migration,false,IllerArasiGoc
+UluslarArasiGelenGoc,Vatandaşlık Ülkesine Göre Türkiye'ye Gelen Göç,international_migration_by_country,,false,UluslararasiGoc
+UluslarArasiGidenGoc,Vatandaşlık Ülkesine Göre Türkiye'den Giden Göç,international_migration_by_country,,false,UluslararasiGoc
+YurtdisiDogumluNufus,Yurtdışı Doğumlu Nüfus,foreign_born_population,,false,YurtdisiDogumluNufus
+EgitimDurumuGocNeden,Eğitim Durumuna Göre Göç Etme Nedenleri,migration_reasons_by_education,,false,GocEtmeNedenleri
+YasDurumuGocNeden,Yaş Grubuna Göre Göç Etme Nedenleri,migration_reasons_by_age,,false,GocEtmeNedenleri
+HanehalkiBuyukluguneGoreHs,Hanehalkı Büyüklüğüne Göre Hanehalkı Sayısı,household_size,,false,HanehalkiBuyukluguneGoreHs
+InsaYili,İkamet Edilen Binanın İnşa Yılına Göre Hanehalkı Sayısı,buildings,,false,BinaIstatistikleri
+KatSayisi,İkamet Edilen Binanın Kat Sayısına Göre Hanehalkı Sayısı,buildings,,false,BinaIstatistikleri
+Mulkiyet,İkamet Edilen Konutun Mülkiyet Durumuna Göre Hanehalkı Sayısı,dwellings,,false,KonutIstatistikleri
+OdaSayisi,İkamet Edilen Konutun Oda Sayısına Göre Hanehalkı Sayısı,dwellings,,false,KonutIstatistikleri
+Isitma,İkamet Edilen Konutta En Çok Kullanılan Isıtma Sistemine Göre Hanehalkı Sayısı,dwellings,,false,KonutIstatistikleri
+YakitTuru,İkamet Edilen Konuttaki Ana Yakıt Türüne Göre Hanehalkı Sayısı,dwellings,,false,KonutIstatistikleri
+Kolaylik,İkamet Edilen Konuttaki Kullanım Kolaylıklarına Göre Hanehalkı Sayısı,dwellings,,false,KonutIstatistikleri
+EgitimDurumu,Eğitim Durumu,education,,false,EgitimDurumu
+DogumYerineNufus,Doğum Yerine Göre Nüfus,place_of_birth,,false,DogumYerineNufus
+TabiiyetYabanciNufus,Tabiiyete Göre Yabancı Nüfus,citizenship,,false,TabiiyetYabanciNufus
+YeniDoganIsimleri,En Çok Verilen Bebek İsimleri,names,,false,YeniDoganIsimleri
+EnCokKullanilanIsimler,En Çok Kullanılan İsimler,names,,false,EnCokKullanilanIsimler
+EnCokKullanilanSoyIsimler,En Çok Kullanılan Soyisimler,names,,false,EnCokKullanilanSoyIsimler
+OkumaYazmaDurumu,Okuma Yazma Durumu,literacy,,false,OkumaYazmaDurumu
+IlGostergeKartlari,İl Gösterge Kartları,province_cards,,false,IlGostergeKartlari
