@@ -17,6 +17,10 @@ def test_all_exact() -> None:
         "TuikDataWarning",
         "datasets",
         "dataset",
+        "births",
+        "deaths",
+        "marriages",
+        "divorces",
     ]
 
 
