@@ -3,6 +3,18 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.2.0] - unreleased
+
+### Added
+- Twelve topic functions: `births()`, `deaths()`, `marriages()`, `divorces()`, `migration_summary()`, `international_migration()`, `migration_reasons()`, `population_indicators()`, `age_dependency()`, `households()`, `marital_status()` and `foreign_population()`.
+- `tuik.datasets()` (catalog of the 50 portal datasets) and `tuik.dataset()` (any of the 27 supported datasets with TÜİK's original Turkish column headers).
+- Province aliases: Afyon, Antep, Urfa, Maraş, K.Maraş, İçel and Elaziz.
+- Parsing of decimal and negative numbers in TÜİK tables.
+- README sections for the new functions and for saving results (EN and TR).
+
+### Changed
+- HTTP 403 and 429 responses now raise `TuikConnectionError` (instead of `TuikResponseError`), so an expired cache is returned with a warning when one exists.
+
 ## [0.1.0] - 2026-12-02
 
 ### Added

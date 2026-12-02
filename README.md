@@ -2,7 +2,7 @@
 
 [Türkçe](https://github.com/ardaggec17-byte/tuik/blob/main/README.tr.md) | English
 
-Unofficial Python client for TÜİK (Turkish Statistical Institute) population and migration data.
+Unofficial Python client for TÜİK (Turkish Statistical Institute) population, migration, births, deaths and related data.
 
 > This is an unofficial project. It is not affiliated with, endorsed by, or connected to TÜİK (Turkish Statistical Institute).
 
@@ -109,6 +109,120 @@ tuik.provinces().head()
 ```
 
 A full walk-through, including the chart above, is in [`examples/internal_migration.ipynb`](https://github.com/ardaggec17-byte/tuik/blob/main/examples/internal_migration.ipynb) (`pip install "tuik[examples]"` for matplotlib).
+
+## More datasets (v0.2)
+
+Twelve more functions return clean DataFrames from TÜİK's Population Statistics Portal. All share the signature `tuik.<function>(province=None, year=None, refresh=False)`, behave like `population()` for `province` and `year`, and start with the columns `year, level, province_code, province`. Counts are nullable `Int64`; rates, ages and averages are `Float64`. Values are exactly as TÜİK publishes them (never rounded).
+
+| Function | Main columns | Years |
+|---|---|---|
+| `births()` | `births`, `crude_birth_rate`, `total_fertility_rate` | 2009- |
+| `deaths()` | `deaths`, `crude_death_rate`, `infant_deaths`, `infant_mortality_rate`, `under5_deaths`, `under5_mortality_rate` | 2009- |
+| `marriages()` | `marriages`, `crude_marriage_rate`, `mean_age_first_marriage_male`, `mean_age_first_marriage_female` | 2010- |
+| `divorces()` | `divorces`, `crude_divorce_rate` | 2001- |
+| `migration_summary()` | `inflow`, `outflow`, `net`, `net_migration_rate` | 2008- |
+| `international_migration()` | `inflow`, `inflow_male`, `inflow_female`, `outflow`, `outflow_male`, `outflow_female` | 2016-2024 |
+| `migration_reasons()` | long: `direction` (`in`/`out`), `reason`, `count` | 2018- |
+| `population_indicators()` | `growth_rate`, `density`, `median_age`, `median_age_male`, `median_age_female` | as published |
+| `age_dependency()` | `total`, `age_0_14`, `age_15_64`, `age_65_plus` (plus `male_*`/`female_*`), `share_*`, dependency ratios | as published |
+| `households()` | `households`, `mean_household_size`, `one_person`, `nuclear_family_plus_others`, `single_nuclear_family`, `multi_person_no_nuclear` | as published |
+| `marital_status()` | long: `status`, `sex`, `count` | as published |
+| `foreign_population()` | `total`, `male`, `female` | as published |
+
+```python
+tuik.deaths(province=["Ankara", "İzmir"], year=2023)
+```
+
+```
+   year     level  province_code province  deaths  crude_death_rate  infant_deaths  infant_mortality_rate  under5_deaths  under5_mortality_rate
+0  2023  province              6   Ankara   29856               5.1            463                    8.5            566                   10.3
+1  2023  province             35    İzmir   30842               6.9            317                    8.1            384                    9.8
+```
+
+```python
+tuik.births(year=2023)  # Türkiye
+tuik.marriages(year=2023)
+tuik.divorces(year=2023)
+tuik.international_migration(province="İstanbul", year=2024)
+tuik.population_indicators(year=2024)
+tuik.age_dependency(year=2024)
+tuik.households(year=2024)
+tuik.foreign_population(year=2024)
+```
+
+`migration_reasons()` and `marital_status()` are long tables:
+
+```python
+tuik.migration_reasons(province="Ankara", year=2024).head()
+```
+
+```
+   year     level  province_code province direction        reason   count
+0  2024  province              6   Ankara        in         total  202402
+1  2024  province              6   Ankara        in  job_transfer   24074
+2  2024  province              6   Ankara        in       new_job   19217
+3  2024  province              6   Ankara        in     education   32839
+4  2024  province              6   Ankara        in        family   11609
+```
+
+**`migration_summary()` and the Türkiye row.** For provinces it gives `inflow`, `outflow` and `net`. TÜİK publishes only a single "total internal migration" figure for Türkiye, and in internal migration the people leaving are the same people arriving, so the Türkiye rows have `inflow = outflow = total`, `net = 0` and `net_migration_rate = 0.0`.
+
+```python
+tuik.migration_summary(province=["Ankara", "İstanbul"], year=2024)
+```
+
+```
+   year     level  province_code  province  inflow  outflow    net  net_migration_rate
+0  2024  province              6    Ankara  202402   150373  52029                 8.9
+1  2024  province             34  İstanbul  395485   369453  26032                 1.6
+```
+
+**Province aliases.** Common short and old names are accepted: Afyon, Antep, Urfa, Maraş, K.Maraş, İçel and Elaziz (in addition to the official names and plate codes).
+
+### `tuik.datasets()` and `tuik.dataset()`
+
+`datasets()` lists the 50 datasets of the portal's catalog (`name`, `title_tr`, `topic`, `function`, `supported`, `page`). `dataset()` returns any of the 27 supported ones with TÜİK's original Turkish column headers.
+
+```python
+tuik.datasets().head(3)
+```
+
+```
+            name                 title_tr   topic function  supported   page
+0     CanliDogum       Canlı Doğum Sayısı  births   births       True  Dogum
+1  KabaDogumHizi          Kaba Doğum Hızı  births   births       True  Dogum
+2   ToplamDoHizi  Toplam Doğurganlık Hızı  births   births       True  Dogum
+```
+
+```python
+tuik.dataset("CanliDogum", year=2023)
+```
+
+```
+   year    level  province_code province  Canlı Dogum Sayısı
+0  2023  country           <NA>  Türkiye              963075
+```
+
+Unsupported datasets (they need extra filters) raise a `ValueError`; unknown names get a close-match suggestion. For `dataset()`, the Türkiye and province tables of a dataset may have different columns (for example `UlkeIciGoc`).
+
+## Saving results
+
+The package never writes data files; it returns pandas DataFrames, so use pandas to save them:
+
+```python
+df = tuik.population(province="all", year=2024)
+
+# utf-8-sig: Turkish characters show correctly in Excel
+df.to_csv("population.csv", index=False, encoding="utf-8-sig")
+
+# needs openpyxl: pip install openpyxl
+df.to_excel("population.xlsx", index=False)
+
+# needs pyarrow or fastparquet
+df.to_parquet("population.parquet")
+```
+
+The on-disk cache (see below) is an internal download cache, not your data; do not rely on it and do not edit it.
 
 ## Caching
 
