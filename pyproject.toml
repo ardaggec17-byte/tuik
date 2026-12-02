@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "tuik"
 dynamic = ["version"]
-description = "Unofficial Python client for TÜİK (Turkish Statistical Institute) population and migration data"
+description = "Unofficial Python client for TÜİK (Turkish Statistical Institute) population, migration and vital statistics data"
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
