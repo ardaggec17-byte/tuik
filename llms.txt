@@ -12,7 +12,8 @@ These are the only data functions. Do not invent others (for example `get_data` 
 - `tuik.population(province=None, year=None, refresh=False)`: total, male and female population. `province=None` returns the Türkiye total from 1927. `province="all"` returns every province. A name, a plate code, or a list of either returns those provinces. Columns are `year, level, province_code, province, total, male, female`.
 - `tuik.population_by_age(year=None, refresh=False)`: Türkiye population by 5-year age group. Columns are `year, age_group, age_min, total, male, female`.
 - `tuik.provinces()`: the 81 provinces. Columns are `code` (plate code), `name`, `name_upper`, `nuts1`, `nuts2`, `nuts3`.
-These twelve share the signature `(province=None, year=None, refresh=False)`, behave like `tuik.population()` for `province` and `year`, and start with `year, level, province_code, province`. Year ranges apply to Türkiye and provinces unless stated.
+
+These twelve share the signature `(province=None, year=None, refresh=False)`, behave like `tuik.population()` for `province` and `year`, and start with `year, level, province_code, province`. Year ranges apply to both Türkiye and provinces unless stated; newer years appear when TÜİK publishes them.
 
 - `tuik.births(...)`: `births, crude_birth_rate, total_fertility_rate` (2009-2025).
 - `tuik.deaths(...)`: `deaths, crude_death_rate, infant_deaths, infant_mortality_rate, under5_deaths, under5_mortality_rate` (2009-2025).
@@ -22,8 +23,8 @@ These twelve share the signature `(province=None, year=None, refresh=False)`, be
 - `tuik.international_migration(...)`: `inflow, inflow_male, inflow_female, outflow, outflow_male, outflow_female` (2016-2024).
 - `tuik.migration_reasons(...)`: long format, columns `direction` ("in"/"out"), `reason` (total, job_transfer, new_job, education, family, better_housing, family_dependent, return, health_care, home_purchase, retirement, other, unknown), `count` (2018-2025).
 - `tuik.population_indicators(...)`: `growth_rate, density, median_age, median_age_male, median_age_female` (Türkiye 1935-2025; provinces: density 1935-, median_age* 1985-, growth_rate 2008-).
-- `tuik.age_dependency(...)`: `total, age_0_14, age_15_64, age_65_plus` (also `male_*` and `female_*`), `unknown*`, `share_0_14, share_15_64, share_65_plus, total_dependency_ratio, child_dependency_ratio, old_age_dependency_ratio` (1935-2025).
-- `tuik.households(...)`: `households, mean_household_size, one_person, nuclear_family_plus_others, single_nuclear_family, multi_person_no_nuclear` (2008-2025; households 2012-, types 2014-).
+- `tuik.age_dependency(...)`: `total, age_0_14, age_15_64, age_65_plus` (also `male_*` and `female_*`), `unknown*`, `share_0_14, share_15_64, share_65_plus, total_dependency_ratio, child_dependency_ratio, old_age_dependency_ratio` (1935-2025; no 1940 for provinces).
+- `tuik.households(...)`: `households, mean_household_size, one_person, nuclear_family_plus_others, single_nuclear_family, multi_person_no_nuclear` (2008-2025; `households` 2012-, household types 2014-, `mean_household_size` 2008-).
 - `tuik.marital_status(...)`: long format, columns `status` (total, never_married, married, divorced, widowed, unknown), `sex` (total, male, female), `count` (Türkiye 1935-2025; provinces 2008-2025).
 - `tuik.foreign_population(...)`: `total, male, female` (2008-2025).
 - `tuik.datasets()`: catalog of the 50 TÜİK portal datasets (`name, title_tr, topic, function, supported, page`). `tuik.dataset(name, province=None, year=None, refresh=False)`: any of the 27 supported datasets with TÜİK's original Turkish column headers; other names raise `ValueError`.
