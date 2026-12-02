@@ -163,8 +163,8 @@ def test_parts_sum_violation_warns():
 
 
 def test_parts_sum_skips_na():
-    df = _frame(a=[1, None], b=[3, 4], t=[9, 7])
-    df.loc[0, "t"] = pd.NA
+    # row 1 would be flagged (0 + 4 != 3) if NA were treated as 0
+    df = _frame(a=[1, None], b=[3, 4], t=[4, 3])
     assert _silent(check_parts_sum, df, ["a", "b"], "t", "x") == []
 
 
@@ -186,8 +186,8 @@ def test_difference_violation_warns():
 
 
 def test_difference_skips_na():
-    df = _frame(a=[5, None], b=[2, 1], r=[9, 4])
-    df.loc[0, "r"] = pd.NA
+    # rows 1 and 2 would be flagged if NA were treated as 0
+    df = _frame(a=[5, None, 5], b=[2, 1, None], r=[3, 0, 0])
     assert _silent(check_difference, df, "a", "b", "r", "d") == []
 
 
@@ -219,9 +219,25 @@ def test_provinces_total_violation_warns():
         assert check_provinces_total(prov, country, "v", "pt") == [(2021, "Türkiye")]
 
 
-def test_provinces_total_skips_na_and_unshared_years():
-    prov, country = _prov_country([1, None], [1, 1])
+def test_provinces_total_unshared_year_skipped():
+    prov, country = _prov_country([1, 2], [3, 3])
     prov = pd.concat([prov, prov.assign(year=1999)], ignore_index=True)
+    assert _silent(check_provinces_total, prov, country, "v", "pt") == []
+
+
+def test_provinces_total_all_na_province_year_skipped():
+    prov, country = _prov_country([None, None], [5, 5])
+    assert _silent(check_provinces_total, prov, country, "v", "pt") == []
+
+
+def test_provinces_total_partly_na_year_skipped():
+    prov, country = _prov_country([1, None], [9, 9])
+    assert _silent(check_provinces_total, prov, country, "v", "pt") == []
+
+
+def test_provinces_total_na_country_skipped():
+    prov, country = _prov_country([1, 2], [3, None])
+    country.loc[0, "v"] = pd.NA
     assert _silent(check_provinces_total, prov, country, "v", "pt") == []
 
 

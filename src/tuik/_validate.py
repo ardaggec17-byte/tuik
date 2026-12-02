@@ -139,11 +139,16 @@ def check_provinces_total(
 ) -> list[tuple[int, str]]:
     """Return years where the provinces' ``column`` does not sum to the country value.
 
-    Missing province values are left out of the sum; only years present in both
-    frames are compared.
+    A year is verified only if every province value and the country value are
+    present; years with any missing value, or absent from either frame, are
+    skipped silently.
     """
+    known = provinces_df.groupby("year")[column].agg(lambda v: bool(v.notna().all()))
     sums = provinces_df.groupby("year")[column].sum()
+    country_ok = country_df.groupby("year")[column].agg(lambda v: bool(v.notna().all()))
     country = country_df.groupby("year")[column].sum()
     both = sums.index.intersection(country.index)
-    found = [(int(y), _COUNTRY) for y in both if sums[y] != country[y]]
+    found = [
+        (int(y), _COUNTRY) for y in both if known[y] and country_ok[y] and sums[y] != country[y]
+    ]
     return _report(check, found)
