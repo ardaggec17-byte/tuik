@@ -112,22 +112,22 @@ Yukarıdaki grafiği de içeren tam örnek [`examples/internal_migration.ipynb`]
 
 ## Diğer veri setleri (v0.2)
 
-On iki fonksiyon daha, TÜİK Nüfus İstatistikleri Portalı'ndan temiz DataFrame'ler döndürür. Hepsinin imzası `tuik.<fonksiyon>(province=None, year=None, refresh=False)` biçimindedir, `province` ve `year` için `population()` gibi davranır ve `year, level, province_code, province` sütunlarıyla başlar. Adetler nullable `Int64`, oranlar, yaşlar ve ortalamalar `Float64` olur. Değerler TÜİK'in yayımladığı gibidir (yuvarlanmaz).
+On iki fonksiyon daha, TÜİK Nüfus İstatistikleri Portalı'ndan temiz DataFrame'ler döndürür. Hepsinin imzası `tuik.<fonksiyon>(province=None, year=None, refresh=False)` biçimindedir, `province` ve `year` için `population()` gibi davranır ve `year, level, province_code, province` sütunlarıyla başlar. Sayımlar nullable `Int64`; oranlar, yaşlar ve ortalamalar `Float64` olur. Değerler TÜİK'in yayımladığı gibidir (yuvarlanmaz). Aşağıdaki yıl aralıkları, aksi belirtilmedikçe hem Türkiye hem iller için geçerlidir; yeni yıllar TÜİK yayımladıkça gelir.
 
 | Fonksiyon | Ana sütunlar | Yıllar |
 |---|---|---|
-| `births()` | `births`, `crude_birth_rate`, `total_fertility_rate` | 2009- |
-| `deaths()` | `deaths`, `crude_death_rate`, `infant_deaths`, `infant_mortality_rate`, `under5_deaths`, `under5_mortality_rate` | 2009- |
-| `marriages()` | `marriages`, `crude_marriage_rate`, `mean_age_first_marriage_male`, `mean_age_first_marriage_female` | 2010- |
-| `divorces()` | `divorces`, `crude_divorce_rate` | 2001- |
-| `migration_summary()` | `inflow`, `outflow`, `net`, `net_migration_rate` | 2008- |
+| `births()` | `births`, `crude_birth_rate`, `total_fertility_rate` | 2009-2025 |
+| `deaths()` | `deaths`, `crude_death_rate`, `infant_deaths`, `infant_mortality_rate`, `under5_deaths`, `under5_mortality_rate` | 2009-2025 |
+| `marriages()` | `marriages`, `crude_marriage_rate`, `mean_age_first_marriage_male`, `mean_age_first_marriage_female` | 2010-2025 |
+| `divorces()` | `divorces`, `crude_divorce_rate` | 2001-2025 |
+| `migration_summary()` | `inflow`, `outflow`, `net`, `net_migration_rate` | 2008-2025 |
 | `international_migration()` | `inflow`, `inflow_male`, `inflow_female`, `outflow`, `outflow_male`, `outflow_female` | 2016-2024 |
-| `migration_reasons()` | uzun: `direction` (`in`/`out`), `reason`, `count` | 2018- |
-| `population_indicators()` | `growth_rate`, `density`, `median_age`, `median_age_male`, `median_age_female` | yayımlandığı kadar |
-| `age_dependency()` | `total`, `age_0_14`, `age_15_64`, `age_65_plus` (ve `male_*`/`female_*`), `share_*`, bağımlılık oranları | yayımlandığı kadar |
-| `households()` | `households`, `mean_household_size`, `one_person`, `nuclear_family_plus_others`, `single_nuclear_family`, `multi_person_no_nuclear` | yayımlandığı kadar |
-| `marital_status()` | uzun: `status`, `sex`, `count` | yayımlandığı kadar |
-| `foreign_population()` | `total`, `male`, `female` | yayımlandığı kadar |
+| `migration_reasons()` | uzun: `direction` (`in`/`out`), `reason`, `count` | 2018-2025 |
+| `population_indicators()` | `growth_rate`, `density`, `median_age`, `median_age_male`, `median_age_female` | Türkiye 1935-2025; iller: `density` 1935-, `median_age*` 1985-, `growth_rate` 2008- |
+| `age_dependency()` | `total`, `age_0_14`, `age_15_64`, `age_65_plus` (ve `male_*`/`female_*`), `share_*`, bağımlılık oranları | 1935-2025 (illerde 1940 yok) |
+| `households()` | `households`, `mean_household_size`, `one_person`, `nuclear_family_plus_others`, `single_nuclear_family`, `multi_person_no_nuclear` | 2008-2025 (`households` 2012-, hanehalkı tipleri 2014-, `mean_household_size` 2008-) |
+| `marital_status()` | uzun: `status`, `sex`, `count` | Türkiye 1935-2025; iller 2008-2025 |
+| `foreign_population()` | `total`, `male`, `female` | 2008-2025 |
 
 ```python
 tuik.deaths(province=["Ankara", "İzmir"], year=2023)
@@ -203,7 +203,7 @@ tuik.dataset("CanliDogum", year=2023)
 0  2023  country           <NA>  Türkiye              963075
 ```
 
-Desteklenmeyen veri setleri (ek filtre gerektirenler) `ValueError` verir; bilinmeyen adlarda yakın bir öneri sunulur. `dataset()` için bir veri setinin Türkiye ve il tabloları farklı sütunlara sahip olabilir (örneğin `UlkeIciGoc`).
+Desteklenmeyen veri setleri (ek filtre gerektirenler) `ValueError` fırlatır; bilinmeyen adlarda yakın bir öneri sunulur. `dataset()` için bir veri setinin Türkiye ve il tabloları farklı sütunlara sahip olabilir (örneğin `UlkeIciGoc`).
 
 ## Sonuçları kaydetme
 
@@ -222,7 +222,7 @@ df.to_excel("nufus.xlsx", index=False)
 df.to_parquet("nufus.parquet")
 ```
 
-Diskteki önbellek (aşağıya bakın) paketin kendi indirme önbelleğidir, sizin verileriniz değildir; ona güvenmeyin ve elle değiştirmeyin.
+Diskteki önbellek (aşağıya bakın) paketin kendi indirme önbelleğidir, sizin verileriniz değildir; ona bağımlı kalmayın ve elle değiştirmeyin.
 
 ## Önbellek
 

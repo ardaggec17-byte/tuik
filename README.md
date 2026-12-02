@@ -112,22 +112,22 @@ A full walk-through, including the chart above, is in [`examples/internal_migrat
 
 ## More datasets (v0.2)
 
-Twelve more functions return clean DataFrames from TÜİK's Population Statistics Portal. All share the signature `tuik.<function>(province=None, year=None, refresh=False)`, behave like `population()` for `province` and `year`, and start with the columns `year, level, province_code, province`. Counts are nullable `Int64`; rates, ages and averages are `Float64`. Values are exactly as TÜİK publishes them (never rounded).
+Twelve more functions return clean DataFrames from TÜİK's Population Statistics Portal. All share the signature `tuik.<function>(province=None, year=None, refresh=False)`, behave like `population()` for `province` and `year`, and start with the columns `year, level, province_code, province`. Counts are nullable `Int64`; rates, ages and averages are `Float64`. Values are exactly as TÜİK publishes them (never rounded). Year ranges below apply to both Türkiye and provinces unless stated; newer years appear when TÜİK publishes them.
 
 | Function | Main columns | Years |
 |---|---|---|
-| `births()` | `births`, `crude_birth_rate`, `total_fertility_rate` | 2009- |
-| `deaths()` | `deaths`, `crude_death_rate`, `infant_deaths`, `infant_mortality_rate`, `under5_deaths`, `under5_mortality_rate` | 2009- |
-| `marriages()` | `marriages`, `crude_marriage_rate`, `mean_age_first_marriage_male`, `mean_age_first_marriage_female` | 2010- |
-| `divorces()` | `divorces`, `crude_divorce_rate` | 2001- |
-| `migration_summary()` | `inflow`, `outflow`, `net`, `net_migration_rate` | 2008- |
+| `births()` | `births`, `crude_birth_rate`, `total_fertility_rate` | 2009-2025 |
+| `deaths()` | `deaths`, `crude_death_rate`, `infant_deaths`, `infant_mortality_rate`, `under5_deaths`, `under5_mortality_rate` | 2009-2025 |
+| `marriages()` | `marriages`, `crude_marriage_rate`, `mean_age_first_marriage_male`, `mean_age_first_marriage_female` | 2010-2025 |
+| `divorces()` | `divorces`, `crude_divorce_rate` | 2001-2025 |
+| `migration_summary()` | `inflow`, `outflow`, `net`, `net_migration_rate` | 2008-2025 |
 | `international_migration()` | `inflow`, `inflow_male`, `inflow_female`, `outflow`, `outflow_male`, `outflow_female` | 2016-2024 |
-| `migration_reasons()` | long: `direction` (`in`/`out`), `reason`, `count` | 2018- |
-| `population_indicators()` | `growth_rate`, `density`, `median_age`, `median_age_male`, `median_age_female` | as published |
-| `age_dependency()` | `total`, `age_0_14`, `age_15_64`, `age_65_plus` (plus `male_*`/`female_*`), `share_*`, dependency ratios | as published |
-| `households()` | `households`, `mean_household_size`, `one_person`, `nuclear_family_plus_others`, `single_nuclear_family`, `multi_person_no_nuclear` | as published |
-| `marital_status()` | long: `status`, `sex`, `count` | as published |
-| `foreign_population()` | `total`, `male`, `female` | as published |
+| `migration_reasons()` | long: `direction` (`in`/`out`), `reason`, `count` | 2018-2025 |
+| `population_indicators()` | `growth_rate`, `density`, `median_age`, `median_age_male`, `median_age_female` | Türkiye 1935-2025; provinces: `density` 1935-, `median_age*` 1985-, `growth_rate` 2008- |
+| `age_dependency()` | `total`, `age_0_14`, `age_15_64`, `age_65_plus` (plus `male_*`/`female_*`), `share_*`, dependency ratios | 1935-2025 (no 1940 for provinces) |
+| `households()` | `households`, `mean_household_size`, `one_person`, `nuclear_family_plus_others`, `single_nuclear_family`, `multi_person_no_nuclear` | 2008-2025 (`households` 2012-, household types 2014-, `mean_household_size` 2008-) |
+| `marital_status()` | long: `status`, `sex`, `count` | Türkiye 1935-2025; provinces 2008-2025 |
+| `foreign_population()` | `total`, `male`, `female` | 2008-2025 |
 
 ```python
 tuik.deaths(province=["Ankara", "İzmir"], year=2023)
