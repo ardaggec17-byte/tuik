@@ -27,41 +27,57 @@ def _bad(url: str, problem: str) -> TuikResponseError:
 
 
 class NipClient:
-    """Sequential, retrying client; never issues parallel requests."""
+    """Sequential, retrying client; never issues parallel requests.
+
+    Every request (page visits, pages, retries) starts at least ``min_interval``
+    seconds after the previous response completed. ``page_delay`` is a
+    backward-compatible alias of ``min_interval``.
+    """
 
     def __init__(
         self,
         session: requests.Session | None = None,
         retries: int = 5,
-        page_delay: float = 1.0,
+        min_interval: float = 1.0,
         backoff: tuple[float, ...] = (1, 2, 4, 8),
+        page_delay: float | None = None,
     ) -> None:
         self._session = session or requests.Session()
         self._session.headers.update(
             {"X-Requested-With": "XMLHttpRequest", "User-Agent": USER_AGENT}
         )
         self._retries = max(1, retries)
-        self._page_delay = page_delay
+        self._min_interval = min_interval if page_delay is None else page_delay
         self._backoff = backoff
         self._visited: set[str] = set()
+        self._last: float | None = None  # time.monotonic() when the last response completed
 
-    def _wait(self, attempt: int) -> None:
+    def _backoff_for(self, attempt: int) -> float:
         if not self._backoff:
-            return
-        time.sleep(self._backoff[min(attempt, len(self._backoff) - 1)])
+            return 0.0
+        return float(self._backoff[min(attempt, len(self._backoff) - 1)])
+
+    def _pause(self, attempt: int) -> None:
+        """Sleep for the retry backoff or the remaining gap, whichever is longer."""
+        delay = self._backoff_for(attempt - 1) if attempt else 0.0
+        if self._last is not None:
+            delay = max(delay, self._last + self._min_interval - time.monotonic())
+        if delay > 0:
+            time.sleep(delay)
 
     def _request(
         self, method: str, url: str, data: dict[str, Any] | list[tuple[str, str]] | None = None
     ) -> str:
         last: Exception | None = None
         for attempt in range(self._retries):
-            if attempt:
-                self._wait(attempt - 1)
+            self._pause(attempt)
             try:
                 resp = self._session.request(method, url, data=data, timeout=TIMEOUT)
             except requests.RequestException as exc:
                 last = exc
                 continue
+            finally:
+                self._last = time.monotonic()
             if resp.status_code == 403:
                 raise TuikConnectionError(f"HTTP 403 (access refused) from {url}")
             if resp.status_code == 429 or resp.status_code >= 500:
@@ -109,8 +125,6 @@ class NipClient:
         bar = tqdm(total=None, disable=disabled, unit="page", desc=desc)
         try:
             while total is None or len(rows) < total:
-                if rows:
-                    time.sleep(self._page_delay)
                 payload = self._json_page(url, form, len(rows))
                 if total is not None and payload["recordsTotal"] != total:
                     raise _bad(
