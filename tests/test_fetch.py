@@ -241,3 +241,34 @@ def test_stale_collector_quiet_when_fresh(tmp_cache: Any) -> None:
         warnings.simplefilter("error")
         with stale_collector():
             pass
+
+
+def test_stale_collector_silent_when_exception_propagates(tmp_cache: Any) -> None:
+    from tuik._fetch import stale_collector
+
+    _cache.write("ka", "a", datetime.now(timezone.utc) - timedelta(days=30))
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        with pytest.raises(RuntimeError, match="real"), stale_collector():
+            get_raw("ka", _boom)
+            raise RuntimeError("real")
+
+
+def test_every_public_data_function_collects_stale() -> None:
+    import tuik
+
+    skip = {
+        "provinces",
+        "datasets",
+        "cite",
+        "clear_cache",
+        "__version__",
+    }
+    checked = []
+    for name in tuik.__all__:
+        obj = getattr(tuik, name)
+        if name in skip or isinstance(obj, (str, type)):
+            continue
+        checked.append(name)
+        assert getattr(obj, "__tuik_collects_stale__", False), f"{name} lacks @collects_stale"
+    assert len(checked) >= 16
