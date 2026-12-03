@@ -61,7 +61,7 @@ def dataset(
     ``name`` is a TÜİK dataset name from :func:`datasets` (case and spaces are
     ignored). ``province`` is ``None`` for Türkiye, ``"all"`` for every province,
     or a province name/plate code (or a list of them). ``year`` filters years.
-    Datasets that need extra filters are not supported in 0.2.
+    Datasets that need extra filters are not supported by ``dataset()``.
 
     Value columns are nullable: ``Int64`` for counts, ``Float64`` for rates and
     ratios, and ``string`` for text; missing values are ``<NA>``.
@@ -83,10 +83,10 @@ def dataset(
         if pd.notna(row["function"]):
             raise ValueError(
                 f"Dataset {canonical!r} is available through tuik.{row['function']}(); "
-                "it is not supported in tuik 0.2 via tuik.dataset()."
+                "it is not supported by tuik.dataset()."
             )
         raise ValueError(
-            f"Dataset {canonical!r} requires extra filters and is not supported in tuik 0.2. "
+            f"Dataset {canonical!r} requires extra filters and is not supported by tuik.dataset(). "
             "See tuik.datasets() for the supported datasets."
         )
     level, codes = _nip.select(province)

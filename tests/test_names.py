@@ -196,9 +196,31 @@ def test_unavailable_year_raises_without_unit_download(fake_names: FakeNames) ->
     assert fake_names.tables == []
 
 
-def test_bad_year_type(fake_names: FakeNames) -> None:
+def test_bad_year_type(fake_names: FakeNames, tmp_cache: Path) -> None:
     with pytest.raises(TypeError):
         tuik.baby_names(year="2024")  # type: ignore[arg-type]
+    with pytest.raises(TypeError):
+        tuik.common_surnames(year=2024.0)  # type: ignore[arg-type]
+    assert fake_names.years_calls == [] and fake_names.tables == []
+    assert list(tmp_cache.glob("*.json")) == []
+
+
+def test_unavailable_year_hints_refresh(fake_names: FakeNames) -> None:
+    with pytest.raises(ValueError, match="No data for year.*refresh=True"):
+        tuik.baby_names(year=2099)
+
+
+def test_tied_names_sorted_in_turkish_alphabet(fake_names: FakeNames) -> None:
+    rows = _rows("baby_turkiye_1")
+    cinar = next(r for r in rows if r["Isim"] == "ÇINAR")
+    mert = next(r for r in rows if r["Isim"] == "MERT")
+    mert.update(Isim="ZEYNEP", Sira=cinar["Sira"], Sayi=cinar["Sayi"])
+    rows.remove(mert)
+    rows.insert(rows.index(cinar), mert)  # Zeynep before Çınar in the payload
+    fake_names.override[("baby", "turkiye", "1")] = rows
+    df = tuik.baby_names(sex="male", year=2024)
+    tied = df[df["rank"] == cinar["Sira"]]["name"].tolist()
+    assert tied == ["Çınar", "Zeynep"]
 
 
 def test_cache_keys_one_per_unit(fake_names: FakeNames, tmp_cache: Path) -> None:
