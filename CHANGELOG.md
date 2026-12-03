@@ -3,7 +3,7 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [0.3.0] - unreleased
+## [0.3.0] - 2026-12-03
 
 ### Added
 - `baby_names()`, `common_names()` and `common_surnames()`: TÜİK's name statistics (top 30 ranks per place, year and sex, ties included) for Türkiye and provinces from 2018, with `sex`, `province` and `year` filters. Names are given in Turkish title case, with TÜİK's upper-case spelling kept in `name_upper` / `surname_upper`.
