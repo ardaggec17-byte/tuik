@@ -286,3 +286,96 @@ def test_fetch_years_not_json(rsps):
     rsps.post(YEARS_URL, body="<html>")
     with pytest.raises(TuikResponseError, match="JSON"):
         _client().fetch_years("YeniDoganIsimleri", 1)
+
+
+class _Clock:
+    """Virtual clock: ``sleep`` advances time; each request takes ``latency`` seconds."""
+
+    def __init__(self, latency: float = 0.25) -> None:
+        self.now = 100.0
+        self.latency = latency
+        self.sleeps: list[float] = []
+        self.starts: list[float] = []
+
+    def monotonic(self) -> float:
+        return self.now
+
+    def sleep(self, seconds: float) -> None:
+        self.sleeps.append(seconds)
+        self.now += seconds
+
+    def reply(self, status: int, body: str):  # type: ignore[no-untyped-def]
+        def callback(request):  # type: ignore[no-untyped-def]
+            self.starts.append(self.now)
+            self.now += self.latency
+            return (status, {}, body)
+
+        return callback
+
+
+@pytest.fixture
+def clock(monkeypatch):
+    c = _Clock()
+    monkeypatch.setattr(_http.time, "monotonic", c.monotonic)
+    monkeypatch.setattr(_http.time, "sleep", c.sleep)
+    return c
+
+
+def test_every_request_spaced_one_second(rsps, clock, monkeypatch):
+    monkeypatch.setattr(_http, "PAGE_SIZE", 2)
+    page = "YeniDoganIsimleri"
+    url = _http.BASE + "/Home/IlYilBebekIsimForTable"
+    rsps.add_callback("GET", f"{_http.BASE}/?value={page}", callback=clock.reply(200, ""))
+    rsps.add_callback("POST", _http.YEARS_URL, callback=clock.reply(200, '{"data": [2024]}'))
+    for rows in ([{"a": 1}, {"a": 2}], [{"a": 3}]):
+        body = json.dumps({"recordsTotal": 3, "data": rows})
+        rsps.add_callback("POST", url, callback=clock.reply(200, body))
+    c = NipClient()
+    assert c.fetch_years(page, 1) == [2024]
+    assert len(c.fetch_json_table(url, page, {}, progress=False)) == 3
+    assert len(clock.starts) == 4  # visit, years, two pages (visit not repeated)
+    gaps = [b - a for a, b in zip(clock.starts, clock.starts[1:])]
+    assert all(g >= 1.0 for g in gaps)
+    assert clock.sleeps == [1.0, 1.0, 1.0]  # one gap each, never 2.0 between pages
+
+
+def test_first_request_does_not_sleep(rsps, clock):
+    rsps.add_callback("GET", TABLE_PAGE, callback=clock.reply(200, ""))
+    rsps.add_callback("POST", INFO_URL, callback=clock.reply(200, "<table></table>"))
+    c = NipClient()
+    c._visit(TABLE_PAGE)
+    assert clock.sleeps == []
+    c.fetch_table("CinsiyeteGoreNufus")
+    assert clock.sleeps == [1.0]
+
+
+def test_gap_measured_from_completion(rsps, clock):
+    rsps.add_callback("GET", TABLE_PAGE, callback=clock.reply(200, ""))
+    rsps.add_callback("POST", INFO_URL, callback=clock.reply(200, "<table></table>"))
+    c = NipClient()
+    c._visit(TABLE_PAGE)
+    clock.now += 0.4  # caller work between requests counts towards the gap
+    c.fetch_table("CinsiyeteGoreNufus")
+    assert clock.sleeps == [pytest.approx(0.6)]
+
+
+@pytest.mark.parametrize(("backoff", "expected"), [((0.5,), 1.0), ((2.0,), 2.0)])
+def test_retry_sleeps_max_of_backoff_and_gap(rsps, clock, backoff, expected):
+    rsps.add_callback("POST", INFO_URL, callback=clock.reply(500, ""))
+    rsps.add_callback("POST", INFO_URL, callback=clock.reply(200, "<table></table>"))
+    c = NipClient(backoff=backoff)
+    c._visited.add(TABLE_PAGE)
+    assert "<table" in c.fetch_table("CinsiyeteGoreNufus")
+    assert clock.sleeps == [expected]
+
+
+def test_page_delay_alias(rsps, clock, monkeypatch):
+    monkeypatch.setattr(_http, "PAGE_SIZE", 1)
+    rsps.add_callback("GET", MIGRATION_PAGE, callback=clock.reply(200, ""))
+    for i in range(2):
+        body = json.dumps({"recordsTotal": 2, "data": [{"a": i}]})
+        rsps.add_callback("POST", MIGRATION_URL, callback=clock.reply(200, body))
+    assert NipClient(page_delay=0).fetch_migration(progress=False) == [{"a": 0}, {"a": 1}]
+    assert clock.sleeps == []
+    assert NipClient(page_delay=2.5)._min_interval == 2.5
+    assert NipClient()._min_interval == 1.0
