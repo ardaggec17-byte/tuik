@@ -1,3 +1,4 @@
+import warnings
 from datetime import datetime, timedelta, timezone
 from typing import Any
 from unittest.mock import Mock
@@ -196,3 +197,47 @@ def test_403_falls_back_to_stale_cache(tmp_cache: Any) -> None:
     with pytest.warns(UserWarning, match="using cached data"):
         payload, _ = get_raw("k", download)
     assert payload == "old"
+
+
+def _two_stale_nested(stale_collector: Any) -> None:
+    with stale_collector(), stale_collector():  # nested: joins the outer collector
+        get_raw("ka", _boom)
+        get_raw("kb", _boom)
+        get_raw("ka", _boom)
+
+
+def test_stale_collector_single_warning(tmp_cache: Any) -> None:
+    from tuik._fetch import stale_collector
+
+    old = datetime.now(timezone.utc) - timedelta(days=30)
+    _cache.write("ka", "a", old)
+    _cache.write("kb", "b", old - timedelta(days=1))
+    with pytest.warns(UserWarning) as rec:
+        _two_stale_nested(stale_collector)
+    assert len(rec) == 1
+    msg = str(rec[0].message)
+    assert msg.startswith("Could not reach TÜİK; using cached data from ")
+    assert "(ka)" in msg and "(kb)" in msg
+    assert old.date().isoformat() in msg
+
+
+def test_stale_collector_single_source_keeps_prefix(tmp_cache: Any) -> None:
+    from tuik._fetch import stale_collector
+
+    old = datetime.now(timezone.utc) - timedelta(days=30)
+    _cache.write("ka", "a", old)
+    with pytest.warns(UserWarning) as rec, stale_collector():
+        get_raw("ka", _boom)
+    assert len(rec) == 1
+    assert str(rec[0].message).startswith(
+        f"Could not reach TÜİK; using cached data from {old.date().isoformat()}"
+    )
+
+
+def test_stale_collector_quiet_when_fresh(tmp_cache: Any) -> None:
+    from tuik._fetch import stale_collector
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        with stale_collector():
+            pass

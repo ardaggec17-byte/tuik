@@ -10,6 +10,7 @@ from io import StringIO
 import pandas as pd
 
 from tuik import _nip
+from tuik._fetch import collects_stale
 from tuik._http import BASE
 from tuik._text import tr_fold
 
@@ -48,6 +49,7 @@ def datasets() -> pd.DataFrame:
     return out
 
 
+@collects_stale
 def dataset(
     name: str,
     province: None | str | int | Iterable[str | int] = None,
@@ -60,6 +62,9 @@ def dataset(
     ignored). ``province`` is ``None`` for Türkiye, ``"all"`` for every province,
     or a province name/plate code (or a list of them). ``year`` filters years.
     Datasets that need extra filters are not supported in 0.2.
+
+    Value columns are nullable: ``Int64`` for counts, ``Float64`` for rates and
+    ratios, and ``string`` for text; missing values are ``<NA>``.
     """
     if not isinstance(name, str):
         raise TypeError(f"dataset name must be a str, not {type(name).__name__}")

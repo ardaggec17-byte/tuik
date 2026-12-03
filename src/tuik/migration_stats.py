@@ -7,6 +7,7 @@ from collections.abc import Iterable
 import pandas as pd
 
 from tuik import _nip, _validate
+from tuik._fetch import collects_stale
 from tuik._http import BASE
 from tuik._text import tr_fold
 from tuik.errors import TuikResponseError
@@ -34,6 +35,17 @@ _REASON_CODES = {
 _DIRECTIONS = {"aldigi goc": "in", "verdigi goc": "out"}
 
 
+def _directions(df: pd.DataFrame) -> list[str]:
+    out: list[str] = []
+    for value in df["Göç Durumu"]:
+        direction = _DIRECTIONS.get(tr_fold(str(value)))
+        if direction is None:
+            raise TuikResponseError(f"IllerArasiGocNeden has an unknown Göç Durumu {value!r}")
+        out.append(direction)
+    return out
+
+
+@collects_stale
 def migration_summary(
     province: ProvinceArg = None, year: YearArg = None, refresh: bool = False
 ) -> pd.DataFrame:
@@ -60,9 +72,16 @@ def migration_summary(
             )
         )
         _validate.check_difference(df, "inflow", "outflow", "net", "inflow_minus_outflow_net")
+        country = _nip.fresh_country("UlkeIciGoc")
+        if country is not None:
+            total = country["Toplam İç Göç"]
+            ref = country[_nip.FIRST_COLUMNS].assign(inflow=total, outflow=total)
+            for col in ("inflow", "outflow"):
+                _validate.check_provinces_total(df, ref, col, f"{col}_provinces_total")
     return _nip.finalize(df, codes, year, f"{BASE}/?value=UlkeIciGoc", ["UlkeIciGoc"], [when])
 
 
+@collects_stale
 def international_migration(
     province: ProvinceArg = None, year: YearArg = None, refresh: bool = False
 ) -> pd.DataFrame:
@@ -85,11 +104,18 @@ def international_migration(
     _validate.check_parts_sum(
         df, ["outflow_male", "outflow_female"], "outflow", "outflow_male_female_total"
     )
+    if level == "province":
+        country = _nip.fresh_country("UluslarArasiIl")
+        if country is not None:
+            country = country.rename(columns=dict(zip(headers, english, strict=True)))
+            for col in english:
+                _validate.check_provinces_total(df, country, col, f"{col}_provinces_total")
     return _nip.finalize(
         df, codes, year, f"{BASE}/?value=UluslararasiGoc", ["UluslarArasiIl"], [when]
     )
 
 
+@collects_stale
 def migration_reasons(
     province: ProvinceArg = None, year: YearArg = None, refresh: bool = False
 ) -> pd.DataFrame:
@@ -101,15 +127,21 @@ def migration_reasons(
     level, codes = _nip.select(province)
     df, when = _nip.load("IllerArasiGocNeden", level, refresh)
     df = df.rename(columns=_REASON_CODES)
-    directions: list[str] = []
-    for value in df["Göç Durumu"]:
-        direction = _DIRECTIONS.get(tr_fold(str(value)))
-        if direction is None:
-            raise TuikResponseError(f"IllerArasiGocNeden has an unknown Göç Durumu {value!r}")
-        directions.append(direction)
-    df["direction"] = directions
+    df["direction"] = _directions(df)
     reasons = list(_REASON_CODES.values())
     _validate.check_parts_sum(df, reasons[1:], "total", "migration_reasons_total")
+    if level == "province":
+        country = _nip.fresh_country("IllerArasiGocNeden")
+        if country is not None:
+            country = country.rename(columns=_REASON_CODES)
+            country["direction"] = _directions(country)
+            for direction in ("in", "out"):
+                sub_p = df[df["direction"] == direction]
+                sub_c = country[country["direction"] == direction]
+                for reason in reasons:
+                    _validate.check_provinces_total(
+                        sub_p, sub_c, reason, f"{direction}_{reason}_provinces_total"
+                    )
 
     # Stable sorting in ``finalize`` keeps this (direction, reason) order per place.
     parts = []

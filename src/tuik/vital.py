@@ -7,6 +7,7 @@ from collections.abc import Callable, Iterable, Mapping
 import pandas as pd
 
 from tuik import _nip, _validate
+from tuik._fetch import collects_stale
 from tuik._http import BASE
 
 __all__ = ["births", "deaths", "divorces", "marriages"]
@@ -32,7 +33,7 @@ def topic_table(
     renamed, outer-merged, and finalized (``province``/``year`` filters, sorting,
     attrs). At province level, every English column named in ``totals`` is checked
     against the Türkiye value (a ``TuikDataWarning`` on mismatch), per source table
-    before merging and only if that dataset's country table is already cached.
+    before merging and only if that dataset's country table is already cached and fresh.
     ``post``, if given, receives the merged frame (before ``finalize``) and returns
     the frame to finalize; use it for checks across datasets and to drop columns.
     ``page`` is the portal page used for ``attrs["source_url"]``.
@@ -48,7 +49,7 @@ def topic_table(
         df, when = _nip.load(name, level, refresh)
         df = df.rename(columns=dict(zip(headers, english)))
         if level == "province":
-            country = _nip.cached(name, "country")
+            country = _nip.fresh_country(name)
             if country is not None:
                 country = country.rename(columns=dict(zip(headers, english)))
                 for col in english:
@@ -62,6 +63,7 @@ def topic_table(
     return _nip.finalize(merged, codes, year, f"{BASE}/?value={page}", list(columns), retrieved)
 
 
+@collects_stale
 def births(
     province: ProvinceArg = None, year: YearArg = None, refresh: bool = False
 ) -> pd.DataFrame:
@@ -80,6 +82,7 @@ def births(
     )
 
 
+@collects_stale
 def deaths(
     province: ProvinceArg = None, year: YearArg = None, refresh: bool = False
 ) -> pd.DataFrame:
@@ -101,6 +104,7 @@ def deaths(
     )
 
 
+@collects_stale
 def marriages(
     province: ProvinceArg = None, year: YearArg = None, refresh: bool = False
 ) -> pd.DataFrame:
@@ -119,6 +123,7 @@ def marriages(
     )
 
 
+@collects_stale
 def divorces(
     province: ProvinceArg = None, year: YearArg = None, refresh: bool = False
 ) -> pd.DataFrame:
