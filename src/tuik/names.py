@@ -26,7 +26,6 @@ __all__ = ["baby_names", "common_names", "common_surnames"]
 
 _MAX_RANK = 30
 _SEX_LABEL = {0: "", 1: "male", 2: "female"}
-_SEX_ORDER = {0: 0, 1: 0, 2: 1}
 _SEX_WORDS = {"male": 1, "erkek": 1, "female": 2, "kadin": 2}
 _LEVEL_KEY = {"country": "turkiye", "province": "hepsi"}
 _LEVEL_FORM = {"country": "", "province": "Hepsi"}
@@ -185,20 +184,19 @@ def _parse_unit(kind: _Kind, level: str, sex: int, year: int, payload: str) -> p
 def _place(
     level: str, raw: str, code: int, cache: dict[str, tuple[int | None, str]], what: str
 ) -> tuple[int | None, str]:
-    if raw in cache:
-        got = cache[raw]
-    elif level == "country":
-        if tr_fold(raw) != "turkiye" or code != 0:
-            raise TuikResponseError(f"{what}: country row has place {raw!r} (code {code})")
-        got = cache[raw] = (None, "Türkiye")
-    else:
-        canon, display = canonical_from_tuik(raw)
-        if canon is None or canon != code:
-            raise TuikResponseError(f"{what}: province code {code} does not match name {raw!r}")
-        got = cache[raw] = (canon, display)
-    if level == "province" and code == 0:
-        raise TuikResponseError(f"{what}: province row {raw!r} has code 0")
-    return got
+    """Resolve a place name (cached) and check ``code`` against it on every row."""
+    if raw not in cache:
+        if level == "country":
+            if tr_fold(raw) != "turkiye":
+                raise TuikResponseError(f"{what}: country row has place {raw!r} (code {code})")
+            cache[raw] = (None, "Türkiye")
+        else:
+            cache[raw] = canonical_from_tuik(raw)
+    canon, display = cache[raw]
+    expected = 0 if level == "country" else canon
+    if canon is None and level == "province" or code != expected:
+        raise TuikResponseError(f"{what}: province code {code} does not match name {raw!r}")
+    return canon, display
 
 
 def _load_unit(

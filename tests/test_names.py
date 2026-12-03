@@ -362,3 +362,22 @@ def test_bad_years_payload(tmp_cache: Path, monkeypatch: pytest.MonkeyPatch) -> 
 
 def test_result_is_dataframe(fake_names: FakeNames) -> None:
     assert isinstance(tuik.baby_names(year=2024), pd.DataFrame)
+
+
+def test_province_code_checked_on_every_row(fake_names: FakeNames) -> None:
+    rows = _rows("common_hepsi_1")
+    last = [r for r in rows if r["IlKodu"] == 6 and r["Sira"] > 1][-1]
+    last["IlKodu"] = 7
+    fake_names.override[("common", "hepsi", "1")] = rows
+    with pytest.raises(TuikResponseError, match="code 7 does not match name 'ANKARA'"):
+        tuik.common_names(sex="male", province="all", year=2024)
+
+
+def test_country_code_checked_on_every_row(fake_names: FakeNames) -> None:
+    _bad(fake_names, lambda r: r[7].update(IlKodu=6))
+
+
+def test_partial_year_downloads_only_available(fake_names: FakeNames) -> None:
+    df = tuik.baby_names(sex="male", year=[2024, 1999])
+    assert set(df["year"]) == {2024}
+    assert fake_names.tables == [("baby", "", "1", "2024")]
