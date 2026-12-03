@@ -34,6 +34,10 @@ Name statistics (top 30 ranks per place, year and sex; ties share a rank, so a g
 - `tuik.common_names(sex=None, province=None, year=None, refresh=False)`: most common first names of the whole population. Same columns as `baby_names`.
 - `tuik.common_surnames(province=None, year=None, refresh=False)`: most common surnames. Columns are `year, level, province_code, province, rank, surname, count, surname_upper`.
 
+Maps (needs `pip install "tuik[geo]"`; geopandas is imported only when called):
+
+- `tuik.province_shapes(refresh=False)`: boundaries of the 81 provinces as a geopandas GeoDataFrame (EPSG:4326). Columns are `province_code, province, nuts1, nuts2, nuts3, geometry`. Downloaded from the TÜİK geographic statistics portal on first use and cached. Join with a province-level table on `["province_code", "province"]`, then `.plot(column)` for an image or `.explore(column)` (needs folium, mapclassify) for an interactive map. Historical provinces have no boundaries.
+
 Catalog, citation, cache and errors:
 
 - `tuik.datasets()`: catalog of the 50 TÜİK portal datasets (`name, title_tr, topic, function, supported, page`). `tuik.dataset(name, province=None, year=None, refresh=False)`: any of the 27 supported datasets with TÜİK's original Turkish column headers; other names raise `ValueError`.

@@ -267,6 +267,34 @@ Notlar:
 - Veri 2018'den itibaren vardır.
 - `name` ve `surname`, TÜİK'in büyük harfli yazımının Türkçe kurallarla başlık düzenine çevrilmiş hâlidir ("İLAYDA", "İlayda" olur); `name_upper` ve `surname_upper` TÜİK'in özgün yazımını korur.
 
+## Haritalar (v0.4)
+
+`tuik.province_shapes()`, 81 ilin sınırlarını geopandas `GeoDataFrame` olarak verir. İçindeki `province_code` ve `province` sütunları diğer bütün il tablolarındakiyle aynıdır, yani harita tek bir `merge` uzaklığındadır. İsteğe bağlı harita eklentisi gerekir:
+
+```bash
+pip install "tuik[geo]"
+```
+
+```python
+import tuik
+
+net = tuik.migration_summary(province="all", year=2025)
+m = tuik.province_shapes().merge(net, on=["province_code", "province"])
+m.plot("net_migration_rate", cmap="RdBu", legend=True)  # resim (matplotlib)
+m.explore("net_migration_rate")  # notebook'ta etkileşimli harita
+```
+
+![İllere göre net iç göç hızı, 2025](https://raw.githubusercontent.com/ardaggec17-byte/tuik/main/examples/net_migration_map.png)
+
+Bu grafiğin tam kodu: [`examples/net_migration_map.py`](examples/net_migration_map.py).
+
+- Sütunlar: `province_code` (Int64), `province`, `nuts1`, `nuts2`, `nuts3`, `geometry`. Her il bir satır, koordinatlar WGS 84 (EPSG:4326).
+- Birleştirmeyi `province_code` ve `province` sütunlarının ikisiyle yapın; böylece pandas `province_x` / `province_y` oluşturmaz.
+- `.explore()` için ayrıca `pip install folium mapclassify` gerekir.
+- Sınır dosyası TÜİK Coğrafi İstatistik Portalı'ndan (cip.tuik.gov.tr) gelir. İlk kullanımda indirilir ve diğer veriler gibi önbelleğe alınır; pakete gömülü değildir. İl adları ve NUTS kodları `tuik.provinces()` tablosundan alınır.
+- Yalnızca bugünkü 81 ilin sınırı vardır. Tarihî illerin (örneğin 1927 nüfus tablolarındakiler) `province_code` değeri yoktur, birleştirmede düşerler.
+- Diğer bütün tablolarda olduğu gibi harita verisinde de kaynak olarak TÜİK'i gösterin (`tuik.cite(df)`).
+
 ## Sonuçları kaydetme
 
 Paket diske veri dosyası yazmaz; pandas DataFrame döndürür. Kaydetmek için pandas'ı kullanın:

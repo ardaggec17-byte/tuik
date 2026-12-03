@@ -3,6 +3,13 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.4.0] - unreleased
+
+### Added
+- `province_shapes()`: boundaries of the 81 provinces as a geopandas `GeoDataFrame` (EPSG:4326) with `province_code`, `province`, `nuts1`, `nuts2`, `nuts3` and `geometry`, ready to merge with any province-level table. The boundary file is downloaded from the TÜİK geographic statistics portal on first use and cached like the other data; it is not bundled.
+- Optional `geo` extra: `pip install "tuik[geo]"` installs geopandas and matplotlib. `import tuik` still works without them.
+- README "Maps" section (EN and TR) and `examples/net_migration_map.py` with its figure.
+
 ## [0.3.0] - 2026-12-03
 
 ### Added

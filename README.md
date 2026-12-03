@@ -267,6 +267,34 @@ Notes:
 - Data is available from 2018.
 - `name` and `surname` are TÜİK's upper-case spelling converted to Turkish title case ("İLAYDA" becomes "İlayda"); `name_upper` and `surname_upper` keep TÜİK's original spelling.
 
+## Maps (v0.4)
+
+`tuik.province_shapes()` returns the boundaries of the 81 provinces as a geopandas `GeoDataFrame`, with the same `province_code` and `province` columns as every other province-level table, so a map is one `merge` away. It needs the optional map extra:
+
+```bash
+pip install "tuik[geo]"
+```
+
+```python
+import tuik
+
+net = tuik.migration_summary(province="all", year=2025)
+m = tuik.province_shapes().merge(net, on=["province_code", "province"])
+m.plot("net_migration_rate", cmap="RdBu", legend=True)  # static image (matplotlib)
+m.explore("net_migration_rate")  # interactive map in a notebook
+```
+
+![Net internal migration rate by province, 2025](https://raw.githubusercontent.com/ardaggec17-byte/tuik/main/examples/net_migration_map.png)
+
+The full script for this figure is [`examples/net_migration_map.py`](examples/net_migration_map.py).
+
+- Columns: `province_code` (Int64), `province`, `nuts1`, `nuts2`, `nuts3`, `geometry`; one row per province, coordinates in WGS 84 (EPSG:4326).
+- Merge on both `province_code` and `province`, so pandas does not create `province_x` / `province_y`.
+- `.explore()` also needs `pip install folium mapclassify`.
+- The boundary file comes from the TÜİK geographic statistics portal (cip.tuik.gov.tr). It is downloaded on first use and cached like the other data; it is not bundled with the package. Province names and NUTS codes come from `tuik.provinces()`.
+- Only today's 81 provinces have boundaries. Historical provinces (for example in 1927 population tables) have no `province_code` and drop out of the merge.
+- Cite TÜİK as the source of the map data, as for every other table (`tuik.cite(df)`).
+
 ## Saving results
 
 The package never writes data files; it returns pandas DataFrames, so use pandas to save them:
