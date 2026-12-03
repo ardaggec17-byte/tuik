@@ -8,6 +8,7 @@ from collections.abc import Iterable
 import pandas as pd
 
 from tuik import _cache, _fetch
+from tuik._fetch import collects_stale
 from tuik._http import BASE
 from tuik._nip import read_table as _read_table
 from tuik._text import parse_tr_int, tr_fold
@@ -90,6 +91,7 @@ def _parse(html: str, level: str) -> pd.DataFrame:
     return df
 
 
+@collects_stale
 def population(
     province: None | str | int | Iterable[str | int] = None,
     year: None | int | Iterable[int] = None,
@@ -159,6 +161,7 @@ def _parse_age(html: str) -> tuple[pd.DataFrame, dict[int, tuple[int, int, int]]
     return df, totals
 
 
+@collects_stale
 def population_by_age(
     year: None | int | Iterable[int] = None,
     refresh: bool = False,

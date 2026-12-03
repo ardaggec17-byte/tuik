@@ -364,3 +364,22 @@ def test_age_dependency_1935_is_known_exception(fake_nip: Any) -> None:
         warnings.simplefilter("error")
         df = tuik.age_dependency(year=1935)
     assert df.total.tolist() == [16157450]
+
+
+@pytest.mark.parametrize(
+    ("status", "sex"), [("married", "male"), ("total", "total"), ("widowed", "female")]
+)
+def test_marital_province_total_check(status: str, sex: str, fake_nip: Any) -> None:
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        country = tuik.marital_status(year=2025)  # caches the real country table
+        tuik.marital_status("all")  # recorded fixtures: silent
+    value = int(country[(country.status == status) & (country.sex == sex)]["count"].iloc[0])
+    old, new = f"{value:,}".replace(",", "."), f"{value + 1:,}".replace(",", ".")
+    tuik.clear_cache()
+    _doctor(fake_nip, "MedeniDurum", old, new)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        tuik.marital_status()
+    with pytest.warns(TuikDataWarning, match=rf"\({status}_{sex}_provinces_total\)"):
+        tuik.marital_status("all")

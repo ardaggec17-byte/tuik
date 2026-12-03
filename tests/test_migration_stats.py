@@ -158,3 +158,94 @@ def test_header_english_length_mismatch_raises(
     monkeypatch.setattr(_nip, "load", lambda *a, **k: (pd.DataFrame(), None))
     with pytest.raises(ValueError):
         getattr(tuik, fn)("all")
+
+
+def _fmt(n: int) -> str:
+    return f"{n:,}".replace(",", ".")
+
+
+def _province_total_case(
+    fake_nip: Any, fn: str, dataset: str, old: str, new: str, kwargs: dict[str, Any]
+) -> None:
+    fn_ = getattr(tuik, fn)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        fn_()  # caches the real country table
+        fn_("all", **kwargs)  # recorded fixtures: silent
+    tuik.clear_cache()
+    key = (dataset, "")
+    assert old in fake_nip.tables[key]
+    fake_nip.tables[key] = fake_nip.tables[key].replace(old, new, 1)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")  # the doctored country row may trip its own checks
+        fn_()
+
+
+def test_summary_province_total_check(fake_nip: Any) -> None:
+    _province_total_case(fake_nip, "migration_summary", "UlkeIciGoc", "2.475.019", "2.475.020", {})
+    with pytest.warns(TuikDataWarning) as rec:
+        tuik.migration_summary("all")
+    names = {str(w.message).split("(")[1].split(")")[0] for w in rec}
+    assert names == {"inflow_provinces_total", "outflow_provinces_total"}
+
+
+@pytest.mark.parametrize(
+    ("old", "col"),
+    [("314.588", "inflow"), ("171.336", "inflow_male"), ("187.949", "outflow_female")],
+)
+def test_international_province_total_check(fake_nip: Any, old: str, col: str) -> None:
+    new = _fmt(int(old.replace(".", "")) + 1)
+    _province_total_case(fake_nip, "international_migration", "UluslarArasiIl", old, new, {})
+    with pytest.warns(TuikDataWarning, match=rf"\({col}_provinces_total\).*2024 Türkiye"):
+        tuik.international_migration("all")
+
+
+@pytest.mark.parametrize(
+    ("direction", "reason", "index"), [("in", "education", 3), ("in", "unknown", 12)]
+)
+def test_reasons_province_total_check(
+    fake_nip: Any, direction: str, reason: str, index: int
+) -> None:
+    value = int(tuik.migration_reasons(year=2025)["count"].iloc[index])
+    old = _fmt(value)
+    _province_total_case(
+        fake_nip, "migration_reasons", "IllerArasiGocNeden", old, _fmt(value + 1), {}
+    )
+    with pytest.warns(TuikDataWarning, match=rf"\({direction}_{reason}_provinces_total\)"):
+        tuik.migration_reasons("all")
+
+
+def test_reasons_out_province_total_check(fake_nip: Any) -> None:
+    value = int(tuik.migration_reasons(year=2025)["count"].iloc[13 + 3])  # out, education
+    old = _fmt(value)
+    tuik.migration_reasons()  # caches the country table
+    tuik.clear_cache()
+    key = ("IllerArasiGocNeden", "")
+    table = fake_nip.tables[key]
+    first = table.index(old)
+    second = table.index(old, first + 1)  # in == out for Türkiye; the second cell is "out"
+    fake_nip.tables[key] = table[:second] + _fmt(value + 1) + table[second + len(old) :]
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        tuik.migration_reasons()
+    with pytest.warns(TuikDataWarning, match=r"\(out_education_provinces_total\)"):
+        tuik.migration_reasons("all")
+
+
+def test_province_totals_skipped_when_country_expired(fake_nip: Any) -> None:
+    from datetime import datetime, timedelta, timezone
+
+    from tuik import _cache, _nip
+
+    tuik.migration_summary()
+    key = _nip.cache_key("UlkeIciGoc", "country")
+    entry = _cache.read(key)
+    assert entry is not None
+    _cache.write(
+        key,
+        entry.payload.replace("2.475.019", "2.475.020", 1),
+        datetime.now(timezone.utc) - timedelta(days=30),
+    )
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        tuik.migration_summary("all")

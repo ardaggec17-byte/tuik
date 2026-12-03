@@ -7,6 +7,7 @@ from collections.abc import Iterable
 import pandas as pd
 
 from tuik import _nip, _validate
+from tuik._fetch import collects_stale
 from tuik._http import BASE
 from tuik.vital import topic_table
 
@@ -49,6 +50,7 @@ _STATUSES = ("never_married", "married", "divorced", "widowed", "unknown")
 _SEXES = ("total", "male", "female")
 
 
+@collects_stale
 def population_indicators(
     province: ProvinceArg = None, year: YearArg = None, refresh: bool = False
 ) -> pd.DataFrame:
@@ -66,6 +68,7 @@ def population_indicators(
     )
 
 
+@collects_stale
 def age_dependency(
     province: ProvinceArg = None, year: YearArg = None, refresh: bool = False
 ) -> pd.DataFrame:
@@ -91,6 +94,7 @@ def age_dependency(
     )
 
 
+@collects_stale
 def households(
     province: ProvinceArg = None, year: YearArg = None, refresh: bool = False
 ) -> pd.DataFrame:
@@ -119,6 +123,7 @@ def households(
     )
 
 
+@collects_stale
 def marital_status(
     province: ProvinceArg = None, year: YearArg = None, refresh: bool = False
 ) -> pd.DataFrame:
@@ -146,6 +151,13 @@ def marital_status(
             names["total", sex],
             f"marital_statuses_total_{sex}",
         )
+    if level == "province":
+        country = _nip.fresh_country("MedeniDurum")
+        if country is not None:
+            country = country.rename(columns=dict(zip(headers, (names[p] for p in pairs))))
+            for status, sex in pairs:
+                col = names[status, sex]
+                _validate.check_provinces_total(df, country, col, f"{col}_provinces_total")
     parts = []
     for status in ("total", *_STATUSES):
         for sex in _SEXES:
@@ -158,6 +170,7 @@ def marital_status(
     return _nip.finalize(long, codes, year, f"{BASE}/?value=MedeniDurum", ["MedeniDurum"], [when])
 
 
+@collects_stale
 def foreign_population(
     province: ProvinceArg = None, year: YearArg = None, refresh: bool = False
 ) -> pd.DataFrame:

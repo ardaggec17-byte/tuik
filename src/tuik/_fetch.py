@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import functools
 import numbers
 from collections.abc import Callable, Iterable
+from contextvars import ContextVar, Token
 from datetime import datetime, timezone
-from typing import TypeVar
+from typing import ParamSpec, TypeVar
 
 import pandas as pd
 
@@ -18,6 +20,45 @@ from tuik.errors import TuikConnectionError
 _SOURCE = "TÜİK – Nüfus İstatistikleri Portalı"
 _CLIENT: NipClient | None = None
 _T = TypeVar("_T")
+_P = ParamSpec("_P")
+_R = TypeVar("_R")
+_STALE: ContextVar[list[tuple[str, str]] | None] = ContextVar("tuik_stale", default=None)
+_PREFIX = "Could not reach TÜİK; using cached data from "
+
+
+class stale_collector:
+    """Collect stale-cache fallbacks and emit one warning when the outermost block exits.
+
+    Nested use joins the enclosing collector. Outside a collector, :func:`get_raw`
+    warns immediately, once per source.
+    """
+
+    def __init__(self) -> None:
+        self._token: Token[list[tuple[str, str]] | None] | None = None
+        self._notices: list[tuple[str, str]] = []
+
+    def __enter__(self) -> None:
+        if _STALE.get() is None:
+            self._token = _STALE.set(self._notices)
+
+    def __exit__(self, *exc: object) -> None:
+        if self._token is None:
+            return
+        _STALE.reset(self._token)
+        if self._notices:
+            listed = ", ".join(f"{date} ({key})" for key, date in self._notices)
+            warn(_PREFIX + listed, UserWarning)
+
+
+def collects_stale(func: Callable[_P, _R]) -> Callable[_P, _R]:
+    """Decorator: run a public function inside :func:`stale_collector`."""
+
+    @functools.wraps(func)
+    def wrapper(*args: _P.args, **kwargs: _P.kwargs) -> _R:
+        with stale_collector():
+            return func(*args, **kwargs)
+
+    return wrapper
 
 
 def _client() -> NipClient:
@@ -49,10 +90,12 @@ def get_raw(
     except TuikConnectionError:
         if entry is None:
             raise
-        warn(
-            f"Could not reach TÜİK; using cached data from {entry.retrieved_at.date().isoformat()}",
-            UserWarning,
-        )
+        date = entry.retrieved_at.date().isoformat()
+        collected = _STALE.get()
+        if collected is None:
+            warn(_PREFIX + date, UserWarning)
+        elif (key, date) not in collected:
+            collected.append((key, date))
         return entry.payload, entry.retrieved_at
     if validate is not None:
         validate(payload)

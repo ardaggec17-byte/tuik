@@ -378,6 +378,17 @@ def cached(name: str, level: Level) -> pd.DataFrame | None:
     return _parse(ds, level, entry.payload)
 
 
+def fresh_country(name: str) -> pd.DataFrame | None:
+    """The cached Türkiye table of a dataset, only if its cache entry is still fresh.
+
+    Used as the reference for province-total checks; never touches the network.
+    """
+    entry = _cache.read(cache_key(lookup(name).name, "country"))
+    if entry is None or not _cache.is_fresh(entry):
+        return None
+    return _parse(lookup(name), "country", entry.payload)
+
+
 def select(province: None | str | int | Iterable[str | int]) -> tuple[Level, list[int] | None]:
     """Map a ``province`` argument to ``(level, plate codes)`` like ``population()``.
 

@@ -157,3 +157,51 @@ def test_check_skipped_without_cached_country(fake_nip: Any) -> None:
         warnings.simplefilter("error")
         df = tuik.births("all")
     assert isinstance(df, pd.DataFrame)
+
+
+def test_expired_country_skips_total_check(fake_nip: Any) -> None:
+    from datetime import datetime, timedelta, timezone
+
+    from tuik import _cache
+
+    tuik.births()
+    key = _nip.cache_key("CanliDogum", "country")
+    entry = _cache.read(key)
+    assert entry is not None
+    doctored = entry.payload.replace("895.374", "895.375", 1)
+    assert doctored != entry.payload
+    _cache.write(key, doctored, datetime.now(timezone.utc) - timedelta(days=30))
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        tuik.births("all")  # stale country table is not used as reference
+    _cache.write(key, doctored, datetime.now(timezone.utc))
+    with pytest.warns(TuikDataWarning, match=r"\(births_provinces_total\)"):
+        tuik.births("all")
+
+
+def test_public_call_emits_one_stale_warning(
+    fake_nip: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from datetime import datetime, timedelta, timezone
+
+    from tuik import _cache
+    from tuik.errors import TuikConnectionError
+
+    tuik.births()
+    old = datetime.now(timezone.utc) - timedelta(days=30)
+    for name in ("CanliDogum", "KabaDogumHizi", "ToplamDoHizi"):
+        key = _nip.cache_key(name, "country")
+        entry = _cache.read(key)
+        assert entry is not None
+        _cache.write(key, entry.payload, old)
+
+    def boom(*args: Any, **kwargs: Any) -> str:
+        raise TuikConnectionError("offline")
+
+    monkeypatch.setattr(fake_nip, "fetch_table", boom)
+    with pytest.warns(UserWarning) as rec:
+        tuik.births()
+    stale = [w for w in rec if "using cached data" in str(w.message)]
+    assert len(stale) == 1
+    msg = str(stale[0].message)
+    assert all(f"nip-{n}" in msg for n in ("canlidogum", "kabadogumhizi", "toplamdohizi"))
