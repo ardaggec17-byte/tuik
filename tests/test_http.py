@@ -229,3 +229,60 @@ def test_429_exhausted_is_connection_error(rsps):
         rsps.post(INFO_URL, status=429)
     with pytest.raises(TuikConnectionError):
         _client().fetch_table("CinsiyeteGoreNufus")
+
+
+NAMES_URL = _http.BASE + "/Home/IlYilBebekIsimForTable"
+NAMES_PAGE = _http.BASE + "/?value=YeniDoganIsimleri"
+YEARS_URL = _http.BASE + "/Home/GetYears"
+
+
+def test_fetch_json_table_pages_and_form(rsps, monkeypatch):
+    monkeypatch.setattr(_http, "PAGE_SIZE", 2)
+    rsps.get(NAMES_PAGE, body="")
+    rsps.post(NAMES_URL, json={"recordsTotal": 3, "data": [{"a": 1}, {"a": 2}]})
+    rsps.post(NAMES_URL, json={"recordsTotal": 3, "data": [{"a": 3}]})
+    form = {"ilAdi": "", "cinsiyet": "1", "yil": "2024"}
+    rows = _client().fetch_json_table(NAMES_URL, "YeniDoganIsimleri", form, progress=False)
+    assert [r["a"] for r in rows] == [1, 2, 3]
+    posts = [c for c in rsps.calls if c.request.method == "POST"]
+    first, second = _form(posts[0]), _form(posts[1])
+    assert first["ilAdi"] == "" and first["cinsiyet"] == "1" and first["yil"] == "2024"
+    assert first["draw"] == "1" and first["search[value]"] == ""
+    assert first["start"] == "0" and first["length"] == "2" and second["start"] == "2"
+
+
+def test_fetch_json_table_total_changes(rsps, monkeypatch):
+    monkeypatch.setattr(_http, "PAGE_SIZE", 2)
+    rsps.get(NAMES_PAGE, body="")
+    rsps.post(NAMES_URL, json={"recordsTotal": 4, "data": [{"a": 1}, {"a": 2}]})
+    rsps.post(NAMES_URL, json={"recordsTotal": 3, "data": [{"a": 3}, {"a": 4}]})
+    with pytest.raises(TuikResponseError, match="recordsTotal"):
+        _client().fetch_json_table(NAMES_URL, "YeniDoganIsimleri", {}, progress=False)
+
+
+def test_fetch_years(rsps):
+    rsps.get(NAMES_PAGE, body="")
+    rsps.post(YEARS_URL, json={"data": [2025, 2024, 2018]})
+    assert _client().fetch_years("YeniDoganIsimleri", 2) == [2018, 2024, 2025]
+    call = next(c for c in rsps.calls if c.request.method == "POST")
+    parsed = parse_qs(call.request.body, keep_blank_values=True)
+    assert parsed["name"] == ["YeniDoganIsimleri"]
+    assert parsed["value[]"] == ["", "2"]
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [{"data": []}, {"data": "x"}, {"data": [2024, "2023"]}, {"data": [True]}, {}, [2024]],
+)
+def test_fetch_years_bad(rsps, payload):
+    rsps.get(NAMES_PAGE, body="")
+    rsps.post(YEARS_URL, json=payload)
+    with pytest.raises(TuikResponseError):
+        _client().fetch_years("YeniDoganIsimleri", 1)
+
+
+def test_fetch_years_not_json(rsps):
+    rsps.get(NAMES_PAGE, body="")
+    rsps.post(YEARS_URL, body="<html>")
+    with pytest.raises(TuikResponseError, match="JSON"):
+        _client().fetch_years("YeniDoganIsimleri", 1)

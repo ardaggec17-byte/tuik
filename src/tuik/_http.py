@@ -15,6 +15,7 @@ BASE = "https://nip.tuik.gov.tr"
 MIGRATION_PAGE = BASE + "/?value=IllerArasiGoc"
 MIGRATION_URL = BASE + "/Home/IlYilIcGocIllerArasiForTable"
 INFO_URL = BASE + "/Home/GetInformation"
+YEARS_URL = BASE + "/Home/GetYears"
 PAGE_SIZE = 10000
 TIMEOUT = (10, 180)
 USER_AGENT = f"tuik-python/{__version__} (+https://github.com/ardaggec17-byte/tuik)"
@@ -49,7 +50,9 @@ class NipClient:
             return
         time.sleep(self._backoff[min(attempt, len(self._backoff) - 1)])
 
-    def _request(self, method: str, url: str, data: dict[str, Any] | None = None) -> str:
+    def _request(
+        self, method: str, url: str, data: dict[str, Any] | list[tuple[str, str]] | None = None
+    ) -> str:
         last: Exception | None = None
         for attempt in range(self._retries):
             if attempt:
@@ -78,60 +81,101 @@ class NipClient:
 
     def fetch_migration(self, progress: bool = True) -> list[dict[str, Any]]:
         """Download every row of the inter-provincial migration table."""
-        self._visit(MIGRATION_PAGE)
+        return self.fetch_json_table(
+            MIGRATION_URL,
+            "IllerArasiGoc",
+            {"alanIlAdi": "Hepsi", "verenIlAdi": "Hepsi"},
+            progress=progress,
+            desc="TÜİK migration",
+        )
+
+    def fetch_json_table(
+        self,
+        url: str,
+        page: str,
+        form: dict[str, str],
+        progress: bool = True,
+        desc: str = "TÜİK",
+    ) -> list[dict[str, Any]]:
+        """Download every row of a paged DataTables JSON service.
+
+        ``page`` is the portal page used for the session cookie; ``form`` holds the
+        service-specific fields (paging fields are added here).
+        """
+        self._visit(f"{BASE}/?value={page}")
         disabled = (not progress) or os.environ.get("TUIK_PROGRESS") == "0"
         rows: list[dict[str, Any]] = []
         total: int | None = None
-        bar = tqdm(total=None, disable=disabled, unit="page", desc="TÜİK migration")
+        bar = tqdm(total=None, disable=disabled, unit="page", desc=desc)
         try:
             while total is None or len(rows) < total:
                 if rows:
                     time.sleep(self._page_delay)
-                payload = self._migration_page(len(rows))
+                payload = self._json_page(url, form, len(rows))
                 if total is not None and payload["recordsTotal"] != total:
                     raise _bad(
-                        MIGRATION_URL,
+                        url,
                         f"recordsTotal changed between pages ({total} -> "
                         f"{payload['recordsTotal']})",
                     )
                 total = payload["recordsTotal"]
                 data = payload["data"]
                 if not data and len(rows) < total:
-                    raise _bad(MIGRATION_URL, "Empty page before reaching recordsTotal")
+                    raise _bad(url, "Empty page before reaching recordsTotal")
                 rows.extend(data)
                 bar.total = -(-total // PAGE_SIZE)
                 bar.update(1)
         finally:
             bar.close()
         if len(rows) != total:
-            raise _bad(MIGRATION_URL, f"Received {len(rows)} rows but recordsTotal is {total}")
+            raise _bad(url, f"Received {len(rows)} rows but recordsTotal is {total}")
         return rows
 
-    def _migration_page(self, start: int) -> dict[str, Any]:
+    def _json_page(self, url: str, form: dict[str, str], start: int) -> dict[str, Any]:
         text = self._request(
             "POST",
-            MIGRATION_URL,
+            url,
             data={
                 "draw": 1,
                 "start": start,
                 "length": PAGE_SIZE,
-                "alanIlAdi": "Hepsi",
-                "verenIlAdi": "Hepsi",
+                **form,
                 "search[value]": "",
             },
         )
         try:
             payload = json.loads(text)
         except ValueError:
-            raise _bad(MIGRATION_URL, "Response is not JSON") from None
+            raise _bad(url, "Response is not JSON") from None
         if (
             not isinstance(payload, dict)
             or not isinstance(payload.get("data"), list)
             or not isinstance(payload.get("recordsTotal"), int)
             or isinstance(payload.get("recordsTotal"), bool)
         ):
-            raise _bad(MIGRATION_URL, "JSON lacks a list 'data' or integer 'recordsTotal'")
+            raise _bad(url, "JSON lacks a list 'data' or integer 'recordsTotal'")
         return payload
+
+    def fetch_years(self, page: str, sex: int) -> list[int]:
+        """Return the available years (ascending) for a names page."""
+        self._visit(f"{BASE}/?value={page}")
+        text = self._request(
+            "POST",
+            YEARS_URL,
+            data=[("name", page), ("value[]", ""), ("value[]", str(sex))],
+        )
+        try:
+            payload = json.loads(text)
+        except ValueError:
+            raise _bad(YEARS_URL, "Response is not JSON") from None
+        data = payload.get("data") if isinstance(payload, dict) else None
+        if (
+            not isinstance(data, list)
+            or not data
+            or not all(isinstance(y, int) and not isinstance(y, bool) for y in data)
+        ):
+            raise _bad(YEARS_URL, "JSON lacks a non-empty list of integer years in 'data'")
+        return sorted(data)
 
     def fetch_table(self, page: str, value: str = "", name: str | None = None) -> str:
         """Return the raw HTML fragment for a table.
