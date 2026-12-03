@@ -17,7 +17,7 @@ import pandas as pd
 from tuik import _fetch, _nip
 from tuik._fetch import collects_stale
 from tuik._http import BASE
-from tuik._text import title_tr, tr_fold
+from tuik._text import _lower_tr, title_tr, tr_fold
 from tuik._validate import _report
 from tuik.errors import TuikResponseError
 from tuik.provinces import canonical_from_tuik
@@ -29,6 +29,8 @@ _SEX_LABEL = {0: "", 1: "male", 2: "female"}
 _SEX_WORDS = {"male": 1, "erkek": 1, "female": 2, "kadin": 2}
 _LEVEL_KEY = {"country": "turkiye", "province": "hepsi"}
 _LEVEL_FORM = {"country": "", "province": "Hepsi"}
+_TR_ALPHABET = {c: chr(0x1000 + i) for i, c in enumerate("abcçdefgğhıijklmnoöprsştuüvyz")}
+_REFRESH_HINT = " (use refresh=True if a newer year was just published)"
 
 
 @dataclass(frozen=True)
@@ -114,12 +116,29 @@ def _available_years(kind: _Kind, refresh: bool) -> list[int]:
     return years
 
 
+def _tr_sort_key(s: str) -> str:
+    """Sort key following the Turkish alphabet (Ç after C, İ after I, Ş after S, ...)."""
+    return "".join(_TR_ALPHABET.get(c, c) for c in _lower_tr(s))
+
+
+def _check_year_type(year: object) -> None:
+    """Reject a bad ``year`` before any network or cache lookup."""
+    if year is None or _fetch.is_int(year):
+        return
+    if isinstance(year, (bool, str, bytes)) or not isinstance(year, Iterable):
+        raise TypeError("year must be an int, an iterable of ints, or None")
+
+
 def _resolve_years(available: list[int], year: None | int | Iterable[int]) -> list[int]:
     """Years to download; raises before any unit is fetched."""
     if year is None:
         return available
     probe = pd.DataFrame({"year": available})
-    return [int(y) for y in _fetch.filter_years(probe, year)["year"]]
+    try:
+        kept = _fetch.filter_years(probe, year)
+    except ValueError as exc:
+        raise ValueError(f"{exc}{_REFRESH_HINT}") from None
+    return [int(y) for y in kept["year"]]
 
 
 def _parse_unit(kind: _Kind, level: str, sex: int, year: int, payload: str) -> pd.DataFrame:
@@ -244,6 +263,7 @@ def _names(
     k = _KINDS[kind]
     sexes = _parse_sex(sex, k.sexed)
     level, codes = _nip.select(province)
+    _check_year_type(year)
     years = _resolve_years(_available_years(k, refresh), year)
     frames: list[pd.DataFrame] = []
     retrieved: list[datetime] = []
@@ -256,10 +276,13 @@ def _names(
     if codes is not None:
         out = out[out["province_code"].isin(codes)]
     _check_count_order(out, k.sexed)
-    out = out.assign(_s=out["sex"].map({"male": 0, "female": 1}) if k.sexed else 0)
+    out = out.assign(
+        _s=out["sex"].map({"male": 0, "female": 1}) if k.sexed else 0,
+        _n=out[k.column].map(_tr_sort_key),
+    )
     out = out.sort_values(
-        ["year", "province_code", "_s", "rank", k.column], na_position="last", kind="stable"
-    ).drop(columns="_s")
+        ["year", "province_code", "_s", "rank", "_n"], na_position="last", kind="stable"
+    ).drop(columns=["_s", "_n"])
     out = _fetch.attach_attrs(out.reset_index(drop=True), f"{BASE}/?value={k.page}", min(retrieved))
     out.attrs["datasets"] = [k.page]
     return out

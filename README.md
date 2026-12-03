@@ -215,7 +215,7 @@ Three functions return TÜİK's name statistics for Türkiye and the provinces, 
 | `common_names(sex=None, province=None, year=None, refresh=False)` | Most common first names of the whole population |
 | `common_surnames(province=None, year=None, refresh=False)` | Most common surnames |
 
-`province` and `year` work as in `population()` (`year=None` returns every available year). `sex` is `None` (both), `"male"` or `"female"` (`"erkek"` and `"kadın"` also work). Columns are `year, level, province_code, province, sex, rank, name, count, name_upper`; `common_surnames()` has no `sex` and uses `surname` and `surname_upper`.
+`province` and `year` work as in `population()` (`year=None` returns every available year). `sex` is `None` (both), `"male"` or `"female"` (`"erkek"` and `"kadın"` also work). Columns are `year, level, province_code, province, sex, rank, name, count, name_upper`; `common_surnames()` has no `sex` and uses `surname` and `surname_upper`. With `year=None`, one table per year (and per sex) is downloaded, roughly 1 s apart, so the first call takes a while; later calls read the cache.
 
 ```python
 tuik.baby_names(sex="female", year=2024).head(3)

@@ -107,7 +107,7 @@ def test_unknown_name_without_close_match() -> None:
 
 
 def test_unsupported_explains(fake_nip) -> None:  # type: ignore[no-untyped-def]
-    with pytest.raises(ValueError, match="not supported in tuik 0.2") as exc:
+    with pytest.raises(ValueError, match=r"not supported by tuik\.dataset\(\)") as exc:
         tuik.dataset("EgitimDurumu")
     assert "extra filters" in str(exc.value)
     assert fake_nip.calls == []

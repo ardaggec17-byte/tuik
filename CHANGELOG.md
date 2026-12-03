@@ -11,9 +11,10 @@ All notable changes to this project are documented here. The format follows
 - README "Names" section (EN and TR).
 
 ### Changed
-- The province totals = Türkiye check now runs only when the Türkiye table is fresh from the cache or download; with stale Türkiye data it is skipped.
+- The province totals = Türkiye check uses the Türkiye table only when it is already cached and fresh; it never triggers an extra download, and it is skipped when the Türkiye table is missing or stale.
 - New province totals = Türkiye checks for `migration_summary()` (inflow, outflow), `international_migration()` (all six columns), `migration_reasons()` (each direction and reason) and `marital_status()` (each status and sex).
-- When several sources of one call come from an expired cache, a single warning listing them is emitted instead of one per source.
+- When sources of one call come from an expired cache, a single warning is emitted that lists each source (with its retrieval date) instead of one warning per source.
+- Every request to TÜİK (page visits, data pages, year lists and retries) now starts at least 1 s after the previous one completed; retries wait for the longer of their backoff and this gap. `NipClient` takes `min_interval` (default 1.0), with `page_delay` kept as an alias.
 - The `dataset()` docstring documents the column dtypes (nullable `Int64`/`Float64`, or string).
 
 ## [0.2.0] - 2026-12-02

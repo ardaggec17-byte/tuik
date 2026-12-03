@@ -27,11 +27,15 @@ These twelve share the signature `(province=None, year=None, refresh=False)`, be
 - `tuik.households(...)`: `households, mean_household_size, one_person, nuclear_family_plus_others, single_nuclear_family, multi_person_no_nuclear` (2008-2025; `households` 2012-, household types 2014-, `mean_household_size` 2008-).
 - `tuik.marital_status(...)`: long format, columns `status` (total, never_married, married, divorced, widowed, unknown), `sex` (total, male, female), `count` (Türkiye 1935-2025; provinces 2008-2025).
 - `tuik.foreign_population(...)`: `total, male, female` (2008-2025).
+
 Name statistics (top 30 ranks per place, year and sex; ties share a rank, so a group can have more than 30 rows; 2018 onward). `province` and `year` behave like `tuik.population()`; `sex` is None (both), "male" or "female" ("erkek"/"kadın" also work). `name`/`surname` are in Turkish title case; `name_upper`/`surname_upper` keep TÜİK's upper-case spelling.
 
 - `tuik.baby_names(sex=None, province=None, year=None, refresh=False)`: names most often given to newborns. Columns are `year, level, province_code, province, sex, rank, name, count, name_upper`.
 - `tuik.common_names(sex=None, province=None, year=None, refresh=False)`: most common first names of the whole population. Same columns as `baby_names`.
 - `tuik.common_surnames(province=None, year=None, refresh=False)`: most common surnames. Columns are `year, level, province_code, province, rank, surname, count, surname_upper`.
+
+Catalog, citation, cache and errors:
+
 - `tuik.datasets()`: catalog of the 50 TÜİK portal datasets (`name, title_tr, topic, function, supported, page`). `tuik.dataset(name, province=None, year=None, refresh=False)`: any of the 27 supported datasets with TÜİK's original Turkish column headers; other names raise `ValueError`.
 - `tuik.cite(df=None)`: citation text for the package, and for TÜİK as the source of `df` when a DataFrame is passed.
 - `tuik.clear_cache()`: deletes the on-disk cache.

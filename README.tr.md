@@ -215,7 +215,7 @@ Desteklenmeyen veri setleri (ek filtre gerektirenler) `ValueError` fırlatır; b
 | `common_names(sex=None, province=None, year=None, refresh=False)` | Tüm nüfusta en çok kullanılan isimler |
 | `common_surnames(province=None, year=None, refresh=False)` | En yaygın soyadları |
 
-`province` ve `year`, `population()` ile aynı şekilde çalışır (`year=None` mevcut bütün yılları döndürür). `sex` için `None` (ikisi), `"male"` ya da `"female"` verilir (`"erkek"` ve `"kadın"` da kabul edilir). Sütunlar `year, level, province_code, province, sex, rank, name, count, name_upper` şeklindedir; `common_surnames()` içinde `sex` yoktur, `surname` ve `surname_upper` kullanılır.
+`province` ve `year`, `population()` ile aynı şekilde çalışır (`year=None` mevcut bütün yılları döndürür). `sex` için `None` (ikisi), `"male"` ya da `"female"` verilir (`"erkek"` ve `"kadın"` da kabul edilir). Sütunlar `year, level, province_code, province, sex, rank, name, count, name_upper` şeklindedir; `common_surnames()` içinde `sex` yoktur, `surname` ve `surname_upper` kullanılır. `year=None` ile her yıl (ve her cinsiyet) için ayrı bir tablo, aralarında yaklaşık 1 sn bırakılarak indirilir; bu yüzden ilk çağrı biraz sürer, sonraki çağrılar önbellekten okunur.
 
 ```python
 tuik.baby_names(sex="female", year=2024).head(3)
