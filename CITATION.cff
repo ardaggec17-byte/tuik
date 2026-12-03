@@ -4,7 +4,6 @@ title: "tuik"
 authors:
   - family-names: Canpolat
     given-names: Arda Eren
-version: 0.2.0
-date-released: "2026-12-02"
+version: 0.3.0
 license: MIT
 repository-code: "https://github.com/ardaggec17-byte/tuik"

@@ -2,7 +2,7 @@
 
 [Türkçe](https://github.com/ardaggec17-byte/tuik/blob/main/README.tr.md) | English
 
-Unofficial Python client for TÜİK (Turkish Statistical Institute) population, migration, births, deaths and related data.
+Unofficial Python client for TÜİK (Turkish Statistical Institute) population, migration, births, deaths, names and related data.
 
 > This is an unofficial project. It is not affiliated with, endorsed by, or connected to TÜİK (Turkish Statistical Institute).
 
@@ -204,6 +204,68 @@ tuik.dataset("CanliDogum", year=2023)
 ```
 
 Unsupported datasets (they need extra filters) raise a `ValueError`; unknown names get a close-match suggestion. For `dataset()`, the Türkiye and province tables of a dataset may have different columns (for example `UlkeIciGoc`).
+
+## Names (v0.3)
+
+Three functions return TÜİK's name statistics for Türkiye and the provinces, from 2018 onward:
+
+| Function | What it returns |
+|---|---|
+| `baby_names(sex=None, province=None, year=None, refresh=False)` | Names most often given to newborns |
+| `common_names(sex=None, province=None, year=None, refresh=False)` | Most common first names of the whole population |
+| `common_surnames(province=None, year=None, refresh=False)` | Most common surnames |
+
+`province` and `year` work as in `population()` (`year=None` returns every available year). `sex` is `None` (both), `"male"` or `"female"` (`"erkek"` and `"kadın"` also work). Columns are `year, level, province_code, province, sex, rank, name, count, name_upper`; `common_surnames()` has no `sex` and uses `surname` and `surname_upper`.
+
+```python
+tuik.baby_names(sex="female", year=2024).head(3)
+```
+
+```
+   year    level  province_code province     sex  rank    name  count name_upper
+0  2024  country           <NA>  Türkiye  female     1   Defne   7447      DEFNE
+1  2024  country           <NA>  Türkiye  female     2    Asel   7337       ASEL
+2  2024  country           <NA>  Türkiye  female     3  Zeynep   6523     ZEYNEP
+```
+
+```python
+tuik.common_names(sex="male", year=2024).head(3)
+```
+
+```
+   year    level  province_code province   sex  rank     name    count name_upper
+0  2024  country           <NA>  Türkiye  male     1   Mehmet  1285141     MEHMET
+1  2024  country           <NA>  Türkiye  male     2  Mustafa  1066554    MUSTAFA
+2  2024  country           <NA>  Türkiye  male     3    Ahmet   863817      AHMET
+```
+
+```python
+tuik.common_surnames(year=2024).head(3)
+```
+
+```
+   year    level  province_code province  rank surname    count surname_upper
+0  2024  country           <NA>  Türkiye     1  Yılmaz  1174516        YILMAZ
+1  2024  country           <NA>  Türkiye     2    Kaya   894360          KAYA
+2  2024  country           <NA>  Türkiye     3   Demir   871107         DEMİR
+```
+
+Top 5 baby names in Türkiye, 2024:
+
+| Rank | Boys | Count | Girls | Count |
+|---|---|---|---|---|
+| 1 | Alparslan | 8070 | Defne | 7447 |
+| 2 | Göktuğ | 5674 | Asel | 7337 |
+| 3 | Yusuf | 4870 | Zeynep | 6523 |
+| 4 | Metehan | 4756 | Asya | 5029 |
+| 5 | Ömer Asaf | 4237 | Gökçe | 4754 |
+
+Notes:
+
+- TÜİK publishes only the top 30 ranks per place, year and sex.
+- Names with equal counts share a rank, so a group can have more than 30 rows (or fewer, when ranks are skipped after a tie).
+- Data is available from 2018.
+- `name` and `surname` are TÜİK's upper-case spelling converted to Turkish title case ("İLAYDA" becomes "İlayda"); `name_upper` and `surname_upper` keep TÜİK's original spelling.
 
 ## Saving results
 

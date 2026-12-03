@@ -3,6 +3,19 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.3.0] - unreleased
+
+### Added
+- `baby_names()`, `common_names()` and `common_surnames()`: TÜİK's name statistics (top 30 ranks per place, year and sex, ties included) for Türkiye and provinces from 2018, with `sex`, `province` and `year` filters. Names are given in Turkish title case, with TÜİK's upper-case spelling kept in `name_upper` / `surname_upper`.
+- `tuik.datasets()` lists the three name datasets with their functions.
+- README "Names" section (EN and TR).
+
+### Changed
+- The province totals = Türkiye check now runs only when the Türkiye table is fresh from the cache or download; with stale Türkiye data it is skipped.
+- New province totals = Türkiye checks for `migration_summary()` (inflow, outflow), `international_migration()` (all six columns), `migration_reasons()` (each direction and reason) and `marital_status()` (each status and sex).
+- When several sources of one call come from an expired cache, a single warning listing them is emitted instead of one per source.
+- The `dataset()` docstring documents the column dtypes (nullable `Int64`/`Float64`, or string).
+
 ## [0.2.0] - 2026-12-02
 
 ### Added

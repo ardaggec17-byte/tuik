@@ -6,7 +6,7 @@ import pytest
 import requests
 import responses
 
-from tuik import _http
+from tuik import _http, _version
 from tuik._http import INFO_URL, MIGRATION_PAGE, MIGRATION_URL, NipClient
 from tuik.errors import TuikConnectionError, TuikResponseError
 
@@ -72,7 +72,7 @@ def test_sends_headers(rsps):
     req = rsps.calls[-1].request
     assert req.headers["X-Requested-With"] == "XMLHttpRequest"
     assert req.headers["User-Agent"].startswith(
-        "tuik-python/0.2.0 (+https://github.com/ardaggec17-byte/tuik)"
+        f"tuik-python/{_version.__version__} (+https://github.com/ardaggec17-byte/tuik)"
     )
     assert "status=1" in req.body and "name=CinsiyeteGoreNufus" in req.body
 
