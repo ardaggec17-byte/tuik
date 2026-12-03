@@ -3,7 +3,7 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [0.4.0] - unreleased
+## [0.4.0] - 2026-12-03
 
 ### Added
 - `province_shapes()`: boundaries of the 81 provinces as a geopandas `GeoDataFrame` (EPSG:4326) with `province_code`, `province`, `nuts1`, `nuts2`, `nuts3` and `geometry`, ready to merge with any province-level table. The boundary file is downloaded from the TÜİK geographic statistics portal on first use and cached like the other data; it is not bundled.
