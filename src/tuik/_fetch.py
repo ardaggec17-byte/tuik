@@ -41,11 +41,11 @@ class stale_collector:
         if _STALE.get() is None:
             self._token = _STALE.set(self._notices)
 
-    def __exit__(self, *exc: object) -> None:
+    def __exit__(self, exc_type: object, *exc: object) -> None:
         if self._token is None:
             return
         _STALE.reset(self._token)
-        if self._notices:
+        if self._notices and exc_type is None:  # never let a warning mask a real exception
             listed = ", ".join(f"{date} ({key})" for key, date in self._notices)
             warn(_PREFIX + listed, UserWarning)
 
@@ -58,6 +58,7 @@ def collects_stale(func: Callable[_P, _R]) -> Callable[_P, _R]:
         with stale_collector():
             return func(*args, **kwargs)
 
+    setattr(wrapper, "__tuik_collects_stale__", True)  # noqa: B010 - marker checked by tests
     return wrapper
 
 
