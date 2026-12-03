@@ -18,6 +18,7 @@ from tuik.errors import (
     TuikError,
     TuikResponseError,
 )
+from tuik.geo import province_shapes
 from tuik.migration import migration
 from tuik.migration_stats import international_migration, migration_reasons, migration_summary
 from tuik.names import baby_names, common_names, common_surnames
@@ -61,4 +62,5 @@ __all__ = [  # noqa: RUF022 - order is part of the documented public API
     "baby_names",
     "common_names",
     "common_surnames",
+    "province_shapes",
 ]
