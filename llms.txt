@@ -1,6 +1,6 @@
 # tuik
 
-> Unofficial Python client for TÜİK (Türkiye İstatistik Kurumu / Turkish Statistical Institute, also "TurkStat") population, migration, births, deaths and related data. One function call returns a clean pandas DataFrame from TÜİK's Population Statistics Portal (nip.tuik.gov.tr). Not affiliated with or endorsed by TÜİK.
+> Unofficial Python client for TÜİK (Türkiye İstatistik Kurumu / Turkish Statistical Institute, also "TurkStat") population, migration, births, deaths, names and related data. One function call returns a clean pandas DataFrame from TÜİK's Population Statistics Portal (nip.tuik.gov.tr). Not affiliated with or endorsed by TÜİK.
 
 Install with `pip install tuik` (Python >= 3.10). No API key or account is needed. Data is downloaded from TÜİK when you call a function and cached on disk for 7 days. No TÜİK statistics are bundled in the package. When you publish results, cite TÜİK as the source; `tuik.cite(df)` produces the citation text.
 
@@ -27,6 +27,11 @@ These twelve share the signature `(province=None, year=None, refresh=False)`, be
 - `tuik.households(...)`: `households, mean_household_size, one_person, nuclear_family_plus_others, single_nuclear_family, multi_person_no_nuclear` (2008-2025; `households` 2012-, household types 2014-, `mean_household_size` 2008-).
 - `tuik.marital_status(...)`: long format, columns `status` (total, never_married, married, divorced, widowed, unknown), `sex` (total, male, female), `count` (Türkiye 1935-2025; provinces 2008-2025).
 - `tuik.foreign_population(...)`: `total, male, female` (2008-2025).
+Name statistics (top 30 ranks per place, year and sex; ties share a rank, so a group can have more than 30 rows; 2018 onward). `province` and `year` behave like `tuik.population()`; `sex` is None (both), "male" or "female" ("erkek"/"kadın" also work). `name`/`surname` are in Turkish title case; `name_upper`/`surname_upper` keep TÜİK's upper-case spelling.
+
+- `tuik.baby_names(sex=None, province=None, year=None, refresh=False)`: names most often given to newborns. Columns are `year, level, province_code, province, sex, rank, name, count, name_upper`.
+- `tuik.common_names(sex=None, province=None, year=None, refresh=False)`: most common first names of the whole population. Same columns as `baby_names`.
+- `tuik.common_surnames(province=None, year=None, refresh=False)`: most common surnames. Columns are `year, level, province_code, province, rank, surname, count, surname_upper`.
 - `tuik.datasets()`: catalog of the 50 TÜİK portal datasets (`name, title_tr, topic, function, supported, page`). `tuik.dataset(name, province=None, year=None, refresh=False)`: any of the 27 supported datasets with TÜİK's original Turkish column headers; other names raise `ValueError`.
 - `tuik.cite(df=None)`: citation text for the package, and for TÜİK as the source of `df` when a DataFrame is passed.
 - `tuik.clear_cache()`: deletes the on-disk cache.
@@ -51,6 +56,7 @@ pop = tuik.population(province="all", year=2025)         # all provinces, 2025
 ages = tuik.population_by_age(year=2024)
 births = tuik.births(province="Ankara", year=2023)
 reasons = tuik.migration_reasons(year=2024)               # long format
+babies = tuik.baby_names(sex="female", year=2024)         # top baby names
 print(tuik.cite(pop))
 ```
 

@@ -2,7 +2,7 @@
 
 Türkçe | [English](https://github.com/ardaggec17-byte/tuik/blob/main/README.md)
 
-TÜİK (Türkiye İstatistik Kurumu) nüfus, göç, doğum, ölüm ve ilgili veriler için resmi olmayan Python istemcisi.
+TÜİK (Türkiye İstatistik Kurumu) nüfus, göç, doğum, ölüm, isim ve ilgili veriler için resmi olmayan Python istemcisi.
 
 > Bu proje resmî değildir. TÜİK (Türkiye İstatistik Kurumu) ile ilgisi veya bağlantısı yoktur; TÜİK tarafından desteklenmemekte ya da onaylanmamaktadır.
 
@@ -204,6 +204,68 @@ tuik.dataset("CanliDogum", year=2023)
 ```
 
 Desteklenmeyen veri setleri (ek filtre gerektirenler) `ValueError` fırlatır; bilinmeyen adlarda yakın bir öneri sunulur. `dataset()` için bir veri setinin Türkiye ve il tabloları farklı sütunlara sahip olabilir (örneğin `UlkeIciGoc`).
+
+## İsimler (v0.3)
+
+Üç fonksiyon, TÜİK'in isim istatistiklerini Türkiye ve iller için 2018'den itibaren döndürür:
+
+| Fonksiyon | Ne döndürür |
+|---|---|
+| `baby_names(sex=None, province=None, year=None, refresh=False)` | Yeni doğan bebeklere en çok verilen isimler |
+| `common_names(sex=None, province=None, year=None, refresh=False)` | Tüm nüfusta en çok kullanılan isimler |
+| `common_surnames(province=None, year=None, refresh=False)` | En yaygın soyadları |
+
+`province` ve `year`, `population()` ile aynı şekilde çalışır (`year=None` mevcut bütün yılları döndürür). `sex` için `None` (ikisi), `"male"` ya da `"female"` verilir (`"erkek"` ve `"kadın"` da kabul edilir). Sütunlar `year, level, province_code, province, sex, rank, name, count, name_upper` şeklindedir; `common_surnames()` içinde `sex` yoktur, `surname` ve `surname_upper` kullanılır.
+
+```python
+tuik.baby_names(sex="female", year=2024).head(3)
+```
+
+```
+   year    level  province_code province     sex  rank    name  count name_upper
+0  2024  country           <NA>  Türkiye  female     1   Defne   7447      DEFNE
+1  2024  country           <NA>  Türkiye  female     2    Asel   7337       ASEL
+2  2024  country           <NA>  Türkiye  female     3  Zeynep   6523     ZEYNEP
+```
+
+```python
+tuik.common_names(sex="male", year=2024).head(3)
+```
+
+```
+   year    level  province_code province   sex  rank     name    count name_upper
+0  2024  country           <NA>  Türkiye  male     1   Mehmet  1285141     MEHMET
+1  2024  country           <NA>  Türkiye  male     2  Mustafa  1066554    MUSTAFA
+2  2024  country           <NA>  Türkiye  male     3    Ahmet   863817      AHMET
+```
+
+```python
+tuik.common_surnames(year=2024).head(3)
+```
+
+```
+   year    level  province_code province  rank surname    count surname_upper
+0  2024  country           <NA>  Türkiye     1  Yılmaz  1174516        YILMAZ
+1  2024  country           <NA>  Türkiye     2    Kaya   894360          KAYA
+2  2024  country           <NA>  Türkiye     3   Demir   871107         DEMİR
+```
+
+Türkiye'de 2024'te bebeklere en çok verilen 5 isim:
+
+| Sıra | Erkek | Sayı | Kız | Sayı |
+|---|---|---|---|---|
+| 1 | Alparslan | 8070 | Defne | 7447 |
+| 2 | Göktuğ | 5674 | Asel | 7337 |
+| 3 | Yusuf | 4870 | Zeynep | 6523 |
+| 4 | Metehan | 4756 | Asya | 5029 |
+| 5 | Ömer Asaf | 4237 | Gökçe | 4754 |
+
+Notlar:
+
+- TÜİK her yer, yıl ve cinsiyet için yalnızca ilk 30 sırayı yayımlar.
+- Sayısı eşit olan isimler aynı sırayı paylaşır; bu yüzden bir grupta 30'dan fazla satır olabilir (eşitlikten sonra sıra atlandığında daha az da olabilir).
+- Veri 2018'den itibaren vardır.
+- `name` ve `surname`, TÜİK'in büyük harfli yazımının Türkçe kurallarla başlık düzenine çevrilmiş hâlidir ("İLAYDA", "İlayda" olur); `name_upper` ve `surname_upper` TÜİK'in özgün yazımını korur.
 
 ## Sonuçları kaydetme
 

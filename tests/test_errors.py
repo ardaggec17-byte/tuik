@@ -1,3 +1,6 @@
+import re
+from pathlib import Path
+
 import tuik
 from tuik.errors import (
     ProvinceNotFoundError,
@@ -9,7 +12,10 @@ from tuik.errors import (
 
 
 def test_version():
-    assert tuik.__version__ == "0.2.0"
+    text = (Path(__file__).parents[1] / "src" / "tuik" / "_version.py").read_text(encoding="utf-8")
+    match = re.search(r'__version__ = "([^"]+)"', text)
+    assert match is not None
+    assert tuik.__version__ == match.group(1)
 
 
 def test_hierarchy():

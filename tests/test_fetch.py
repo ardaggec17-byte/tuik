@@ -7,7 +7,7 @@ import pandas as pd
 import pytest
 import responses
 
-from tuik import _cache, _fetch, _http
+from tuik import _cache, _fetch, _http, _version
 from tuik._fetch import attach_attrs, filter_years, get_raw
 from tuik.errors import TuikConnectionError, TuikResponseError
 
@@ -113,7 +113,7 @@ def test_attach_attrs() -> None:
     assert df.attrs["source"] == "TÜİK – Nüfus İstatistikleri Portalı"
     assert df.attrs["source_url"] == "https://example.org"
     assert df.attrs["retrieved_at"] == "2026-12-02T10:00:00+00:00"
-    assert df.attrs["tuik_version"] == "0.2.0"
+    assert df.attrs["tuik_version"] == _version.__version__
 
 
 def test_client_is_lazy_singleton(monkeypatch: pytest.MonkeyPatch) -> None:

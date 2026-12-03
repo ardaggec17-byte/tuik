@@ -14,7 +14,6 @@ def test_cite_package() -> None:
     assert "Canpolat, A. E." in text
     assert "tuik" in text
     assert tuik.__version__ in text
-    assert "0.2.0" in text
     assert REPO in text
     assert (
         "Unofficial Python client for TÜİK population, migration and vital statistics data" in text
