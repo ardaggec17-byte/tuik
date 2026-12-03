@@ -40,8 +40,15 @@ def _unwrap(value: Any) -> Any:
     return value
 
 
-def _features(payload: str) -> list[tuple[int, dict[str, Any], dict[str, Any]]]:
-    """Return ``(code, properties, geometry)`` per feature; raise on structural problems."""
+def _features(payload: str) -> list[tuple[int, dict[str, Any], Any]]:
+    """Return ``(code, properties, shapely geometry)`` per feature.
+
+    Raises ``TuikResponseError`` on any structural problem, including coordinates
+    shapely cannot build, so a broken file is never cached.
+    """
+    from shapely.errors import ShapelyError
+    from shapely.geometry import shape
+
     try:
         doc = json.loads(payload)
     except ValueError as exc:
@@ -51,7 +58,7 @@ def _features(payload: str) -> list[tuple[int, dict[str, Any], dict[str, Any]]]:
     raw = doc.get("features")
     if not isinstance(raw, list):
         raise _bad("no features list")
-    out: list[tuple[int, dict[str, Any], dict[str, Any]]] = []
+    out: list[tuple[int, dict[str, Any], Any]] = []
     for feature in raw:
         props = feature.get("properties") if isinstance(feature, dict) else None
         geom = feature.get("geometry") if isinstance(feature, dict) else None
@@ -63,7 +70,13 @@ def _features(payload: str) -> list[tuple[int, dict[str, Any], dict[str, Any]]]:
         geom = {**geom, "type": _unwrap(geom.get("type"))}
         if geom["type"] not in _POLYGONS or not geom.get("coordinates"):
             raise _bad(f"province {code}: empty or non-polygon geometry")
-        out.append((int(code), props, geom))
+        try:
+            polygon = shape(geom)
+        except (TypeError, ValueError, IndexError, KeyError, ShapelyError) as exc:
+            raise _bad(f"province {code}: invalid geometry ({exc})") from None
+        if polygon.is_empty:
+            raise _bad(f"province {code}: empty geometry")
+        out.append((int(code), props, polygon))
     codes = sorted(c for c, _, _ in out)
     if codes != list(range(1, 82)):
         missing = sorted(set(range(1, 82)) - set(codes))
@@ -86,9 +99,9 @@ def province_shapes(refresh: bool = False) -> geopandas.GeoDataFrame:
     """
     try:
         import geopandas as gpd
-        from shapely.geometry import shape
-    except ImportError:
-        raise ImportError(_INSTALL_HINT) from None
+        import shapely  # noqa: F401 - checked here so the hint comes before any download
+    except ImportError as exc:
+        raise ImportError(_INSTALL_HINT) from exc
 
     payload, retrieved_at = _fetch.get_raw(
         _KEY, lambda: _fetch._client().fetch_json_file(GEO_URL), refresh, validate=_features
@@ -96,12 +109,13 @@ def province_shapes(refresh: bool = False) -> geopandas.GeoDataFrame:
     features = sorted(_features(payload), key=lambda f: f[0])
 
     table = provinces().set_index("code")
-    mismatched = [
-        (code, f"file {props.get('nutsKodu')} vs {table.loc[code, 'nuts3']!s}")
-        for code, props, _ in features
-        if props.get("nutsKodu") is not None and props.get("nutsKodu") != table.loc[code, "nuts3"]
-    ]
-    _report("nuts3_matches_package", mismatched)
+    for field, column in (("bolgeKodu", "nuts2"), ("nutsKodu", "nuts3")):
+        mismatched = [
+            (code, f"file {props.get(field)} vs {table.loc[code, column]!s}")
+            for code, props, _ in features
+            if props.get(field) is not None and props.get(field) != table.loc[code, column]
+        ]
+        _report(f"{column}_matches_package", mismatched)
 
     codes = [code for code, _, _ in features]
     frame = pd.DataFrame(
@@ -113,7 +127,7 @@ def province_shapes(refresh: bool = False) -> geopandas.GeoDataFrame:
             "nuts3": [table.loc[c, "nuts3"] for c in codes],
         }
     )
-    geometry = [shape(g) for _, _, g in features]
+    geometry = [g for _, _, g in features]
     gdf = gpd.GeoDataFrame(frame, geometry=geometry, crs="EPSG:4326")
     gdf = _fetch.attach_attrs(gdf, GEO_URL, retrieved_at)
     gdf.attrs["source"] = _SOURCE
