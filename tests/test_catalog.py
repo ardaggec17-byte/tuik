@@ -19,7 +19,14 @@ NEW_FUNCTIONS = {
     "international_migration",
     "migration_reasons",
 }
-EXPECTED_FUNCTIONS = NEW_FUNCTIONS | {"population", "population_by_age", "migration"}
+EXPECTED_FUNCTIONS = NEW_FUNCTIONS | {
+    "population",
+    "population_by_age",
+    "migration",
+    "baby_names",
+    "common_names",
+    "common_surnames",
+}
 
 
 def test_fifty_rows_twenty_seven_supported() -> None:
@@ -124,7 +131,13 @@ def test_shares_cache_with_population(fake_nip) -> None:  # type: ignore[no-unty
 
 @pytest.mark.parametrize(
     ("name", "function"),
-    [("YasGrubunaGoreNufus", "population_by_age"), ("IllerArasiGoc", "migration")],
+    [
+        ("YasGrubunaGoreNufus", "population_by_age"),
+        ("IllerArasiGoc", "migration"),
+        ("YeniDoganIsimleri", "baby_names"),
+        ("EnCokKullanilanIsimler", "common_names"),
+        ("EnCokKullanilanSoyIsimler", "common_surnames"),
+    ],
 )
 def test_unsupported_with_function_points_to_it(fake_nip, name, function) -> None:  # type: ignore[no-untyped-def]
     with pytest.raises(ValueError, match="is available through") as exc:

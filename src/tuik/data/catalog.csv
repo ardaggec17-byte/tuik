@@ -44,8 +44,8 @@ Kolaylik,İkamet Edilen Konuttaki Kullanım Kolaylıklarına Göre Hanehalkı Sa
 EgitimDurumu,Eğitim Durumu,education,,false,EgitimDurumu
 DogumYerineNufus,Doğum Yerine Göre Nüfus,place_of_birth,,false,DogumYerineNufus
 TabiiyetYabanciNufus,Tabiiyete Göre Yabancı Nüfus,citizenship,,false,TabiiyetYabanciNufus
-YeniDoganIsimleri,En Çok Verilen Bebek İsimleri,names,,false,YeniDoganIsimleri
-EnCokKullanilanIsimler,En Çok Kullanılan İsimler,names,,false,EnCokKullanilanIsimler
-EnCokKullanilanSoyIsimler,En Çok Kullanılan Soyisimler,names,,false,EnCokKullanilanSoyIsimler
+YeniDoganIsimleri,En Çok Verilen Bebek İsimleri,names,baby_names,false,YeniDoganIsimleri
+EnCokKullanilanIsimler,En Çok Kullanılan İsimler,names,common_names,false,EnCokKullanilanIsimler
+EnCokKullanilanSoyIsimler,En Çok Kullanılan Soyisimler,names,common_surnames,false,EnCokKullanilanSoyIsimler
 OkumaYazmaDurumu,Okuma Yazma Durumu,literacy,,false,OkumaYazmaDurumu
 IlGostergeKartlari,İl Gösterge Kartları,province_cards,,false,IlGostergeKartlari

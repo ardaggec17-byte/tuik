@@ -29,6 +29,9 @@ def test_all_exact() -> None:
         "households",
         "marital_status",
         "foreign_population",
+        "baby_names",
+        "common_names",
+        "common_surnames",
     ]
 
 

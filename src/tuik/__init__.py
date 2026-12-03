@@ -20,6 +20,7 @@ from tuik.errors import (
 )
 from tuik.migration import migration
 from tuik.migration_stats import international_migration, migration_reasons, migration_summary
+from tuik.names import baby_names, common_names, common_surnames
 from tuik.population import population, population_by_age
 from tuik.provinces import provinces
 from tuik.vital import births, deaths, divorces, marriages
@@ -57,4 +58,7 @@ __all__ = [  # noqa: RUF022 - order is part of the documented public API
     "households",
     "marital_status",
     "foreign_population",
+    "baby_names",
+    "common_names",
+    "common_surnames",
 ]
