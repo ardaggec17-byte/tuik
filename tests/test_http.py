@@ -379,3 +379,21 @@ def test_page_delay_alias(rsps, clock, monkeypatch):
     assert clock.sleeps == []
     assert NipClient(page_delay=2.5)._min_interval == 2.5
     assert NipClient()._min_interval == 1.0
+
+
+GEO_FILE_URL = "https://cip.tuik.gov.tr/assets/geometri/nuts3.json"
+
+
+def test_fetch_json_file_plain_get(rsps):
+    rsps.get(GEO_FILE_URL, body='{"type": "FeatureCollection"}')
+    assert _client().fetch_json_file(GEO_FILE_URL) == '{"type": "FeatureCollection"}'
+    assert len(rsps.calls) == 1
+    call = rsps.calls[0]
+    assert call.request.method == "GET"
+    assert call.request.headers["User-Agent"] == _http.USER_AGENT
+
+
+def test_fetch_json_file_403_raises_connection_error(rsps):
+    rsps.get(GEO_FILE_URL, status=403)
+    with pytest.raises(TuikConnectionError, match="HTTP 403"):
+        _client().fetch_json_file(GEO_FILE_URL)

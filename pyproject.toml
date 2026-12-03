@@ -35,6 +35,7 @@ dependencies = [
 [project.optional-dependencies]
 dev = ["pytest", "responses", "ruff", "mypy", "pandas-stubs", "types-requests", "types-tqdm"]
 examples = ["matplotlib"]
+geo = ["geopandas>=0.14", "matplotlib"]
 
 [project.urls]
 Homepage = "https://github.com/ardaggec17-byte/tuik"
@@ -64,3 +65,7 @@ src = ["src", "tests"]
 [tool.mypy]
 files = ["src"]
 strict = true
+
+[[tool.mypy.overrides]]
+module = ["geopandas", "geopandas.*", "shapely", "shapely.*"]
+ignore_missing_imports = true

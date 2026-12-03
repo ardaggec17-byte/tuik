@@ -95,6 +95,10 @@ class NipClient:
             self._request("GET", page)
             self._visited.add(page)
 
+    def fetch_json_file(self, url: str) -> str:
+        """Download a static file (no cookie visit); the caller parses and validates it."""
+        return self._request("GET", url)
+
     def fetch_migration(self, progress: bool = True) -> list[dict[str, Any]]:
         """Download every row of the inter-provincial migration table."""
         return self.fetch_json_table(

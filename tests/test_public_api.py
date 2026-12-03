@@ -32,6 +32,7 @@ def test_all_exact() -> None:
         "baby_names",
         "common_names",
         "common_surnames",
+        "province_shapes",
     ]
 
 
