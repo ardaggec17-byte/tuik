@@ -35,6 +35,8 @@ def make_geo_payload(
     empty: int | None = None,
     code_override: dict[int, Any] | None = None,
     nuts_override: dict[int, str] | None = None,
+    nuts2_override: dict[int, str] | None = None,
+    coords_override: dict[int, Any] | None = None,
 ) -> str:
     """A FeatureCollection of one 0.1° square per province, in TÜİK's format."""
     table = tuik.provinces()
@@ -45,13 +47,14 @@ def make_geo_payload(
             continue
         x, y = 26 + (code % 20) * 0.5, 36 + (code // 20) * 0.5
         ring = [[x, y], [x + 0.1, y], [x + 0.1, y + 0.1], [x, y + 0.1], [x, y]]
-        coords: list[Any] = [] if code == empty else [[ring]]
+        coords: Any = [] if code == empty else [[ring]]
+        coords = (coords_override or {}).get(code, coords)
         duzey: Any = (code_override or {}).get(code, str(code))
         feature = {
             "type": ["Feature"] if wrap_types else "Feature",
             "properties": {
                 "duzeyKodu": duzey,
-                "bolgeKodu": row["nuts2"],
+                "bolgeKodu": (nuts2_override or {}).get(code, row["nuts2"]),
                 "nutsKodu": (nuts_override or {}).get(code, row["nuts3"]),
                 "name": "MU�",
                 "ad": "MU�",
@@ -151,10 +154,19 @@ def test_stale_fallback_single_warning(fake_geo: FakeGeoClient) -> None:
         make_geo_payload(dup=6),
         make_geo_payload(empty=34),
         make_geo_payload(code_override={6: "Ankara"}),
+        make_geo_payload(coords_override={1: [[[1]]]}),
         "not json",
         json.dumps({"type": "Feature", "features": []}),
     ],
-    ids=["80-features", "duplicate", "empty-geometry", "non-int-code", "not-json", "not-fc"],
+    ids=[
+        "80-features",
+        "duplicate",
+        "empty-geometry",
+        "non-int-code",
+        "malformed-coordinates",
+        "not-json",
+        "not-fc",
+    ],
 )
 def test_structural_errors_not_cached(fake_geo: FakeGeoClient, payload: str) -> None:
     fake_geo.payload = payload
@@ -231,3 +243,38 @@ def test_merge_with_migration_summary(fake_geo: FakeGeoClient) -> None:
     assert len(merged) == 81
     assert "province_x" not in merged.columns
     assert merged["net"].notna().all()
+
+
+def test_malformed_refresh_keeps_good_cache(fake_geo: FakeGeoClient) -> None:
+    tuik.province_shapes()
+    good = _cache.read(_KEY)
+    fake_geo.payload = make_geo_payload(coords_override={1: [[[1]]]})
+    with pytest.raises(TuikResponseError):
+        tuik.province_shapes(refresh=True)
+    entry = _cache.read(_KEY)
+    assert entry is not None and good is not None
+    assert entry.payload == good.payload
+
+
+def test_nuts2_mismatch_warns(fake_geo: FakeGeoClient) -> None:
+    fake_geo.payload = make_geo_payload(nuts2_override={6: "TR99"})
+    with pytest.warns(TuikDataWarning, match="nuts2"):
+        gdf = tuik.province_shapes()
+    table = tuik.provinces().set_index("code")
+    assert gdf.set_index("province_code").loc[6, "nuts2"] == table.loc[6, "nuts2"]
+
+
+def test_broken_geopandas_keeps_cause(
+    fake_geo: FakeGeoClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    real_import = builtins.__import__
+
+    def broken(name: str, *args: Any, **kwargs: Any) -> Any:
+        if name == "geopandas":
+            raise ImportError("DLL load failed while importing _proj")
+        return real_import(name, *args, **kwargs)
+
+    monkeypatch.setattr(builtins, "__import__", broken)
+    with pytest.raises(ImportError) as info:
+        tuik.province_shapes()
+    assert "DLL load failed" in str(info.value.__cause__)
