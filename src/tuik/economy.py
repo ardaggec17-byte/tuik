@@ -44,6 +44,38 @@ _INFLATION_NOTE = (
 )
 _RATE_TOLERANCE = 0.05
 
+UNEMPLOYMENT_FLOW = "DF_ISGUCU_AYLIK_TEMEL_ISGUCU_C"
+_UNEMPLOYMENT_KEY = "sdmx-isgucu-aylik-temel"
+# Narrow series key, verified live on 2026-12-04 (12 series instead of the whole dataflow).
+_UNEMPLOYMENT_QUERY = "TR.M.ISGI_TIG.2+3+4+6+7+8.Y_GE15.N+S._T._Z."
+_UNEMPLOYMENT_FIXED = {
+    "REF_AREA": "TR",
+    "FREQ": "M",
+    "INDICATOR": "ISGI_TIG",
+    "TEMEL_YAS": "Y_GE15",
+    "SEX": "_T",
+    "FIIL_CALISMA_SURE": "_Z",
+}
+_UNEMPLOYMENT_COLUMNS: dict[_sdmx.VaryKey, str] = {
+    ("8", "N"): "unemployment_rate",
+    ("8", "S"): "unemployment_rate_sa",
+    ("7", "N"): "employment_rate",
+    ("7", "S"): "employment_rate_sa",
+    ("6", "N"): "participation_rate",
+    ("6", "S"): "participation_rate_sa",
+    ("2", "N"): "labour_force",
+    ("3", "N"): "employed",
+    ("4", "N"): "unemployed",
+}
+_COUNTS = ("labour_force", "employed", "unemployed")
+_RATES = tuple(c for c in _UNEMPLOYMENT_COLUMNS.values() if c not in _COUNTS)
+_UNEMPLOYMENT_NOTE = (
+    "TÜİK changed the Labour Force Survey methodology in 2021; "
+    "see TÜİK metadata before comparing across 2021"
+)
+_SUM_TOLERANCE = 2
+_UNEMPLOYMENT_RATE_TOLERANCE = 0.15
+
 _T = TypeVar("_T")
 
 
@@ -153,3 +185,78 @@ def inflation(refresh: bool = False) -> pd.DataFrame:
     units = {name: "percent" for name in _INFLATION_COLUMNS.values()}
     units["cpi"] = "index, 2025=100"
     return _finish(df, url, retrieved_at, INFLATION_FLOW, units, _INFLATION_NOTE)
+
+
+def _to_counts(df: pd.DataFrame) -> None:
+    """Thousand-person counts as Int64; non-integers become <NA> with a warning."""
+    bad: list[tuple[int, str]] = []
+    for column in _COUNTS:
+        values = df[column]
+        rounded = values.round()
+        off = values.notna() & ((values - rounded).abs() > 1e-6)
+        bad += [
+            _label(d, f"{column} {v}") for d, v in zip(df["date"][off], values[off], strict=True)
+        ]
+        df[column] = rounded.where(~off).astype("Int64")
+    _report("counts_are_integers", bad)
+
+
+@collects_stale
+def unemployment(refresh: bool = False) -> pd.DataFrame:
+    """Monthly labour force indicators for Türkiye (age 15+, both sexes), January 2005 onward.
+
+    Columns: ``date`` (first day of the month); ``unemployment_rate``,
+    ``employment_rate`` and ``participation_rate`` in percent, each also
+    seasonally adjusted (``_sa``); ``labour_force``, ``employed`` and
+    ``unemployed`` in thousand persons (not seasonally adjusted). One row per month.
+
+    Needs your own free TÜİK API key in the ``TUIK_API_KEY`` environment
+    variable; without one a ``TuikAuthError`` explains how to get it. Data is
+    cached for 7 days; ``refresh=True`` downloads it again.
+    """
+    url = _url(UNEMPLOYMENT_FLOW, _UNEMPLOYMENT_QUERY)
+
+    def parse(payload: str) -> pd.DataFrame:
+        series = _sdmx.select(
+            _sdmx.parse_generic(payload, url),
+            _UNEMPLOYMENT_FIXED,
+            ("ISGUCU_GOSTERGE", "SEASONAL_ADJUST"),
+            url,
+        )
+        return _frame(series, _UNEMPLOYMENT_COLUMNS, url)
+
+    df, retrieved_at = _get(
+        _UNEMPLOYMENT_KEY, UNEMPLOYMENT_FLOW, _UNEMPLOYMENT_QUERY, refresh, parse
+    )
+    _to_counts(df)
+    _check_contiguous(df)
+    dates = list(pd.DatetimeIndex(df["date"]))
+    rates = df[list(_RATES)]
+    outside = rates.lt(0) | rates.gt(100)
+    _report(
+        "rates_in_range",
+        [
+            _label(dates[i], f"{c} {rates[c].iloc[i]}")
+            for c in _RATES
+            for i in outside[c].to_numpy().nonzero()[0]
+        ],
+    )
+    lf, emp, un = (df[c].astype("float64").to_numpy() for c in _COUNTS)
+    _report(
+        "labour_force_sum",
+        [
+            _label(dates[i], f"{lf[i]:.0f} vs {emp[i] + un[i]:.0f}")
+            for i in (abs(lf - (emp + un)) > _SUM_TOLERANCE).nonzero()[0]
+        ],
+    )
+    published = df["unemployment_rate"].to_numpy()
+    implied = un / lf * 100
+    _report(
+        "unemployment_rate_matches_counts",
+        [
+            _label(dates[i], f"published {published[i]} vs {implied[i]:.2f}")
+            for i in (abs(published - implied) > _UNEMPLOYMENT_RATE_TOLERANCE).nonzero()[0]
+        ],
+    )
+    units = {c: ("thousand persons" if c in _COUNTS else "percent") for c in df.columns[1:]}
+    return _finish(df, url, retrieved_at, UNEMPLOYMENT_FLOW, units, _UNEMPLOYMENT_NOTE)

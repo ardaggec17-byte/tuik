@@ -34,6 +34,7 @@ def test_all_exact() -> None:
         "common_surnames",
         "province_shapes",
         "inflation",
+        "unemployment",
     ]
 
 
