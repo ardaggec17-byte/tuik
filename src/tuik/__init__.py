@@ -11,6 +11,7 @@ from tuik.demography import (
     marital_status,
     population_indicators,
 )
+from tuik.economy import inflation
 from tuik.errors import (
     ProvinceNotFoundError,
     TuikConnectionError,
@@ -63,4 +64,5 @@ __all__ = [  # noqa: RUF022 - order is part of the documented public API
     "common_names",
     "common_surnames",
     "province_shapes",
+    "inflation",
 ]
