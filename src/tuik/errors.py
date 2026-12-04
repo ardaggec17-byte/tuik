@@ -2,6 +2,7 @@
 
 __all__ = [
     "ProvinceNotFoundError",
+    "TuikAuthError",
     "TuikConnectionError",
     "TuikDataWarning",
     "TuikError",
@@ -19,6 +20,10 @@ class TuikConnectionError(TuikError):
 
 class TuikResponseError(TuikError):
     """The TÜİK service responded, but the response structure was not as expected."""
+
+
+class TuikAuthError(TuikError):
+    """The TÜİK API key is missing or was rejected (set ``TUIK_API_KEY``)."""
 
 
 class ProvinceNotFoundError(TuikError, ValueError):

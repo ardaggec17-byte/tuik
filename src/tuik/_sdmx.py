@@ -1,0 +1,177 @@
+"""Client and parser for TÜİK's key-based SDMX web service (nsiws.tuik.gov.tr).
+
+Every user brings their own free API key in the ``TUIK_API_KEY`` environment
+variable. The key is read only when a download is needed and never appears in
+messages, reprs or files; the access token lives in memory only.
+"""
+
+from __future__ import annotations
+
+import os
+import time
+
+import requests
+
+from tuik._http import TIMEOUT, USER_AGENT
+from tuik.errors import TuikAuthError, TuikConnectionError, TuikResponseError
+
+TOKEN_URL = "https://giris.tuik.gov.tr/realms/web/protocol/openid-connect/token"
+DATA_BASE = "https://nsiws.tuik.gov.tr/rest/data"
+ACCEPT = "application/vnd.sdmx.genericdata+xml;version=2.1"
+KEY_ENV = "TUIK_API_KEY"
+MIN_INTERVAL = 12.5
+_RENEW_MARGIN = 30.0
+_README = "https://github.com/ardaggec17-byte/tuik#inflation-and-unemployment-v05"
+_ISSUES = "TÜİK may have changed this service; please open an issue at https://github.com/ardaggec17-byte/tuik/issues"
+
+MISSING_KEY_MESSAGE = f"""\
+inflation() and unemployment() need your own free TÜİK API key in the {KEY_ENV} environment variable.
+
+1. Create an account at https://veriportali.tuik.gov.tr and sign in.
+2. On the "Kullanıcı Bilgileri" (user details) page, verify your phone by SMS and generate an API key.
+   Without a Turkish phone number, write to info@tuik.gov.tr to request access.
+3. Set the variable, then restart Python:
+   Windows (PowerShell): [Environment]::SetEnvironmentVariable("{KEY_ENV}", "<your key>", "User")
+   macOS / Linux:        export {KEY_ENV}="<your key>"   (add it to ~/.bashrc or ~/.zshrc)
+   Colab / Jupyter:      import os; os.environ["{KEY_ENV}"] = "<your key>"  (do not share the notebook with the key in it)
+
+Never paste your key into code you share. Details: {_README}"""
+
+
+class SdmxClient:
+    """Sequential, retrying client for the SDMX data service.
+
+    Data requests start at least ``min_interval`` seconds after the previous data
+    response completed; the service stops answering clients that call it faster.
+    """
+
+    def __init__(
+        self,
+        session: requests.Session | None = None,
+        retries: int = 5,
+        min_interval: float = MIN_INTERVAL,
+        backoff: tuple[float, ...] = (1, 2, 4, 8),
+    ) -> None:
+        self._session = session or requests.Session()
+        self._session.headers.update({"User-Agent": USER_AGENT})
+        self._retries = max(1, retries)
+        self._min_interval = min_interval
+        self._backoff = backoff
+        self._token: str | None = None
+        self._expires = 0.0
+        self._last: float | None = None
+
+    def __repr__(self) -> str:
+        return f"SdmxClient(min_interval={self._min_interval}, token={'set' if self._token else 'none'})"
+
+    def _wait(self, attempt: int, paced: bool) -> None:
+        delay = 0.0
+        if attempt and self._backoff:
+            delay = float(self._backoff[min(attempt - 1, len(self._backoff) - 1)])
+        if paced and self._last is not None:
+            delay = max(delay, self._last + self._min_interval - time.monotonic())
+        if delay > 0:
+            time.sleep(delay)
+
+    def _fetch_token(self) -> None:
+        key = (os.environ.get(KEY_ENV) or "").strip()
+        if not key:
+            raise TuikAuthError(MISSING_KEY_MESSAGE)
+        form = {"grant_type": "password", "client_id": "nsi-ws-consumer", "api_key": key}
+        failure = ""
+        for attempt in range(self._retries):
+            self._wait(attempt, paced=False)
+            try:
+                resp = self._session.post(TOKEN_URL, data=form, timeout=TIMEOUT)
+            except requests.RequestException as exc:
+                failure = type(exc).__name__  # never the message: it may echo the form
+                continue
+            if resp.status_code in (400, 401):
+                break
+            if resp.status_code == 403:
+                raise TuikConnectionError(f"HTTP 403 (access refused) from {TOKEN_URL}")
+            if resp.status_code == 429 or resp.status_code >= 500:
+                failure = f"HTTP {resp.status_code}"
+                continue
+            if resp.status_code >= 400:
+                raise TuikResponseError(f"HTTP {resp.status_code} from {TOKEN_URL}. {_ISSUES}")
+            try:
+                doc = resp.json()
+                token, expires_in = doc["access_token"], float(doc.get("expires_in", 300))
+            except (ValueError, KeyError, TypeError):
+                raise TuikResponseError(
+                    f"Token response lacks 'access_token' ({TOKEN_URL}). {_ISSUES}"
+                ) from None
+            if not isinstance(token, str) or not token:
+                raise TuikResponseError(
+                    f"Token response lacks 'access_token' ({TOKEN_URL}). {_ISSUES}"
+                )
+            self._token = token
+            self._expires = time.monotonic() + expires_in
+            return
+        else:
+            raise TuikConnectionError(
+                f"Could not reach {TOKEN_URL} after {self._retries} attempts: {failure}"
+            )
+        raise TuikAuthError(
+            f"TÜİK rejected the API key in {KEY_ENV}. Check that it is copied completely and is "
+            f"still valid on the Veri Portalı 'Kullanıcı Bilgileri' page. {_README}"
+        )
+
+    def _bearer(self) -> str:
+        if self._token is None or time.monotonic() > self._expires - _RENEW_MARGIN:
+            self._fetch_token()
+        assert self._token is not None
+        return self._token
+
+    def fetch_data(self, dataflow: str, key: str = "all") -> str:
+        """Return the SDMX-ML 2.1 Generic XML for ``dataflow`` and series ``key``."""
+        url = f"{DATA_BASE}/TR,{dataflow},1.0/{key}"
+        renewed = False
+        last = ""
+        attempt = 0
+        while attempt < self._retries:
+            token = self._bearer()
+            self._wait(attempt, paced=True)
+            try:
+                resp = self._session.get(
+                    url,
+                    headers={"Authorization": f"Bearer {token}", "Accept": ACCEPT},
+                    timeout=TIMEOUT,
+                )
+                body = resp.text if resp.status_code < 400 else ""
+            except requests.RequestException as exc:
+                last = type(exc).__name__
+                attempt += 1
+                continue
+            finally:
+                self._last = time.monotonic()
+            if resp.status_code == 401:
+                if renewed:
+                    raise TuikAuthError(
+                        f"TÜİK refused the access token for {url} twice; check {KEY_ENV}. {_README}"
+                    )
+                renewed = True
+                self._token = None
+                continue
+            if resp.status_code == 403:
+                raise TuikConnectionError(f"HTTP 403 (access refused) from {url}")
+            if resp.status_code == 429 or resp.status_code >= 500:
+                last = f"HTTP {resp.status_code}"
+                attempt += 1
+                continue
+            if resp.status_code >= 400:
+                raise TuikResponseError(f"HTTP {resp.status_code} from {url}. {_ISSUES}")
+            return body
+        raise TuikConnectionError(f"Could not reach {url} after {self._retries} attempts: {last}")
+
+
+_CLIENT: SdmxClient | None = None
+
+
+def _client() -> SdmxClient:
+    """Lazily created shared SDMX client."""
+    global _CLIENT
+    if _CLIENT is None:
+        _CLIENT = SdmxClient()
+    return _CLIENT
