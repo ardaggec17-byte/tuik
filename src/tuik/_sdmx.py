@@ -7,9 +7,13 @@ messages, reprs or files; the access token lives in memory only.
 
 from __future__ import annotations
 
+import math
 import os
+import re
 import time
+import xml.etree.ElementTree as ET
 
+import pandas as pd
 import requests
 
 from tuik._http import TIMEOUT, USER_AGENT
@@ -164,6 +168,102 @@ class SdmxClient:
                 raise TuikResponseError(f"HTTP {resp.status_code} from {url}. {_ISSUES}")
             return body
         raise TuikConnectionError(f"Could not reach {url} after {self._retries} attempts: {last}")
+
+
+# --- parsing ---------------------------------------------------------------
+
+_MESSAGE = "{http://www.sdmx.org/resources/sdmxml/schemas/v2_1/message}"
+_GENERIC = "{http://www.sdmx.org/resources/sdmxml/schemas/v2_1/data/generic}"
+_MONTH = re.compile(r"\d{4}-\d{2}")
+_PERIOD = re.compile(r"\d{4}_\d{2}")
+_RELEASE = "YAYIM_DONEMI"
+_MISSING = ("", "NaN")
+
+ParsedSeries = tuple[dict[str, str], dict[str, str | None]]
+VaryKey = str | tuple[str, ...]
+
+
+def _bad(url: str, problem: str) -> TuikResponseError:
+    return TuikResponseError(f"{problem} (from {url}). {_ISSUES}")
+
+
+def parse_generic(xml: str, url: str) -> list[ParsedSeries]:
+    """Parse an SDMX-ML 2.1 Generic data message into ``(series key, {month: value})``.
+
+    Values stay text; ``None`` marks an observation without ``ObsValue``.
+    """
+    head = xml[:4096]
+    if "<!DOCTYPE" in head or "<!ENTITY" in xml:
+        raise _bad(url, "SDMX response contains a DOCTYPE or ENTITY declaration")
+    try:
+        root = ET.fromstring(xml)
+    except ET.ParseError as exc:
+        raise _bad(url, f"SDMX response is not well-formed XML ({exc})") from None
+    if root.tag != _MESSAGE + "GenericData":
+        raise _bad(url, f"expected an SDMX-ML 2.1 GenericData message, got <{root.tag}>")
+    out: list[ParsedSeries] = []
+    for series in root.iter(_GENERIC + "Series"):
+        key_el = series.find(_GENERIC + "SeriesKey")
+        key = {} if key_el is None else {v.get("id", ""): v.get("value", "") for v in key_el}
+        obs: dict[str, str | None] = {}
+        for o in series.iter(_GENERIC + "Obs"):
+            dim = o.find(_GENERIC + "ObsDimension")
+            time_ = None if dim is None else dim.get("value")
+            if time_ is None:
+                raise _bad(url, f"observation without TIME_PERIOD in series {key}")
+            if not _MONTH.fullmatch(time_):
+                raise _bad(url, f"TIME_PERIOD {time_!r} is not YYYY-MM in series {key}")
+            if time_ in obs:
+                raise _bad(url, f"month {time_} appears twice in series {key}")
+            value = o.find(_GENERIC + "ObsValue")
+            obs[time_] = None if value is None else value.get("value")
+        out.append((key, obs))
+    if not out:
+        raise _bad(url, "SDMX response contains no series")
+    return out
+
+
+def _number(text: str | None, url: str) -> float:
+    if text is None or text.strip() in _MISSING:
+        return math.nan
+    try:
+        return round(float(text), 10)
+    except ValueError:
+        raise _bad(url, f"observation value {text!r} is not a number") from None
+
+
+def select(
+    series: list[ParsedSeries], fixed: dict[str, str], vary: VaryKey, url: str
+) -> dict[VaryKey, pd.Series]:
+    """Keep series matching ``fixed``; return one float Series per ``vary`` value.
+
+    Release periods (``YAYIM_DONEMI``) are merged per month: each month takes its
+    value from the latest period that contains it.
+    """
+    dims = (vary,) if isinstance(vary, str) else vary
+    grouped: dict[VaryKey, list[tuple[str, dict[str, str | None]]]] = {}
+    for key, obs in series:
+        if any(key.get(k) != v for k, v in fixed.items()):
+            continue
+        period = key.get(_RELEASE, "")
+        if period and not _PERIOD.fullmatch(period):
+            raise _bad(url, f"release period {_RELEASE}={period!r} is not YYYY_MM")
+        values = tuple(key.get(d, "") for d in dims)
+        group: VaryKey = values[0] if isinstance(vary, str) else values
+        grouped.setdefault(group, []).append((period, obs))
+    out: dict[VaryKey, pd.Series] = {}
+    for group, releases in grouped.items():
+        merged: dict[str, str | None] = {}
+        for _, obs in sorted(releases, key=lambda r: r[0]):
+            merged.update(obs)
+        months = sorted(merged)
+        index = pd.DatetimeIndex(pd.to_datetime([f"{m}-01" for m in months])).astype(
+            "datetime64[ns]"
+        )
+        out[group] = pd.Series(
+            [_number(merged[m], url) for m in months], index=index, dtype="float64"
+        )
+    return out
 
 
 _CLIENT: SdmxClient | None = None
