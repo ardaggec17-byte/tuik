@@ -35,6 +35,7 @@ def test_all_exact() -> None:
         "province_shapes",
         "inflation",
         "unemployment",
+        "TuikAuthError",
     ]
 
 
@@ -45,6 +46,7 @@ def test_errors_are_the_same_classes() -> None:
         assert getattr(tuik, name) is getattr(errors, name)
     assert tuik.ProvinceNotFoundError is errors.ProvinceNotFoundError
     assert tuik.TuikDataWarning is errors.TuikDataWarning
+    assert tuik.TuikAuthError is errors.TuikAuthError
 
 
 def test_all_names_resolve() -> None:

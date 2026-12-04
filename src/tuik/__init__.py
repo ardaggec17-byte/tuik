@@ -14,6 +14,7 @@ from tuik.demography import (
 from tuik.economy import inflation, unemployment
 from tuik.errors import (
     ProvinceNotFoundError,
+    TuikAuthError,
     TuikConnectionError,
     TuikDataWarning,
     TuikError,
@@ -66,4 +67,5 @@ __all__ = [  # noqa: RUF022 - order is part of the documented public API
     "province_shapes",
     "inflation",
     "unemployment",
+    "TuikAuthError",
 ]

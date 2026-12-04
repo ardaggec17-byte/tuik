@@ -2,7 +2,7 @@
 
 [Türkçe](https://github.com/ardaggec17-byte/tuik/blob/main/README.tr.md) | English
 
-Unofficial Python client for TÜİK (Turkish Statistical Institute) population, migration, births, deaths, names and related data.
+Unofficial Python client for TÜİK (Turkish Statistical Institute) population, migration, births, deaths, names, monthly inflation and unemployment, and related data.
 
 > This is an unofficial project. It is not affiliated with, endorsed by, or connected to TÜİK (Turkish Statistical Institute).
 
@@ -294,6 +294,58 @@ The full script for this figure is [`examples/net_migration_map.py`](examples/ne
 - The boundary file comes from the TÜİK geographic statistics portal (cip.tuik.gov.tr). It is downloaded on first use and cached like the other data; it is not bundled with the package. Province names and NUTS codes come from `tuik.provinces()`.
 - Only today's 81 provinces have boundaries. Historical provinces (for example in 1927 population tables) have no `province_code` and drop out of the merge.
 - Cite TÜİK as the source of the map data, as for every other table (`tuik.cite(df)`).
+
+## Inflation and unemployment (v0.5)
+
+`tuik.inflation()` and `tuik.unemployment()` return monthly national series from January 2005, one row per month, with a `date` column, so they join with a single `merge`:
+
+```python
+import tuik
+
+df = tuik.inflation().merge(tuik.unemployment(), on="date")
+df[["date", "annual_change", "unemployment_rate_sa"]].tail()
+```
+
+Output on 2026-12-04 (the merge keeps months present in both tables):
+
+```
+          date  annual_change  unemployment_rate_sa
+257 2026-06-01          32.11                   7.7
+258 2026-07-01          31.75                   8.2
+259 2026-08-01          31.51                   7.8
+260 2026-09-01          29.73                   8.4
+261 2026-10-01          29.77                   8.3
+```
+
+- `inflation()` columns: `date`, `cpi` (consumer price index, 2025=100), `monthly_change`, `ytd_change` (on December of the previous year), `annual_change`, `annual_avg_change` (twelve-month averages); changes in percent, as published.
+- `unemployment()` columns: `date`, `unemployment_rate`, `employment_rate`, `participation_rate` (percent, age 15+, both sexes), each also seasonally adjusted (`_sa`), and `labour_force`, `employed`, `unemployed` (thousand persons, not seasonally adjusted).
+- TÜİK rebased the CPI to 2025=100 in January 2026; earlier months are TÜİK's chained back-series, and rates of change are as published. TÜİK changed the Labour Force Survey methodology in 2021; check TÜİK's metadata before comparing across 2021. Both notes are in `df.attrs["notes"]`.
+
+### Your TÜİK API key
+
+These two functions use TÜİK's official SDMX web service, which needs a free personal API key. Every other function in this package works without one.
+
+1. Create an account at [veriportali.tuik.gov.tr](https://veriportali.tuik.gov.tr) and sign in.
+2. On the "Kullanıcı Bilgileri" (user details) page, verify your phone by SMS and generate an API key. Without a Turkish phone number, write to info@tuik.gov.tr to request access.
+3. Put the key in the `TUIK_API_KEY` environment variable, then restart Python:
+
+```powershell
+# Windows (PowerShell)
+[Environment]::SetEnvironmentVariable("TUIK_API_KEY", "<your key>", "User")
+```
+
+```bash
+# macOS / Linux (add the line to ~/.bashrc or ~/.zshrc)
+export TUIK_API_KEY="<your key>"
+```
+
+```python
+# Colab / Jupyter, for this session only
+import os
+os.environ["TUIK_API_KEY"] = "<your key>"
+```
+
+Never paste your key into code or notebooks you share. Without a key, the functions raise `tuik.TuikAuthError` with these steps. The key is read only when data must be downloaded: a table downloaded in the last 7 days comes from the cache, and if the key stops working an older cached copy is returned with a warning. The service is slow and asks clients to wait between requests, so a first download can take up to a minute.
 
 ## Saving results
 

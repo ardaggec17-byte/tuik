@@ -2,7 +2,7 @@
 
 > Unofficial Python client for TÜİK (Türkiye İstatistik Kurumu / Turkish Statistical Institute, also "TurkStat") population, migration, births, deaths, names and related data. One function call returns a clean pandas DataFrame from TÜİK's Population Statistics Portal (nip.tuik.gov.tr). Not affiliated with or endorsed by TÜİK.
 
-Install with `pip install tuik` (Python >= 3.10). No API key or account is needed. Data is downloaded from TÜİK when you call a function and cached on disk for 7 days. No TÜİK statistics are bundled in the package. When you publish results, cite TÜİK as the source; `tuik.cite(df)` produces the citation text.
+Install with `pip install tuik` (Python >= 3.10). No API key or account is needed, except for `tuik.inflation()` and `tuik.unemployment()` (see below). Data is downloaded from TÜİK when you call a function and cached on disk for 7 days. No TÜİK statistics are bundled in the package. When you publish results, cite TÜİK as the source; `tuik.cite(df)` produces the citation text.
 
 ## Public API (complete list)
 
@@ -38,12 +38,18 @@ Maps (needs `pip install "tuik[geo]"`; geopandas is imported only when called):
 
 - `tuik.province_shapes(refresh=False)`: boundaries of the 81 provinces as a geopandas GeoDataFrame (EPSG:4326). Columns are `province_code, province, nuts1, nuts2, nuts3, geometry`. Downloaded from the TÜİK geographic statistics portal on first use and cached. Join with a province-level table on `["province_code", "province"]`, then `.plot(column)` for an image or `.explore(column)` (needs folium, mapclassify) for an interactive map. Historical provinces have no boundaries.
 
+Monthly economy series (need the user's own free TÜİK API key in the `TUIK_API_KEY` environment variable; without it a `tuik.TuikAuthError` explains how to get one at veriportali.tuik.gov.tr; never put a key in code):
+
+- `tuik.inflation(refresh=False)`: monthly consumer price index for Türkiye from 2005-01. Columns are `date` (first day of the month, datetime64), `cpi` (2025=100), `monthly_change, ytd_change, annual_change, annual_avg_change` (percent).
+- `tuik.unemployment(refresh=False)`: monthly labour force indicators (age 15+, both sexes) from 2005-01. Columns are `date, unemployment_rate, unemployment_rate_sa, employment_rate, employment_rate_sa, participation_rate, participation_rate_sa` (percent; `_sa` = seasonally adjusted) and `labour_force, employed, unemployed` (thousand persons).
+- Join them with `tuik.inflation().merge(tuik.unemployment(), on="date")`. The CPI base changed to 2025=100 in January 2026 (earlier months are TÜİK's chained back-series); the Labour Force Survey methodology changed in 2021.
+
 Catalog, citation, cache and errors:
 
 - `tuik.datasets()`: catalog of the 50 TÜİK portal datasets (`name, title_tr, topic, function, supported, page`). `tuik.dataset(name, province=None, year=None, refresh=False)`: any of the 27 supported datasets with TÜİK's original Turkish column headers; other names raise `ValueError`.
 - `tuik.cite(df=None)`: citation text for the package, and for TÜİK as the source of `df` when a DataFrame is passed.
 - `tuik.clear_cache()`: deletes the on-disk cache.
-- Exceptions: `tuik.TuikError` (base), `tuik.TuikConnectionError`, `tuik.TuikResponseError`, `tuik.ProvinceNotFoundError`. Warning: `tuik.TuikDataWarning` (numeric inconsistency in TÜİK's own data; the data is returned unchanged).
+- Exceptions: `tuik.TuikError` (base), `tuik.TuikConnectionError`, `tuik.TuikResponseError`, `tuik.ProvinceNotFoundError`, `tuik.TuikAuthError` (missing or rejected API key). Warning: `tuik.TuikDataWarning` (numeric inconsistency in TÜİK's own data; the data is returned unchanged).
 
 ## Usage notes
 

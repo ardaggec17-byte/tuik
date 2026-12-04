@@ -2,7 +2,7 @@
 
 Türkçe | [English](https://github.com/ardaggec17-byte/tuik/blob/main/README.md)
 
-TÜİK (Türkiye İstatistik Kurumu) nüfus, göç, doğum, ölüm, isim ve ilgili veriler için resmi olmayan Python istemcisi.
+TÜİK (Türkiye İstatistik Kurumu) nüfus, göç, doğum, ölüm, isim, aylık enflasyon ve işsizlik ile ilgili veriler için resmi olmayan Python istemcisi.
 
 > Bu proje resmî değildir. TÜİK (Türkiye İstatistik Kurumu) ile ilgisi veya bağlantısı yoktur; TÜİK tarafından desteklenmemekte ya da onaylanmamaktadır.
 
@@ -294,6 +294,58 @@ Bu grafiğin tam kodu: [`examples/net_migration_map.py`](examples/net_migration_
 - Sınır dosyası TÜİK Coğrafi İstatistik Portalı'ndan (cip.tuik.gov.tr) gelir. İlk kullanımda indirilir ve diğer veriler gibi önbelleğe alınır; pakete gömülü değildir. İl adları ve NUTS kodları `tuik.provinces()` tablosundan alınır.
 - Yalnızca bugünkü 81 ilin sınırı vardır. Tarihî illerin (örneğin 1927 nüfus tablolarındakiler) `province_code` değeri yoktur, birleştirmede düşerler.
 - Diğer bütün tablolarda olduğu gibi harita verisinde de kaynak olarak TÜİK'i gösterin (`tuik.cite(df)`).
+
+## Enflasyon ve işsizlik (v0.5)
+
+`tuik.inflation()` ve `tuik.unemployment()`, Ocak 2005'ten itibaren aylık ulusal serileri verir: her ay bir satır ve bir `date` sütunu. Böylece iki tablo tek bir `merge` ile birleşir:
+
+```python
+import tuik
+
+df = tuik.inflation().merge(tuik.unemployment(), on="date")
+df[["date", "annual_change", "unemployment_rate_sa"]].tail()
+```
+
+4 Aralık 2026 tarihli çıktı (birleştirme iki tabloda da bulunan ayları tutar):
+
+```
+          date  annual_change  unemployment_rate_sa
+257 2026-06-01          32.11                   7.7
+258 2026-07-01          31.75                   8.2
+259 2026-08-01          31.51                   7.8
+260 2026-09-01          29.73                   8.4
+261 2026-10-01          29.77                   8.3
+```
+
+- `inflation()` sütunları: `date`, `cpi` (tüketici fiyat endeksi, 2025=100), `monthly_change` (aylık), `ytd_change` (önceki yılın Aralık ayına göre), `annual_change` (yıllık), `annual_avg_change` (on iki aylık ortalamalara göre). Değişimler yüzde cinsinden, yayımlandığı gibidir.
+- `unemployment()` sütunları: `date`, `unemployment_rate` (işsizlik oranı), `employment_rate` (istihdam oranı), `participation_rate` (işgücüne katılım oranı). Oranlar yüzde cinsinden, 15 yaş ve üstü, iki cinsiyetin toplamıdır; her birinin mevsimsellikten arındırılmış hâli de vardır (`_sa`). Ayrıca `labour_force` (işgücü), `employed` (istihdam) ve `unemployed` (işsiz) bin kişi cinsinden, mevsimsellikten arındırılmamış olarak gelir.
+- TÜİK, Ocak 2026'da TÜFE'nin baz yılını 2025=100 olarak değiştirdi. Önceki aylar TÜİK'in geriye doğru zincirlediği seridir; değişim oranları yayımlandığı gibidir. TÜİK, 2021'de Hanehalkı İşgücü Araştırması'nın yöntemini değiştirdi; 2021 öncesiyle sonrasını karşılaştırmadan önce TÜİK'in metaverisine bakın. İki not da `df.attrs["notes"]` içindedir.
+
+### TÜİK API anahtarınız
+
+Bu iki fonksiyon TÜİK'in resmî SDMX web servisini kullanır ve ücretsiz, kişisel bir API anahtarı gerektirir. Paketin diğer bütün fonksiyonları anahtarsız çalışır.
+
+1. [veriportali.tuik.gov.tr](https://veriportali.tuik.gov.tr) adresinde hesap açın ve giriş yapın.
+2. "Kullanıcı Bilgileri" sayfasında telefonunuzu SMS ile doğrulayın ve API anahtarı üretin. Türk telefon numaranız yoksa erişim için info@tuik.gov.tr adresine yazın.
+3. Anahtarı `TUIK_API_KEY` ortam değişkenine koyun ve Python'u yeniden başlatın:
+
+```powershell
+# Windows (PowerShell)
+[Environment]::SetEnvironmentVariable("TUIK_API_KEY", "<anahtarınız>", "User")
+```
+
+```bash
+# macOS / Linux (satırı ~/.bashrc ya da ~/.zshrc dosyasına ekleyin)
+export TUIK_API_KEY="<anahtarınız>"
+```
+
+```python
+# Colab / Jupyter, yalnızca bu oturum için
+import os
+os.environ["TUIK_API_KEY"] = "<anahtarınız>"
+```
+
+Anahtarınızı paylaştığınız kodlara ya da notebook'lara asla yapıştırmayın. Anahtar yoksa fonksiyonlar bu adımları anlatan bir `tuik.TuikAuthError` verir. Anahtar yalnızca veri indirmek gerektiğinde okunur: son 7 günde indirilen tablo önbellekten gelir. Anahtar çalışmayı bırakırsa önbellekteki eski kopya bir uyarıyla döndürülür. Servis yavaştır ve istekler arasında beklenmesini ister; bu yüzden ilk indirme bir dakikayı bulabilir.
 
 ## Sonuçları kaydetme
 

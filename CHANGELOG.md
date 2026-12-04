@@ -3,6 +3,15 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.5.0] - 2026-12-04
+
+### Added
+- `inflation()`: monthly consumer price index (2025=100) and its monthly, year-to-date, annual and twelve-month-average changes, from January 2005.
+- `unemployment()`: monthly unemployment, employment and participation rates (also seasonally adjusted) and labour force, employed and unemployed counts (age 15+), from January 2005.
+- Both use TÜİK's official SDMX web service with the user's own free API key in `TUIK_API_KEY`. The key is never stored or shown; requests to the service are at least 12.5 s apart. `TuikAuthError` explains how to get a key. Every other function still works without one.
+- Checks: missing months, rates against the index, labour force against employed + unemployed, and the unemployment rate against the counts (`TuikDataWarning`; data is never altered).
+- README section "Inflation and unemployment" (EN and TR).
+
 ## [0.4.0] - 2026-12-03
 
 ### Added
