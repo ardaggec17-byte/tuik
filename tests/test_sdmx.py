@@ -12,7 +12,7 @@ import responses
 
 from tuik import _sdmx, _version
 from tuik._sdmx import ACCEPT, DATA_BASE, KEY_ENV, TOKEN_URL, SdmxClient
-from tuik.errors import TuikAuthError, TuikConnectionError
+from tuik.errors import TuikAuthError, TuikConnectionError, TuikResponseError
 
 FAKE_KEY = "sk-test-NOT-REAL-7f3a"
 DATA_URL = f"{DATA_BASE}/TR,DF_X,1.0/all"
@@ -240,3 +240,35 @@ def test_auth_error_not_connection_error() -> None:
 def test_shared_client_is_lazy_singleton(monkeypatch) -> None:
     monkeypatch.setattr(_sdmx, "_CLIENT", None)
     assert _sdmx._client() is _sdmx._client()
+
+
+def _traceback_with_locals(exc: BaseException) -> str:
+    import traceback
+
+    return "".join(traceback.TracebackException.from_exception(exc, capture_locals=True).format())
+
+
+@pytest.mark.parametrize("case", ["rejected", "5xx", "network", "bad-json"])
+def test_key_not_in_traceback_locals(rsps, clock, case) -> None:
+    if case == "rejected":
+        rsps.post(TOKEN_URL, status=401, body="")
+    elif case == "5xx":
+        for _ in range(5):
+            rsps.post(TOKEN_URL, status=500, body="")
+    elif case == "network":
+        for _ in range(5):
+            rsps.post(TOKEN_URL, body=requests.ConnectionError("down"))
+    else:
+        rsps.post(TOKEN_URL, body="not json")
+    with pytest.raises((TuikAuthError, TuikConnectionError, TuikResponseError)) as info:
+        _client().fetch_data("DF_X")
+    assert FAKE_KEY not in _traceback_with_locals(info.value)
+
+
+def test_token_redirect_not_followed(rsps, clock) -> None:
+    rsps.assert_all_requests_are_fired = False
+    rsps.post(TOKEN_URL, status=307, headers={"Location": "https://evil.example/token"})
+    rsps.post("https://evil.example/token", json={"access_token": "x", "expires_in": 300})
+    with pytest.raises(TuikResponseError, match="307"):
+        _client().fetch_data("DF_X")
+    assert all(c.request.url == TOKEN_URL for c in rsps.calls)

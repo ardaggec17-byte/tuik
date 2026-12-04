@@ -101,7 +101,11 @@ def _get(
             raise
         problem = str(exc).splitlines()[0]
         date = entry.retrieved_at.date().isoformat()
-        warn(f"TÜİK API key problem ({problem}); using cached data from {date}.", UserWarning)
+        warn(
+            f"TÜİK API key problem ({problem}); using cached data from {date}. "
+            f"Set a valid key in {_sdmx.KEY_ENV}: {_sdmx.README_URL}",
+            UserWarning,
+        )
         return parse(entry.payload), entry.retrieved_at
 
 
@@ -111,6 +115,8 @@ def _frame(
     missing = [k for k in columns if k not in series]
     if missing:
         raise TuikResponseError(f"SDMX response lacks series {missing} (from {url})")
+    if all(series[k].empty for k in columns):
+        raise TuikResponseError(f"SDMX response contains no observations (from {url})")
     df = pd.DataFrame({name: series[k] for k, name in columns.items()}).sort_index()
     df.index.name = "date"
     out: pd.DataFrame = df.reset_index()

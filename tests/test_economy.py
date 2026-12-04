@@ -211,6 +211,7 @@ def test_auth_error_with_stale_cache_warns_and_returns(fake_sdmx: FakeSdmx) -> N
     assert "API key problem" in message and "TÜİK rejected the API key" in message
     assert "more text" not in message
     assert FAKE_KEY not in message
+    assert "TUIK_API_KEY" in message and "github.com/ardaggec17-byte/tuik" in message
 
 
 def test_auth_error_no_cache_raises(fake_sdmx: FakeSdmx) -> None:
@@ -414,3 +415,18 @@ def test_merge_on_date(fake_sdmx: FakeSdmx) -> None:
     merged = infl.merge(lfs, on="date")
     assert len(merged) == 262
     assert merged["date"].is_unique
+
+
+@pytest.mark.parametrize("flow", ["DF_TUFE_SDMX_TT10", LFS_FLOW])
+def test_series_without_observations_not_cached(fake_sdmx: FakeSdmx, flow: str) -> None:
+    keys = (
+        [cpi_key(d) for d in "12345"]
+        if flow != LFS_FLOW
+        else [lfs_key(g, sa) for g in LFS_VALUES for sa in ("N", "S")]
+    )
+    fake_sdmx.payloads[flow] = make_generic([(k, {}) for k in keys])
+    call = tuik.inflation if flow != LFS_FLOW else tuik.unemployment
+    with pytest.raises(TuikResponseError, match="no observations"):
+        call()
+    assert _cache.read("sdmx-tufe-tt10") is None
+    assert _cache.read("sdmx-isgucu-aylik-temel") is None

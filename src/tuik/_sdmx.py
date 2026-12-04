@@ -25,7 +25,7 @@ ACCEPT = "application/vnd.sdmx.genericdata+xml;version=2.1"
 KEY_ENV = "TUIK_API_KEY"
 MIN_INTERVAL = 12.5
 _RENEW_MARGIN = 30.0
-_README = "https://github.com/ardaggec17-byte/tuik#inflation-and-unemployment-v05"
+README_URL = "https://github.com/ardaggec17-byte/tuik#inflation-and-unemployment-v05"
 _ISSUES = "TÜİK may have changed this service; please open an issue at https://github.com/ardaggec17-byte/tuik/issues"
 
 MISSING_KEY_MESSAGE = f"""\
@@ -39,7 +39,7 @@ inflation() and unemployment() need your own free TÜİK API key in the {KEY_ENV
    macOS / Linux:        export {KEY_ENV}="<your key>"   (add it to ~/.bashrc or ~/.zshrc)
    Colab / Jupyter:      import os; os.environ["{KEY_ENV}"] = "<your key>"  (do not share the notebook with the key in it)
 
-Never paste your key into code you share. Details: {_README}"""
+Never paste your key into code you share. Details: {README_URL}"""
 
 
 class SdmxClient:
@@ -77,49 +77,64 @@ class SdmxClient:
         if delay > 0:
             time.sleep(delay)
 
+    def _post_token(self) -> tuple[int, object, str]:
+        """POST the key once; return ``(status, parsed JSON or None, failure name)``.
+
+        The key exists only in this frame, which never raises: callers raise, so no
+        traceback (even one that captures local variables) holds the key. Redirects
+        are not followed, so the key is never sent to another host.
+        """
+        form = {
+            "grant_type": "password",
+            "client_id": "nsi-ws-consumer",
+            "api_key": (os.environ.get(KEY_ENV) or "").strip(),
+        }
+        try:
+            resp = self._session.post(TOKEN_URL, data=form, timeout=TIMEOUT, allow_redirects=False)
+        except requests.RequestException as exc:
+            return 0, None, type(exc).__name__  # never the message: it may echo the form
+        status = resp.status_code
+        doc: object = None
+        if status < 300:
+            try:
+                doc = resp.json()
+            except ValueError:
+                doc = None
+        return status, doc, ""
+
     def _fetch_token(self) -> None:
-        key = (os.environ.get(KEY_ENV) or "").strip()
-        if not key:
+        if not (os.environ.get(KEY_ENV) or "").strip():
             raise TuikAuthError(MISSING_KEY_MESSAGE)
-        form = {"grant_type": "password", "client_id": "nsi-ws-consumer", "api_key": key}
         failure = ""
         for attempt in range(self._retries):
             self._wait(attempt, paced=False)
-            try:
-                resp = self._session.post(TOKEN_URL, data=form, timeout=TIMEOUT)
-            except requests.RequestException as exc:
-                failure = type(exc).__name__  # never the message: it may echo the form
+            status, doc, network = self._post_token()
+            if network:
+                failure = network
                 continue
-            if resp.status_code in (400, 401):
-                break
-            if resp.status_code == 403:
+            if status in (400, 401):
+                raise TuikAuthError(
+                    f"TÜİK rejected the API key in {KEY_ENV}. Check that it is copied completely "
+                    f"and is still valid on the Veri Portalı 'Kullanıcı Bilgileri' page. {README_URL}"
+                )
+            if status == 403:
                 raise TuikConnectionError(f"HTTP 403 (access refused) from {TOKEN_URL}")
-            if resp.status_code == 429 or resp.status_code >= 500:
-                failure = f"HTTP {resp.status_code}"
+            if status == 429 or status >= 500:
+                failure = f"HTTP {status}"
                 continue
-            if resp.status_code >= 400:
-                raise TuikResponseError(f"HTTP {resp.status_code} from {TOKEN_URL}. {_ISSUES}")
-            try:
-                doc = resp.json()
-                token, expires_in = doc["access_token"], float(doc.get("expires_in", 300))
-            except (ValueError, KeyError, TypeError):
-                raise TuikResponseError(
-                    f"Token response lacks 'access_token' ({TOKEN_URL}). {_ISSUES}"
-                ) from None
-            if not isinstance(token, str) or not token:
+            if status >= 300:
+                raise TuikResponseError(f"HTTP {status} from {TOKEN_URL}. {_ISSUES}")
+            token = doc.get("access_token") if isinstance(doc, dict) else None
+            expires = doc.get("expires_in", 300) if isinstance(doc, dict) else None
+            if not isinstance(token, str) or not token or not isinstance(expires, (int, float)):
                 raise TuikResponseError(
                     f"Token response lacks 'access_token' ({TOKEN_URL}). {_ISSUES}"
                 )
             self._token = token
-            self._expires = time.monotonic() + expires_in
+            self._expires = time.monotonic() + float(expires)
             return
-        else:
-            raise TuikConnectionError(
-                f"Could not reach {TOKEN_URL} after {self._retries} attempts: {failure}"
-            )
-        raise TuikAuthError(
-            f"TÜİK rejected the API key in {KEY_ENV}. Check that it is copied completely and is "
-            f"still valid on the Veri Portalı 'Kullanıcı Bilgileri' page. {_README}"
+        raise TuikConnectionError(
+            f"Could not reach {TOKEN_URL} after {self._retries} attempts: {failure}"
         )
 
     def _bearer(self) -> str:
@@ -153,7 +168,7 @@ class SdmxClient:
             if resp.status_code == 401:
                 if renewed:
                     raise TuikAuthError(
-                        f"TÜİK refused the access token for {url} twice; check {KEY_ENV}. {_README}"
+                        f"TÜİK refused the access token for {url} twice; check {KEY_ENV}. {README_URL}"
                     )
                 renewed = True
                 self._token = None
