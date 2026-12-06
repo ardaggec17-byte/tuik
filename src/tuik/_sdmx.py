@@ -10,6 +10,7 @@ from __future__ import annotations
 import math
 import os
 import re
+import threading
 import time
 import xml.etree.ElementTree as ET
 
@@ -64,6 +65,7 @@ class SdmxClient:
         self._token: str | None = None
         self._expires = 0.0
         self._last: float | None = None
+        self._lock = threading.Lock()  # one request at a time, also across threads
 
     def __repr__(self) -> str:
         return f"SdmxClient(min_interval={self._min_interval}, token={'set' if self._token else 'none'})"
@@ -145,6 +147,10 @@ class SdmxClient:
 
     def fetch_data(self, dataflow: str, key: str = "all") -> str:
         """Return the SDMX-ML 2.1 Generic XML for ``dataflow`` and series ``key``."""
+        with self._lock:
+            return self._fetch_data(dataflow, key)
+
+    def _fetch_data(self, dataflow: str, key: str) -> str:
         url = f"{DATA_BASE}/TR,{dataflow},1.0/{key}"
         renewed = False
         last = ""
@@ -265,7 +271,10 @@ def select(
             raise _bad(url, f"release period {_RELEASE}={period!r} is not YYYY_MM")
         values = tuple(key.get(d, "") for d in dims)
         group: VaryKey = values[0] if isinstance(vary, str) else values
-        grouped.setdefault(group, []).append((period, obs))
+        releases = grouped.setdefault(group, [])
+        if any(p == period for p, _ in releases):
+            raise _bad(url, f"series {group} appears twice in release period {period!r}")
+        releases.append((period, obs))
     out: dict[VaryKey, pd.Series] = {}
     for group, releases in grouped.items():
         merged: dict[str, str | None] = {}
@@ -282,11 +291,13 @@ def select(
 
 
 _CLIENT: SdmxClient | None = None
+_CLIENT_LOCK = threading.Lock()
 
 
 def _client() -> SdmxClient:
     """Lazily created shared SDMX client."""
     global _CLIENT
-    if _CLIENT is None:
-        _CLIENT = SdmxClient()
-    return _CLIENT
+    with _CLIENT_LOCK:
+        if _CLIENT is None:
+            _CLIENT = SdmxClient()
+        return _CLIENT

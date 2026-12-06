@@ -129,3 +129,14 @@ def test_unparsable_value_rejected() -> None:
     series = _parsed([(_key(DEGISIM="1"), {"2005-01": "abc"})])
     with pytest.raises(TuikResponseError, match="abc"):
         select(series, {}, "DEGISIM", URL)
+
+
+def test_duplicate_series_same_release_rejected() -> None:
+    series = _parsed(
+        [
+            (_key(DEGISIM="1"), {"2005-01": "1"}),
+            (_key(DEGISIM="1"), {"2005-02": "2"}),
+        ]
+    )
+    with pytest.raises(TuikResponseError, match="twice"):
+        select(series, {}, "DEGISIM", URL)

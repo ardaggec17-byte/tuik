@@ -272,3 +272,27 @@ def test_token_redirect_not_followed(rsps, clock) -> None:
     with pytest.raises(TuikResponseError, match="307"):
         _client().fetch_data("DF_X")
     assert all(c.request.url == TOKEN_URL for c in rsps.calls)
+
+
+def test_parallel_calls_are_serialized(monkeypatch) -> None:
+    import threading
+    import time as real_time
+
+    starts: list[float] = []
+    with responses.RequestsMock() as r:
+        r.post(TOKEN_URL, json={"access_token": "tok1", "expires_in": 300})
+
+        def slow(request):
+            starts.append(real_time.monotonic())
+            real_time.sleep(0.05)
+            return (200, {}, "x")
+
+        r.add_callback(responses.GET, DATA_URL, callback=slow)
+        c = SdmxClient(min_interval=0.3, backoff=(0, 0, 0, 0))
+        threads = [threading.Thread(target=c.fetch_data, args=("DF_X",)) for _ in range(2)]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+    assert len(starts) == 2
+    assert abs(starts[1] - starts[0]) >= 0.3
