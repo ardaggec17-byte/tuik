@@ -342,6 +342,7 @@ export TUIK_API_KEY="<anahtarınız>"
 ```python
 # Colab / Jupyter, yalnızca bu oturum için
 import os
+
 os.environ["TUIK_API_KEY"] = "<anahtarınız>"
 ```
 

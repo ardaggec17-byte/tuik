@@ -342,6 +342,7 @@ export TUIK_API_KEY="<your key>"
 ```python
 # Colab / Jupyter, for this session only
 import os
+
 os.environ["TUIK_API_KEY"] = "<your key>"
 ```
 
