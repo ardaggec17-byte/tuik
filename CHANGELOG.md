@@ -3,7 +3,7 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [0.5.0] - 2026-12-04
+## [0.5.0] - 2026-12-06
 
 ### Added
 - `inflation()`: monthly consumer price index (2025=100) and its monthly, year-to-date, annual and twelve-month-average changes, from January 2005.
