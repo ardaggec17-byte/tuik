@@ -105,3 +105,60 @@ def fake_nip(tmp_cache: Path, monkeypatch: pytest.MonkeyPatch) -> FakeNipClient:
     client = FakeNipClient(_nip_tables())
     monkeypatch.setattr("tuik._fetch._client", lambda: client)
     return client
+
+
+_PORTAL = _FIXTURES / "portal"
+
+
+class FakePortalClient:
+    """Fake ``NipClient`` serving the v0.6 portal fixtures (JSON services and HTML tables).
+
+    Files are ``<endpoint or table>-<turkiye|hepsi>.<json|html>``; ``override`` replaces
+    a payload by the same ``(name, level)`` key.
+    """
+
+    def __init__(self) -> None:
+        self.calls: list[tuple[str, dict[str, str]]] = []
+        self.override: dict[tuple[str, str], Any] = {}
+
+    def fetch_json_table(
+        self,
+        url: str,
+        page: str,
+        form: dict[str, str],
+        progress: bool = True,
+        desc: str = "TÜİK",
+    ) -> list[dict[str, Any]]:
+        name = url.rsplit("/", 1)[-1]
+        self.calls.append((name, dict(form)))
+        key = (name, "hepsi" if form.get("ilAdi") == "" else "turkiye")
+        if key in self.override:
+            rows: list[dict[str, Any]] = self.override[key]
+            return rows
+        path = _PORTAL / f"{key[0]}-{key[1]}.json"
+        loaded: list[dict[str, Any]] = json.loads(path.read_text(encoding="utf-8"))
+        return loaded
+
+    def fetch_table(self, page: str, value: str = "", name: str | None = None) -> str:
+        table = name or page
+        self.calls.append((table, {"value": value}))
+        key = (table, "hepsi" if value else "turkiye")
+        if key in self.override:
+            html: str = self.override[key]
+            return html
+        return (_PORTAL / f"{key[0]}-{key[1]}.html").read_text(encoding="utf-8")
+
+
+@pytest.fixture
+def fake_portal(tmp_cache: Path, monkeypatch: pytest.MonkeyPatch) -> FakePortalClient:
+    client = FakePortalClient()
+    monkeypatch.setattr("tuik._fetch._client", lambda: client)
+    return client
+
+
+def portal_json(name: str, level: str) -> list[dict[str, Any]]:
+    """A fresh copy of a portal JSON fixture, to edit for an ``override``."""
+    rows: list[dict[str, Any]] = json.loads(
+        (_PORTAL / f"{name}-{level}.json").read_text(encoding="utf-8")
+    )
+    return rows

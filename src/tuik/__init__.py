@@ -12,6 +12,7 @@ from tuik.demography import (
     population_indicators,
 )
 from tuik.economy import inflation, unemployment
+from tuik.education import education
 from tuik.errors import (
     ProvinceNotFoundError,
     TuikAuthError,
@@ -72,4 +73,5 @@ __all__ = [  # noqa: RUF022 - order is part of the documented public API
     "TuikAuthError",
     "get",
     "search",
+    "education",
 ]

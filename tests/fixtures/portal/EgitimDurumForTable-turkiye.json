@@ -1,0 +1,222 @@
+[
+{
+"Yil": 2025,
+"IlKodu": 0,
+"IlAdi": "TÜRKİYE",
+"EgitimDurum": "OKUMA YAZMA BİLMEYEN",
+"Toplam": 1707681,
+"Erkek": 295576,
+"Kadin": 1412105,
+"ErkekOran": 0.7,
+"KadinOran": 3.6
+},
+{
+"Yil": 2025,
+"IlKodu": 0,
+"IlAdi": "TÜRKİYE",
+"EgitimDurum": "OKUMA YAZMA BİLEN FAKAT BİR OKUL BİTİRMEYEN",
+"Toplam": 7245858,
+"Erkek": 3110648,
+"Kadin": 4135210,
+"ErkekOran": 7.8,
+"KadinOran": 10.4
+},
+{
+"Yil": 2025,
+"IlKodu": 0,
+"IlAdi": "TÜRKİYE",
+"EgitimDurum": "İLKOKUL",
+"Toplam": 16643906,
+"Erkek": 7074279,
+"Kadin": 9569627,
+"ErkekOran": 17.8,
+"KadinOran": 24.1
+},
+{
+"Yil": 2025,
+"IlKodu": 0,
+"IlAdi": "TÜRKİYE",
+"EgitimDurum": "ORTAOKUL VEYA DENGİ MESLEK OKULU",
+"Toplam": 13657862,
+"Erkek": 7437091,
+"Kadin": 6220771,
+"ErkekOran": 18.8,
+"KadinOran": 15.7
+},
+{
+"Yil": 2025,
+"IlKodu": 0,
+"IlAdi": "TÜRKİYE",
+"EgitimDurum": "İLKÖĞRETİM",
+"Toplam": 4942956,
+"Erkek": 2788109,
+"Kadin": 2154847,
+"ErkekOran": 7.0,
+"KadinOran": 5.4
+},
+{
+"Yil": 2025,
+"IlKodu": 0,
+"IlAdi": "TÜRKİYE",
+"EgitimDurum": "LİSE VEYA DENGİ MESLEK OKULU",
+"Toplam": 19570121,
+"Erkek": 10976553,
+"Kadin": 8593568,
+"ErkekOran": 27.7,
+"KadinOran": 21.6
+},
+{
+"Yil": 2025,
+"IlKodu": 0,
+"IlAdi": "TÜRKİYE",
+"EgitimDurum": "YÜKSEKOKUL VEYA FAKÜLTE",
+"Toplam": 13544179,
+"Erkek": 6864585,
+"Kadin": 6679594,
+"ErkekOran": 17.3,
+"KadinOran": 16.8
+},
+{
+"Yil": 2025,
+"IlKodu": 0,
+"IlAdi": "TÜRKİYE",
+"EgitimDurum": "YÜKSEK LİSANS VE ÜZERİ",
+"Toplam": 2063064,
+"Erkek": 1088657,
+"Kadin": 974407,
+"ErkekOran": 2.7,
+"KadinOran": 2.5
+},
+{
+"Yil": 2025,
+"IlKodu": 0,
+"IlAdi": "TÜRKİYE",
+"EgitimDurum": "BİLİNMEYEN",
+"Toplam": 747271,
+"Erkek": 362172,
+"Kadin": 385099,
+"ErkekOran": 0.9,
+"KadinOran": 1.0
+},
+{
+"Yil": 2025,
+"IlKodu": 0,
+"IlAdi": "TÜRKİYE",
+"EgitimDurum": "TOPLAM",
+"Toplam": 80122898,
+"Erkek": 39997670,
+"Kadin": 40125228,
+"ErkekOran": 0.0,
+"KadinOran": 0.0
+},
+{
+"Yil": 2024,
+"IlKodu": 0,
+"IlAdi": "TÜRKİYE",
+"EgitimDurum": "OKUMA YAZMA BİLMEYEN",
+"Toplam": 1763498,
+"Erkek": 296083,
+"Kadin": 1467415,
+"ErkekOran": 0.8,
+"KadinOran": 3.7
+},
+{
+"Yil": 2024,
+"IlKodu": 0,
+"IlAdi": "TÜRKİYE",
+"EgitimDurum": "OKUMA YAZMA BİLEN FAKAT BİR OKUL BİTİRMEYEN",
+"Toplam": 7461239,
+"Erkek": 3211130,
+"Kadin": 4250109,
+"ErkekOran": 8.2,
+"KadinOran": 10.8
+},
+{
+"Yil": 2024,
+"IlKodu": 0,
+"IlAdi": "TÜRKİYE",
+"EgitimDurum": "İLKOKUL",
+"Toplam": 16705288,
+"Erkek": 7116400,
+"Kadin": 9588888,
+"ErkekOran": 18.1,
+"KadinOran": 24.3
+},
+{
+"Yil": 2024,
+"IlKodu": 0,
+"IlAdi": "TÜRKİYE",
+"EgitimDurum": "ORTAOKUL VEYA DENGİ MESLEK OKULU",
+"Toplam": 13659756,
+"Erkek": 7462596,
+"Kadin": 6197160,
+"ErkekOran": 19.0,
+"KadinOran": 15.7
+},
+{
+"Yil": 2024,
+"IlKodu": 0,
+"IlAdi": "TÜRKİYE",
+"EgitimDurum": "İLKÖĞRETİM",
+"Toplam": 4964882,
+"Erkek": 2805285,
+"Kadin": 2159597,
+"ErkekOran": 7.1,
+"KadinOran": 5.5
+},
+{
+"Yil": 2024,
+"IlKodu": 0,
+"IlAdi": "TÜRKİYE",
+"EgitimDurum": "LİSE VEYA DENGİ MESLEK OKULU",
+"Toplam": 19016513,
+"Erkek": 10632665,
+"Kadin": 8383848,
+"ErkekOran": 27.1,
+"KadinOran": 21.3
+},
+{
+"Yil": 2024,
+"IlKodu": 0,
+"IlAdi": "TÜRKİYE",
+"EgitimDurum": "YÜKSEKOKUL VEYA FAKÜLTE",
+"Toplam": 13136498,
+"Erkek": 6712550,
+"Kadin": 6423948,
+"ErkekOran": 17.1,
+"KadinOran": 16.3
+},
+{
+"Yil": 2024,
+"IlKodu": 0,
+"IlAdi": "TÜRKİYE",
+"EgitimDurum": "YÜKSEK LİSANS VE ÜZERİ",
+"Toplam": 1964428,
+"Erkek": 1046577,
+"Kadin": 917851,
+"ErkekOran": 2.7,
+"KadinOran": 2.3
+},
+{
+"Yil": 2024,
+"IlKodu": 0,
+"IlAdi": "TÜRKİYE",
+"EgitimDurum": "BİLİNMEYEN",
+"Toplam": 725948,
+"Erkek": 356231,
+"Kadin": 369717,
+"ErkekOran": 0.0,
+"KadinOran": 0.0
+},
+{
+"Yil": 2024,
+"IlKodu": 0,
+"IlAdi": "TÜRKİYE",
+"EgitimDurum": "TOPLAM",
+"Toplam": 79398050,
+"Erkek": 39639517,
+"Kadin": 39758533,
+"ErkekOran": 0.0,
+"KadinOran": 0.0
+}
+]

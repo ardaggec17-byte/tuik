@@ -38,6 +38,7 @@ def test_all_exact() -> None:
         "TuikAuthError",
         "get",
         "search",
+        "education",
     ]
 
 

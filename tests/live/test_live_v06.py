@@ -1,0 +1,35 @@
+"""Live contract tests for the v0.6 portal tables (run with ``pytest -m live``).
+
+Each table is requested once per level. Any ``TuikDataWarning`` fails the test.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Iterator
+from pathlib import Path
+
+import pytest
+
+import tuik
+
+pytestmark = [
+    pytest.mark.live,
+    pytest.mark.filterwarnings("error::tuik.errors.TuikDataWarning"),
+]
+
+
+@pytest.fixture(scope="module", autouse=True)
+def _live_env(tmp_path_factory: pytest.TempPathFactory) -> Iterator[Path]:
+    cache = tmp_path_factory.mktemp("tuik-live-cache")
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setenv("TUIK_CACHE_DIR", str(cache))
+        mp.setenv("TUIK_PROGRESS", "0")
+        yield cache
+
+
+def test_education() -> None:
+    tr = tuik.education()
+    assert tr["year"].min() == 2008 and tr["year"].max() >= 2025
+    assert set(tr["education"]) >= {"total", "illiterate", "higher_education"}
+    prov = tuik.education(province="all", year=2025)
+    assert prov["province_code"].nunique() == 81
