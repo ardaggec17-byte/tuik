@@ -12,6 +12,7 @@ from typing import Any
 
 import pandas as pd
 
+from tuik._fetch import collects_stale
 from tuik._text import tr_fold
 
 _REGISTRY: pd.DataFrame | None = None
@@ -21,7 +22,12 @@ def registry() -> pd.DataFrame:
     """The catalog: one row per dataset id (cached, read from ``data/registry.csv``)."""
     global _REGISTRY
     if _REGISTRY is None:
-        text = resources.files("tuik").joinpath("data", "registry.csv").read_text(encoding="utf-8")
+        text = (
+            resources.files("tuik")
+            .joinpath("data")
+            .joinpath("registry.csv")
+            .read_text(encoding="utf-8")
+        )
         _REGISTRY = pd.read_csv(StringIO(text), dtype=str, keep_default_na=False)
     out: pd.DataFrame = _REGISTRY.copy()
     return out
@@ -54,6 +60,7 @@ def resolve(name: str) -> Callable[..., pd.DataFrame]:
     return func
 
 
+@collects_stale
 def get(name: str, /, **kwargs: Any) -> pd.DataFrame:
     """Download dataset ``name`` from the catalog as a tidy, validated table.
 
