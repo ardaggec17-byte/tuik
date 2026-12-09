@@ -37,6 +37,7 @@ def test_all_exact() -> None:
         "unemployment",
         "TuikAuthError",
         "get",
+        "search",
     ]
 
 

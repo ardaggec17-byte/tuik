@@ -263,6 +263,7 @@ def test_every_public_data_function_collects_stale() -> None:
         "cite",
         "clear_cache",
         "__version__",
+        "search",
     }
     checked = []
     for name in tuik.__all__:

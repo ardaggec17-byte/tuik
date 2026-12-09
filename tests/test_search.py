@@ -1,0 +1,98 @@
+import pytest
+
+import tuik
+from tuik import registry as reg
+
+
+def _ids(text: str) -> list[str]:
+    out = tuik.search(text, as_frame=True)
+    assert out is not None
+    return list(out["id"])
+
+
+@pytest.mark.parametrize("text", ["işsizlik", "İŞSİZLİK", "issizlik", "ışsizlik", "  İşsizlik  "])
+def test_turkish_folding(text: str) -> None:
+    assert _ids(text)[0] == "unemployment"
+
+
+def test_english_keyword() -> None:
+    assert _ids("unemployment")[0] == "unemployment"
+
+
+def test_multi_word() -> None:
+    assert _ids("net göç")[0] == "migration_summary"
+
+
+def test_ranking_exact_id_first() -> None:
+    ids = _ids("population")
+    assert ids[0] == "population"
+    assert "population_by_age" in ids
+
+
+def test_typo_redirect_message(capsys: pytest.CaptureFixture[str]) -> None:
+    tuik.search("isizlk")
+    out = capsys.readouterr().out.splitlines()
+    assert out[0] == '"isizlk" için sonuç yok, en yakın eşleşme "işsizlik" gösteriliyor:'
+    assert any('tuik.get("unemployment"' in line for line in out)
+
+
+def test_not_found_message(capsys: pytest.CaptureFixture[str]) -> None:
+    assert tuik.search("zzqqxx") is None
+    assert capsys.readouterr().out.strip() == (
+        '"zzqqxx" için sonuç bulunamadı. Aradığınız veri katalogda yoksa istek açabilirsiniz: '
+        "https://github.com/ardaggec17-byte/tuik/issues"
+    )
+
+
+def test_not_found_as_frame_empty() -> None:
+    out = tuik.search("zzqqxx", as_frame=True)
+    assert out is not None
+    assert out.empty
+
+
+def test_listing_format(capsys: pytest.CaptureFixture[str]) -> None:
+    tuik.search("enflasyon")
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[0] == "1 sonuç:"
+    assert lines[1] == ""
+    assert lines[2] == "1. Aylık enflasyon (TÜFE) (aylık, Türkiye), 2005-01 – 2026-11"
+    assert lines[3] == '   tuik.get("inflation", start="2025-01", end="2026-11")'
+
+
+def test_timeless_and_both_levels(capsys: pytest.CaptureFixture[str]) -> None:
+    tuik.search("plaka kodu")
+    out = capsys.readouterr().out
+    assert "İl listesi (plaka kodu, ad) (zaman serisi değil, il düzeyi)\n" in out
+    tuik.search("boşanma")
+    assert "Boşanma (yıllık, Türkiye ve il düzeyi), 2001 – 2025" in capsys.readouterr().out
+
+
+def test_empty_lists_all_topics(capsys: pytest.CaptureFixture[str]) -> None:
+    tuik.search()
+    out = capsys.readouterr().out
+    for topic in reg.registry()["topic_tr"].unique():
+        assert f"## {topic}" in out
+    for example in reg.registry()["example"]:
+        assert example in out
+
+
+def test_as_frame_returns_rows_and_prints_nothing(capsys: pytest.CaptureFixture[str]) -> None:
+    out = tuik.search("göç", as_frame=True)
+    assert out is not None
+    assert list(out.columns) == ["id", "title_tr", "frequency", "levels", "coverage", "example"]
+    assert capsys.readouterr().out == ""
+
+
+def test_default_returns_none(capsys: pytest.CaptureFixture[str]) -> None:
+    assert tuik.search("göç") is None
+    assert "sonuç:" in capsys.readouterr().out
+
+
+def test_every_row_findable_by_own_title() -> None:
+    for row in reg.registry().itertuples():
+        assert row.id in _ids(row.title_tr), row.id
+
+
+def test_bad_type() -> None:
+    with pytest.raises(TypeError):
+        tuik.search(5)  # type: ignore[arg-type]
