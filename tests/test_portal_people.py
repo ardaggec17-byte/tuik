@@ -128,12 +128,16 @@ def test_citizenship_provinces(fake_portal: FakePortalClient) -> None:
     assert row["total"] == 8850
 
 
-def test_citizenship_provinces_above_country_warn(fake_portal: FakePortalClient) -> None:
+def test_citizenship_yearly_totals_checked(fake_portal: FakePortalClient) -> None:
+    hepsi = portal_json(CIT, "hepsi")
+    total = sum(r["Toplam"] for r in hepsi)
+    one = {**hepsi[0], "IlKayitNo": 0, "IlAdi": "TÜRKİYE", "Toplam": total}
+    fake_portal.override[(CIT, "turkiye")] = [one]
     tuik.get("citizenship")
-    rows = portal_json(CIT, "hepsi")
-    rows[0]["Toplam"] += 10_000_000
-    fake_portal.override[(CIT, "hepsi")] = rows
-    with pytest.warns(TuikDataWarning, match="citizenship_provinces_above_country"):
+    _strict(name="citizenship", province="all")  # yearly totals agree: no warning
+    fake_portal.override[(CIT, "turkiye")] = [{**one, "Toplam": total + 1}]
+    tuik.get("citizenship", refresh=True)
+    with pytest.warns(TuikDataWarning, match="citizenship_provinces_total"):
         tuik.get("citizenship", province="all")
 
 

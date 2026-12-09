@@ -113,8 +113,9 @@ def citizenship(
 ) -> pd.DataFrame:
     """Foreign population by country of citizenship (ADNKS), largest first.
 
-    TÜİK's province tables do not add up to the Türkiye table, so only "provinces
-    above Türkiye" is checked.
+    In province tables TÜİK groups each province's small countries under "Diğer
+    Ülkeler", so a country's provinces do not add up to its Türkiye figure; only the
+    yearly totals are checked against Türkiye.
     """
     level, codes = _nip.select(province)
     rows, when = _tables.json_rows(_CIT, _CIT_PAGE, level, refresh, {"yabanciUlkeAdi": ""})
@@ -123,12 +124,8 @@ def citizenship(
     if level == "province":
         country = _tables.fresh_json(_CIT, "country")
         if country is not None:
-            sums = df.groupby(["year", "country_code"])["total"].sum()
-            tr = _parse_cit(country).set_index(["year", "country_code"])["total"]
-            both = pd.concat([sums.rename("p"), tr.rename("t")], axis=1, join="inner")
-            years = sorted({int(y) for y, _ in both.index[(both["p"] > both["t"]).to_numpy(bool)]})
-            _validate._report(
-                "citizenship_provinces_above_country", [(y, "Türkiye") for y in years]
+            _validate.check_provinces_total(
+                df, _parse_cit(country), "total", "citizenship_provinces_total"
             )
     df["_o"] = -df["total"]
     return _tables.finish(df, level, codes, year, _CIT_PAGE, when, sort=["_o", "country"])
