@@ -26,6 +26,7 @@ from tuik.migration_stats import international_migration, migration_reasons, mig
 from tuik.names import baby_names, common_names, common_surnames
 from tuik.population import population, population_by_age
 from tuik.provinces import provinces
+from tuik.registry import get
 from tuik.vital import births, deaths, divorces, marriages
 
 
@@ -68,4 +69,5 @@ __all__ = [  # noqa: RUF022 - order is part of the documented public API
     "inflation",
     "unemployment",
     "TuikAuthError",
+    "get",
 ]
