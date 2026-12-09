@@ -33,9 +33,12 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest", "responses", "ruff", "mypy", "pandas-stubs", "types-requests", "types-tqdm"]
+dev = ["pytest", "responses", "ruff", "mypy", "pandas-stubs", "types-requests", "types-tqdm", "openpyxl>=3.1", "pyreadstat>=1.2", "pyarrow>=14"]
 examples = ["matplotlib"]
 geo = ["geopandas>=0.14", "matplotlib"]
+excel = ["openpyxl>=3.1"]
+spss = ["pyreadstat>=1.2"]
+parquet = ["pyarrow>=14"]
 
 [project.urls]
 Homepage = "https://github.com/ardaggec17-byte/tuik"
