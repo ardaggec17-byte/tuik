@@ -1,0 +1,2706 @@
+[
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"YabanciUlkeKodu": 9840,
+"YabanciUlkeAd": "AFGANİSTAN",
+"Toplam": 806
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"YabanciUlkeKodu": 9893,
+"YabanciUlkeAd": "ALMANYA",
+"Toplam": 1821
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"YabanciUlkeKodu": 9988,
+"YabanciUlkeAd": "AMERİKA BİRLEŞİK DEVLETLERİ",
+"Toplam": 234
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"YabanciUlkeKodu": 9846,
+"YabanciUlkeAd": "AVUSTRALYA",
+"Toplam": 24
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"YabanciUlkeKodu": 9847,
+"YabanciUlkeAd": "AVUSTURYA",
+"Toplam": 108
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"YabanciUlkeKodu": 9814,
+"YabanciUlkeAd": "AZERBAYCAN",
+"Toplam": 546
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"YabanciUlkeKodu": 9850,
+"YabanciUlkeAd": "BANGLADEŞ",
+"Toplam": 21
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"YabanciUlkeKodu": 9985,
+"YabanciUlkeAd": "BİRLEŞİK KRALLIK",
+"Toplam": 27
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"YabanciUlkeKodu": 9859,
+"YabanciUlkeAd": "BULGARİSTAN",
+"Toplam": 29
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"YabanciUlkeKodu": 9842,
+"YabanciUlkeAd": "CEZAYİR",
+"Toplam": 108
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"YabanciUlkeKodu": 9868,
+"YabanciUlkeAd": "ÇİN",
+"Toplam": 248
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"YabanciUlkeKodu": 9838,
+"YabanciUlkeAd": "DİĞER ÜLKELER",
+"Toplam": 403
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"YabanciUlkeKodu": 9906,
+"YabanciUlkeAd": "ENDONEZYA",
+"Toplam": 119
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"YabanciUlkeKodu": 9887,
+"YabanciUlkeAd": "ETİYOPYA",
+"Toplam": 29
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"YabanciUlkeKodu": 9935,
+"YabanciUlkeAd": "FAS",
+"Toplam": 147
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"YabanciUlkeKodu": 9950,
+"YabanciUlkeAd": "FİLİPİNLER",
+"Toplam": 123
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"YabanciUlkeKodu": 9812,
+"YabanciUlkeAd": "FİLİSTİN",
+"Toplam": 150
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"YabanciUlkeKodu": 9809,
+"YabanciUlkeAd": "GÜNEY KORE",
+"Toplam": 50
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"YabanciUlkeKodu": 9821,
+"YabanciUlkeAd": "GÜRCİSTAN",
+"Toplam": 72
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"YabanciUlkeKodu": 9905,
+"YabanciUlkeAd": "HİNDİSTAN",
+"Toplam": 252
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"YabanciUlkeKodu": 9938,
+"YabanciUlkeAd": "HOLLANDA",
+"Toplam": 101
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"YabanciUlkeKodu": 9908,
+"YabanciUlkeAd": "IRAK",
+"Toplam": 3298
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"YabanciUlkeKodu": 9907,
+"YabanciUlkeAd": "İRAN",
+"Toplam": 434
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"YabanciUlkeKodu": 9968,
+"YabanciUlkeAd": "İSPANYA",
+"Toplam": 131
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"YabanciUlkeKodu": 9986,
+"YabanciUlkeAd": "KAMERUN",
+"Toplam": 15
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"YabanciUlkeKodu": 9822,
+"YabanciUlkeAd": "KAZAKİSTAN",
+"Toplam": 95
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"YabanciUlkeKodu": 9916,
+"YabanciUlkeAd": "KENYA",
+"Toplam": 22
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"YabanciUlkeKodu": 9823,
+"YabanciUlkeAd": "KIRGIZİSTAN",
+"Toplam": 135
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"YabanciUlkeKodu": 9875,
+"YabanciUlkeAd": "KUZEY KIBRIS TÜRK CUMHURİYETİ",
+"Toplam": 73
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"YabanciUlkeKodu": 9919,
+"YabanciUlkeAd": "LÜBNAN",
+"Toplam": 71
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"YabanciUlkeKodu": 9884,
+"YabanciUlkeAd": "MISIR",
+"Toplam": 65
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"YabanciUlkeKodu": 9829,
+"YabanciUlkeAd": "MOLDOVA",
+"Toplam": 27
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"YabanciUlkeKodu": 9937,
+"YabanciUlkeAd": "NEPAL",
+"Toplam": 21
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"YabanciUlkeKodu": 9942,
+"YabanciUlkeAd": "NİJERYA",
+"Toplam": 33
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"YabanciUlkeKodu": 9836,
+"YabanciUlkeAd": "ÖZBEKİSTAN",
+"Toplam": 779
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"YabanciUlkeKodu": 9945,
+"YabanciUlkeAd": "PAKİSTAN",
+"Toplam": 109
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"YabanciUlkeKodu": 9951,
+"YabanciUlkeAd": "POLONYA",
+"Toplam": 16
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"YabanciUlkeKodu": 9954,
+"YabanciUlkeAd": "ROMANYA",
+"Toplam": 27
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"YabanciUlkeKodu": 9831,
+"YabanciUlkeAd": "RUSYA FEDERASYONU",
+"Toplam": 205
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"YabanciUlkeKodu": 9966,
+"YabanciUlkeAd": "SOMALİ",
+"Toplam": 27
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"YabanciUlkeKodu": 9970,
+"YabanciUlkeAd": "SUDAN",
+"Toplam": 51
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"YabanciUlkeKodu": 9975,
+"YabanciUlkeAd": "SURİYE",
+"Toplam": 521
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"YabanciUlkeKodu": 9834,
+"YabanciUlkeAd": "TACİKİSTAN",
+"Toplam": 19
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"YabanciUlkeKodu": 9987,
+"YabanciUlkeAd": "TANZANYA",
+"Toplam": 15
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"YabanciUlkeKodu": 9976,
+"YabanciUlkeAd": "TAYLAND",
+"Toplam": 21
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"YabanciUlkeKodu": 9979,
+"YabanciUlkeAd": "TUNUS",
+"Toplam": 27
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"YabanciUlkeKodu": 9835,
+"YabanciUlkeAd": "TÜRKMENİSTAN",
+"Toplam": 191
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"YabanciUlkeKodu": 9837,
+"YabanciUlkeAd": "UKRAYNA",
+"Toplam": 189
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"YabanciUlkeKodu": 9915,
+"YabanciUlkeAd": "ÜRDÜN",
+"Toplam": 27
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"YabanciUlkeKodu": 8700,
+"YabanciUlkeAd": "VATANSIZ",
+"Toplam": 3
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"YabanciUlkeKodu": 9994,
+"YabanciUlkeAd": "YEMEN",
+"Toplam": 38
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9840,
+"YabanciUlkeAd": "AFGANİSTAN",
+"Toplam": 8850
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9893,
+"YabanciUlkeAd": "ALMANYA",
+"Toplam": 5220
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9988,
+"YabanciUlkeAd": "AMERİKA BİRLEŞİK DEVLETLERİ",
+"Toplam": 967
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9843,
+"YabanciUlkeAd": "ANGOLA",
+"Toplam": 39
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9845,
+"YabanciUlkeAd": "ARJANTİN",
+"Toplam": 19
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9841,
+"YabanciUlkeAd": "ARNAVUTLUK",
+"Toplam": 223
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9846,
+"YabanciUlkeAd": "AVUSTRALYA",
+"Toplam": 110
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9847,
+"YabanciUlkeAd": "AVUSTURYA",
+"Toplam": 1482
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9814,
+"YabanciUlkeAd": "AZERBAYCAN",
+"Toplam": 7139
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9850,
+"YabanciUlkeAd": "BANGLADEŞ",
+"Toplam": 222
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9815,
+"YabanciUlkeAd": "BELARUS",
+"Toplam": 232
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9852,
+"YabanciUlkeAd": "BELÇİKA",
+"Toplam": 64
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9854,
+"YabanciUlkeAd": "BENİN",
+"Toplam": 40
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9999,
+"YabanciUlkeAd": "BİLİNMEYEN",
+"Toplam": 1
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9985,
+"YabanciUlkeAd": "BİRLEŞİK KRALLIK",
+"Toplam": 549
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9816,
+"YabanciUlkeAd": "BOSNA HERSEK",
+"Toplam": 128
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9858,
+"YabanciUlkeAd": "BREZİLYA",
+"Toplam": 109
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9859,
+"YabanciUlkeAd": "BULGARİSTAN",
+"Toplam": 259
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9797,
+"YabanciUlkeAd": "BURKİNA FASO",
+"Toplam": 68
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9861,
+"YabanciUlkeAd": "BURUNDİ",
+"Toplam": 47
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9842,
+"YabanciUlkeAd": "CEZAYİR",
+"Toplam": 554
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9880,
+"YabanciUlkeAd": "CİBUTİ",
+"Toplam": 249
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9866,
+"YabanciUlkeAd": "ÇAD",
+"Toplam": 100
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9817,
+"YabanciUlkeAd": "ÇEKYA",
+"Toplam": 29
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9868,
+"YabanciUlkeAd": "ÇİN",
+"Toplam": 972
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9879,
+"YabanciUlkeAd": "DANİMARKA",
+"Toplam": 257
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9838,
+"YabanciUlkeAd": "DİĞER ÜLKELER",
+"Toplam": 209
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9882,
+"YabanciUlkeAd": "DOMİNİK CUMHURİYETİ",
+"Toplam": 17
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9883,
+"YabanciUlkeAd": "EKVATOR",
+"Toplam": 39
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9886,
+"YabanciUlkeAd": "EKVATOR GİNESİ",
+"Toplam": 16
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9885,
+"YabanciUlkeAd": "EL SALVADOR",
+"Toplam": 17
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9906,
+"YabanciUlkeAd": "ENDONEZYA",
+"Toplam": 1157
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9819,
+"YabanciUlkeAd": "ERMENİSTAN",
+"Toplam": 19
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9887,
+"YabanciUlkeAd": "ETİYOPYA",
+"Toplam": 387
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9935,
+"YabanciUlkeAd": "FAS",
+"Toplam": 1264
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9950,
+"YabanciUlkeAd": "FİLİPİNLER",
+"Toplam": 1034
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9812,
+"YabanciUlkeAd": "FİLİSTİN",
+"Toplam": 1243
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9889,
+"YabanciUlkeAd": "FİNLANDİYA",
+"Toplam": 25
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9890,
+"YabanciUlkeAd": "FRANSA",
+"Toplam": 410
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9891,
+"YabanciUlkeAd": "GABON",
+"Toplam": 27
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9798,
+"YabanciUlkeAd": "GAMBİYA",
+"Toplam": 98
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9894,
+"YabanciUlkeAd": "GANA",
+"Toplam": 154
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9898,
+"YabanciUlkeAd": "GİNE",
+"Toplam": 90
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9899,
+"YabanciUlkeAd": "GİNE-BİSSAU",
+"Toplam": 17
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9967,
+"YabanciUlkeAd": "GÜNEY AFRİKA CUMHURİYETİ",
+"Toplam": 63
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9809,
+"YabanciUlkeAd": "GÜNEY KORE",
+"Toplam": 256
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9759,
+"YabanciUlkeAd": "GÜNEY SUDAN",
+"Toplam": 28
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9821,
+"YabanciUlkeAd": "GÜRCİSTAN",
+"Toplam": 1113
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9810,
+"YabanciUlkeAd": "HIRVATİSTAN",
+"Toplam": 169
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9905,
+"YabanciUlkeAd": "HİNDİSTAN",
+"Toplam": 817
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9938,
+"YabanciUlkeAd": "HOLLANDA",
+"Toplam": 462
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9908,
+"YabanciUlkeAd": "IRAK",
+"Toplam": 50773
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9907,
+"YabanciUlkeAd": "İRAN",
+"Toplam": 6355
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9909,
+"YabanciUlkeAd": "İRLANDA",
+"Toplam": 34
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9968,
+"YabanciUlkeAd": "İSPANYA",
+"Toplam": 126
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9910,
+"YabanciUlkeAd": "İSRAİL",
+"Toplam": 30
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9973,
+"YabanciUlkeAd": "İSVEÇ",
+"Toplam": 101
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9974,
+"YabanciUlkeAd": "İSVİÇRE",
+"Toplam": 58
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9911,
+"YabanciUlkeAd": "İTALYA",
+"Toplam": 209
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9914,
+"YabanciUlkeAd": "JAPONYA",
+"Toplam": 172
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9877,
+"YabanciUlkeAd": "KAMBOÇYA",
+"Toplam": 33
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9986,
+"YabanciUlkeAd": "KAMERUN",
+"Toplam": 90
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9863,
+"YabanciUlkeAd": "KANADA",
+"Toplam": 191
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9770,
+"YabanciUlkeAd": "KARADAĞ",
+"Toplam": 32
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9953,
+"YabanciUlkeAd": "KATAR",
+"Toplam": 53
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9822,
+"YabanciUlkeAd": "KAZAKİSTAN",
+"Toplam": 1687
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9916,
+"YabanciUlkeAd": "KENYA",
+"Toplam": 191
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9823,
+"YabanciUlkeAd": "KIRGIZİSTAN",
+"Toplam": 3025
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9869,
+"YabanciUlkeAd": "KOLOMBİYA",
+"Toplam": 88
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9778,
+"YabanciUlkeAd": "KONGO",
+"Toplam": 72
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9871,
+"YabanciUlkeAd": "KONGO DEMOKRATİK CUMHURİYETİ",
+"Toplam": 85
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9773,
+"YabanciUlkeAd": "KOSOVA",
+"Toplam": 181
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9912,
+"YabanciUlkeAd": "KOTDİVUAR",
+"Toplam": 82
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9917,
+"YabanciUlkeAd": "KUVEYT",
+"Toplam": 32
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9875,
+"YabanciUlkeAd": "KUZEY KIBRIS TÜRK CUMHURİYETİ",
+"Toplam": 661
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9826,
+"YabanciUlkeAd": "KUZEY MAKEDONYA",
+"Toplam": 108
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9873,
+"YabanciUlkeAd": "KÜBA",
+"Toplam": 51
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9922,
+"YabanciUlkeAd": "LİBYA",
+"Toplam": 1318
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9825,
+"YabanciUlkeAd": "LİTVANYA",
+"Toplam": 43
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9919,
+"YabanciUlkeAd": "LÜBNAN",
+"Toplam": 166
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9903,
+"YabanciUlkeAd": "MACARİSTAN",
+"Toplam": 57
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9928,
+"YabanciUlkeAd": "MALDİVLER",
+"Toplam": 53
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9927,
+"YabanciUlkeAd": "MALEZYA",
+"Toplam": 126
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9929,
+"YabanciUlkeAd": "MALİ",
+"Toplam": 121
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9933,
+"YabanciUlkeAd": "MEKSİKA",
+"Toplam": 59
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9884,
+"YabanciUlkeAd": "MISIR",
+"Toplam": 1214
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9934,
+"YabanciUlkeAd": "MOĞOLİSTAN",
+"Toplam": 130
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9829,
+"YabanciUlkeAd": "MOLDOVA",
+"Toplam": 204
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9931,
+"YabanciUlkeAd": "MORİTANYA",
+"Toplam": 71
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9936,
+"YabanciUlkeAd": "MOZAMBİK",
+"Toplam": 15
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9802,
+"YabanciUlkeAd": "MYANMAR",
+"Toplam": 17
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9937,
+"YabanciUlkeAd": "NEPAL",
+"Toplam": 955
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9941,
+"YabanciUlkeAd": "NİJER",
+"Toplam": 73
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9942,
+"YabanciUlkeAd": "NİJERYA",
+"Toplam": 492
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9943,
+"YabanciUlkeAd": "NORVEÇ",
+"Toplam": 100
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9836,
+"YabanciUlkeAd": "ÖZBEKİSTAN",
+"Toplam": 3456
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9945,
+"YabanciUlkeAd": "PAKİSTAN",
+"Toplam": 1420
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9949,
+"YabanciUlkeAd": "PERU",
+"Toplam": 29
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9951,
+"YabanciUlkeAd": "POLONYA",
+"Toplam": 100
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9952,
+"YabanciUlkeAd": "PORTEKİZ",
+"Toplam": 28
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9954,
+"YabanciUlkeAd": "ROMANYA",
+"Toplam": 171
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9955,
+"YabanciUlkeAd": "RUANDA",
+"Toplam": 140
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9831,
+"YabanciUlkeAd": "RUSYA FEDERASYONU",
+"Toplam": 1946
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9961,
+"YabanciUlkeAd": "SENEGAL",
+"Toplam": 83
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9771,
+"YabanciUlkeAd": "SIRBİSTAN",
+"Toplam": 79
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9963,
+"YabanciUlkeAd": "SİERRA LEONE",
+"Toplam": 56
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9964,
+"YabanciUlkeAd": "SİNGAPUR",
+"Toplam": 16
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9832,
+"YabanciUlkeAd": "SLOVAKYA",
+"Toplam": 15
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9833,
+"YabanciUlkeAd": "SLOVENYA",
+"Toplam": 22
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9966,
+"YabanciUlkeAd": "SOMALİ",
+"Toplam": 2040
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9969,
+"YabanciUlkeAd": "SRİ LANKA",
+"Toplam": 84
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9970,
+"YabanciUlkeAd": "SUDAN",
+"Toplam": 1236
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9975,
+"YabanciUlkeAd": "SURİYE",
+"Toplam": 1052
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9960,
+"YabanciUlkeAd": "SUUDİ ARABİSTAN",
+"Toplam": 335
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9867,
+"YabanciUlkeAd": "ŞİLİ",
+"Toplam": 17
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9834,
+"YabanciUlkeAd": "TACİKİSTAN",
+"Toplam": 225
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9987,
+"YabanciUlkeAd": "TANZANYA",
+"Toplam": 102
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9976,
+"YabanciUlkeAd": "TAYLAND",
+"Toplam": 92
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9772,
+"YabanciUlkeAd": "TAYVAN",
+"Toplam": 32
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9977,
+"YabanciUlkeAd": "TOGO",
+"Toplam": 33
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9979,
+"YabanciUlkeAd": "TUNUS",
+"Toplam": 248
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9835,
+"YabanciUlkeAd": "TÜRKMENİSTAN",
+"Toplam": 4608
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9981,
+"YabanciUlkeAd": "UGANDA",
+"Toplam": 149
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9837,
+"YabanciUlkeAd": "UKRAYNA",
+"Toplam": 1737
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9944,
+"YabanciUlkeAd": "UMMAN",
+"Toplam": 16
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9915,
+"YabanciUlkeAd": "ÜRDÜN",
+"Toplam": 785
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 8700,
+"YabanciUlkeAd": "VATANSIZ",
+"Toplam": 10
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9992,
+"YabanciUlkeAd": "VENEZUELA",
+"Toplam": 63
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9993,
+"YabanciUlkeAd": "VİETNAM",
+"Toplam": 41
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9994,
+"YabanciUlkeAd": "YEMEN",
+"Toplam": 878
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9939,
+"YabanciUlkeAd": "YENİ ZELANDA",
+"Toplam": 24
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9895,
+"YabanciUlkeAd": "YUNANİSTAN",
+"Toplam": 318
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9997,
+"YabanciUlkeAd": "ZAMBİYA",
+"Toplam": 96
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"YabanciUlkeKodu": 9998,
+"YabanciUlkeAd": "ZİMBABVE",
+"Toplam": 57
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9840,
+"YabanciUlkeAd": "AFGANİSTAN",
+"Toplam": 20846
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9893,
+"YabanciUlkeAd": "ALMANYA",
+"Toplam": 20327
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9988,
+"YabanciUlkeAd": "AMERİKA BİRLEŞİK DEVLETLERİ",
+"Toplam": 3973
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9843,
+"YabanciUlkeAd": "ANGOLA",
+"Toplam": 115
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9844,
+"YabanciUlkeAd": "ANTİGUA VE BARBUDA",
+"Toplam": 22
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9845,
+"YabanciUlkeAd": "ARJANTİN",
+"Toplam": 98
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9841,
+"YabanciUlkeAd": "ARNAVUTLUK",
+"Toplam": 951
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9846,
+"YabanciUlkeAd": "AVUSTRALYA",
+"Toplam": 401
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9847,
+"YabanciUlkeAd": "AVUSTURYA",
+"Toplam": 3172
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9814,
+"YabanciUlkeAd": "AZERBAYCAN",
+"Toplam": 42942
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9849,
+"YabanciUlkeAd": "BAHREYN",
+"Toplam": 118
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9850,
+"YabanciUlkeAd": "BANGLADEŞ",
+"Toplam": 701
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9815,
+"YabanciUlkeAd": "BELARUS",
+"Toplam": 747
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9852,
+"YabanciUlkeAd": "BELÇİKA",
+"Toplam": 349
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9854,
+"YabanciUlkeAd": "BENİN",
+"Toplam": 65
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9999,
+"YabanciUlkeAd": "BİLİNMEYEN",
+"Toplam": 104
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9984,
+"YabanciUlkeAd": "BİRLEŞİK ARAP EMİRLİKLERİ",
+"Toplam": 130
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9985,
+"YabanciUlkeAd": "BİRLEŞİK KRALLIK",
+"Toplam": 2180
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9856,
+"YabanciUlkeAd": "BOLİVYA",
+"Toplam": 44
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9816,
+"YabanciUlkeAd": "BOSNA HERSEK",
+"Toplam": 546
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9858,
+"YabanciUlkeAd": "BREZİLYA",
+"Toplam": 504
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9859,
+"YabanciUlkeAd": "BULGARİSTAN",
+"Toplam": 4889
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9797,
+"YabanciUlkeAd": "BURKİNA FASO",
+"Toplam": 194
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9861,
+"YabanciUlkeAd": "BURUNDİ",
+"Toplam": 64
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9842,
+"YabanciUlkeAd": "CEZAYİR",
+"Toplam": 5322
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9880,
+"YabanciUlkeAd": "CİBUTİ",
+"Toplam": 267
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9866,
+"YabanciUlkeAd": "ÇAD",
+"Toplam": 354
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9817,
+"YabanciUlkeAd": "ÇEKYA",
+"Toplam": 109
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9868,
+"YabanciUlkeAd": "ÇİN",
+"Toplam": 9546
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9879,
+"YabanciUlkeAd": "DANİMARKA",
+"Toplam": 368
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9838,
+"YabanciUlkeAd": "DİĞER ÜLKELER",
+"Toplam": 211
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9881,
+"YabanciUlkeAd": "DOMİNİKA",
+"Toplam": 145
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9882,
+"YabanciUlkeAd": "DOMİNİK CUMHURİYETİ",
+"Toplam": 46
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9883,
+"YabanciUlkeAd": "EKVATOR",
+"Toplam": 82
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9886,
+"YabanciUlkeAd": "EKVATOR GİNESİ",
+"Toplam": 113
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9906,
+"YabanciUlkeAd": "ENDONEZYA",
+"Toplam": 4543
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9818,
+"YabanciUlkeAd": "ERİTRE",
+"Toplam": 408
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9819,
+"YabanciUlkeAd": "ERMENİSTAN",
+"Toplam": 779
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9820,
+"YabanciUlkeAd": "ESTONYA",
+"Toplam": 41
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9887,
+"YabanciUlkeAd": "ETİYOPYA",
+"Toplam": 1260
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9935,
+"YabanciUlkeAd": "FAS",
+"Toplam": 5669
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9950,
+"YabanciUlkeAd": "FİLİPİNLER",
+"Toplam": 3461
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9812,
+"YabanciUlkeAd": "FİLİSTİN",
+"Toplam": 14658
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9889,
+"YabanciUlkeAd": "FİNLANDİYA",
+"Toplam": 69
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9890,
+"YabanciUlkeAd": "FRANSA",
+"Toplam": 2057
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9891,
+"YabanciUlkeAd": "GABON",
+"Toplam": 99
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9798,
+"YabanciUlkeAd": "GAMBİYA",
+"Toplam": 196
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9894,
+"YabanciUlkeAd": "GANA",
+"Toplam": 345
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9898,
+"YabanciUlkeAd": "GİNE",
+"Toplam": 219
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9899,
+"YabanciUlkeAd": "GİNE-BİSSAU",
+"Toplam": 21
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9967,
+"YabanciUlkeAd": "GÜNEY AFRİKA CUMHURİYETİ",
+"Toplam": 345
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9874,
+"YabanciUlkeAd": "GÜNEY KIBRIS RUM YÖNETİMİ",
+"Toplam": 15
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9809,
+"YabanciUlkeAd": "GÜNEY KORE",
+"Toplam": 1585
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9759,
+"YabanciUlkeAd": "GÜNEY SUDAN",
+"Toplam": 101
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9821,
+"YabanciUlkeAd": "GÜRCİSTAN",
+"Toplam": 3833
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9901,
+"YabanciUlkeAd": "HAİTİ",
+"Toplam": 143
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9810,
+"YabanciUlkeAd": "HIRVATİSTAN",
+"Toplam": 139
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9905,
+"YabanciUlkeAd": "HİNDİSTAN",
+"Toplam": 1661
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9938,
+"YabanciUlkeAd": "HOLLANDA",
+"Toplam": 1395
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9902,
+"YabanciUlkeAd": "HONDURAS",
+"Toplam": 15
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9908,
+"YabanciUlkeAd": "IRAK",
+"Toplam": 19827
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9907,
+"YabanciUlkeAd": "İRAN",
+"Toplam": 48129
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9909,
+"YabanciUlkeAd": "İRLANDA",
+"Toplam": 109
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9968,
+"YabanciUlkeAd": "İSPANYA",
+"Toplam": 734
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9910,
+"YabanciUlkeAd": "İSRAİL",
+"Toplam": 1055
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9973,
+"YabanciUlkeAd": "İSVEÇ",
+"Toplam": 654
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9974,
+"YabanciUlkeAd": "İSVİÇRE",
+"Toplam": 283
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9911,
+"YabanciUlkeAd": "İTALYA",
+"Toplam": 1212
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9914,
+"YabanciUlkeAd": "JAPONYA",
+"Toplam": 825
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9877,
+"YabanciUlkeAd": "KAMBOÇYA",
+"Toplam": 33
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9986,
+"YabanciUlkeAd": "KAMERUN",
+"Toplam": 593
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9863,
+"YabanciUlkeAd": "KANADA",
+"Toplam": 1166
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9770,
+"YabanciUlkeAd": "KARADAĞ",
+"Toplam": 203
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9953,
+"YabanciUlkeAd": "KATAR",
+"Toplam": 531
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9822,
+"YabanciUlkeAd": "KAZAKİSTAN",
+"Toplam": 8222
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9916,
+"YabanciUlkeAd": "KENYA",
+"Toplam": 667
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9823,
+"YabanciUlkeAd": "KIRGIZİSTAN",
+"Toplam": 4601
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9869,
+"YabanciUlkeAd": "KOLOMBİYA",
+"Toplam": 321
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9870,
+"YabanciUlkeAd": "KOMORLAR",
+"Toplam": 40
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9778,
+"YabanciUlkeAd": "KONGO",
+"Toplam": 53
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9871,
+"YabanciUlkeAd": "KONGO DEMOKRATİK CUMHURİYETİ",
+"Toplam": 384
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9773,
+"YabanciUlkeAd": "KOSOVA",
+"Toplam": 512
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9872,
+"YabanciUlkeAd": "KOSTA RİKA",
+"Toplam": 18
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9912,
+"YabanciUlkeAd": "KOTDİVUAR",
+"Toplam": 227
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9917,
+"YabanciUlkeAd": "KUVEYT",
+"Toplam": 768
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9875,
+"YabanciUlkeAd": "KUZEY KIBRIS TÜRK CUMHURİYETİ",
+"Toplam": 1065
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9826,
+"YabanciUlkeAd": "KUZEY MAKEDONYA",
+"Toplam": 892
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9873,
+"YabanciUlkeAd": "KÜBA",
+"Toplam": 88
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9824,
+"YabanciUlkeAd": "LETONYA",
+"Toplam": 77
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9921,
+"YabanciUlkeAd": "LİBERYA",
+"Toplam": 51
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9922,
+"YabanciUlkeAd": "LİBYA",
+"Toplam": 8988
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9825,
+"YabanciUlkeAd": "LİTVANYA",
+"Toplam": 157
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9919,
+"YabanciUlkeAd": "LÜBNAN",
+"Toplam": 3438
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9903,
+"YabanciUlkeAd": "MACARİSTAN",
+"Toplam": 173
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9925,
+"YabanciUlkeAd": "MADAGASKAR",
+"Toplam": 32
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9926,
+"YabanciUlkeAd": "MALAVİ",
+"Toplam": 45
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9927,
+"YabanciUlkeAd": "MALEZYA",
+"Toplam": 321
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9929,
+"YabanciUlkeAd": "MALİ",
+"Toplam": 604
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9932,
+"YabanciUlkeAd": "MAURİTİUS",
+"Toplam": 42
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9933,
+"YabanciUlkeAd": "MEKSİKA",
+"Toplam": 229
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9884,
+"YabanciUlkeAd": "MISIR",
+"Toplam": 34422
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9934,
+"YabanciUlkeAd": "MOĞOLİSTAN",
+"Toplam": 778
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9829,
+"YabanciUlkeAd": "MOLDOVA",
+"Toplam": 2898
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9931,
+"YabanciUlkeAd": "MORİTANYA",
+"Toplam": 256
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9936,
+"YabanciUlkeAd": "MOZAMBİK",
+"Toplam": 44
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9802,
+"YabanciUlkeAd": "MYANMAR",
+"Toplam": 461
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9937,
+"YabanciUlkeAd": "NEPAL",
+"Toplam": 751
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9941,
+"YabanciUlkeAd": "NİJER",
+"Toplam": 183
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9942,
+"YabanciUlkeAd": "NİJERYA",
+"Toplam": 4138
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9943,
+"YabanciUlkeAd": "NORVEÇ",
+"Toplam": 314
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9865,
+"YabanciUlkeAd": "ORTA AFRİKA CUMHURİYETİ",
+"Toplam": 18
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9836,
+"YabanciUlkeAd": "ÖZBEKİSTAN",
+"Toplam": 37975
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9945,
+"YabanciUlkeAd": "PAKİSTAN",
+"Toplam": 9331
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9946,
+"YabanciUlkeAd": "PANAMA",
+"Toplam": 21
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9949,
+"YabanciUlkeAd": "PERU",
+"Toplam": 78
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9951,
+"YabanciUlkeAd": "POLONYA",
+"Toplam": 460
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9952,
+"YabanciUlkeAd": "PORTEKİZ",
+"Toplam": 165
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9954,
+"YabanciUlkeAd": "ROMANYA",
+"Toplam": 832
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9955,
+"YabanciUlkeAd": "RUANDA",
+"Toplam": 105
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9831,
+"YabanciUlkeAd": "RUSYA FEDERASYONU",
+"Toplam": 13964
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9806,
+"YabanciUlkeAd": "SAİNT KİTTS VE NEVİS",
+"Toplam": 94
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9961,
+"YabanciUlkeAd": "SENEGAL",
+"Toplam": 638
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9771,
+"YabanciUlkeAd": "SIRBİSTAN",
+"Toplam": 1028
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9963,
+"YabanciUlkeAd": "SİERRA LEONE",
+"Toplam": 216
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9964,
+"YabanciUlkeAd": "SİNGAPUR",
+"Toplam": 71
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9832,
+"YabanciUlkeAd": "SLOVAKYA",
+"Toplam": 84
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9833,
+"YabanciUlkeAd": "SLOVENYA",
+"Toplam": 47
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9966,
+"YabanciUlkeAd": "SOMALİ",
+"Toplam": 1757
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9969,
+"YabanciUlkeAd": "SRİ LANKA",
+"Toplam": 466
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9970,
+"YabanciUlkeAd": "SUDAN",
+"Toplam": 4718
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9975,
+"YabanciUlkeAd": "SURİYE",
+"Toplam": 47740
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9960,
+"YabanciUlkeAd": "SUUDİ ARABİSTAN",
+"Toplam": 1732
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9867,
+"YabanciUlkeAd": "ŞİLİ",
+"Toplam": 49
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9834,
+"YabanciUlkeAd": "TACİKİSTAN",
+"Toplam": 3365
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9987,
+"YabanciUlkeAd": "TANZANYA",
+"Toplam": 379
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9976,
+"YabanciUlkeAd": "TAYLAND",
+"Toplam": 789
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9772,
+"YabanciUlkeAd": "TAYVAN",
+"Toplam": 211
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9977,
+"YabanciUlkeAd": "TOGO",
+"Toplam": 84
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9979,
+"YabanciUlkeAd": "TUNUS",
+"Toplam": 2938
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9835,
+"YabanciUlkeAd": "TÜRKMENİSTAN",
+"Toplam": 134922
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9981,
+"YabanciUlkeAd": "UGANDA",
+"Toplam": 495
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9837,
+"YabanciUlkeAd": "UKRAYNA",
+"Toplam": 7840
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9944,
+"YabanciUlkeAd": "UMMAN",
+"Toplam": 62
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9915,
+"YabanciUlkeAd": "ÜRDÜN",
+"Toplam": 6438
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9991,
+"YabanciUlkeAd": "VANUATU",
+"Toplam": 36
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 8700,
+"YabanciUlkeAd": "VATANSIZ",
+"Toplam": 157
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9992,
+"YabanciUlkeAd": "VENEZUELA",
+"Toplam": 109
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9993,
+"YabanciUlkeAd": "VİETNAM",
+"Toplam": 72
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9994,
+"YabanciUlkeAd": "YEMEN",
+"Toplam": 8894
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9939,
+"YabanciUlkeAd": "YENİ ZELANDA",
+"Toplam": 78
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9895,
+"YabanciUlkeAd": "YUNANİSTAN",
+"Toplam": 3860
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9997,
+"YabanciUlkeAd": "ZAMBİYA",
+"Toplam": 44
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"YabanciUlkeKodu": 9998,
+"YabanciUlkeAd": "ZİMBABVE",
+"Toplam": 198
+}
+]

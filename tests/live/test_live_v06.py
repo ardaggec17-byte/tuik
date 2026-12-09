@@ -33,3 +33,18 @@ def test_education() -> None:
     assert set(tr["education"]) >= {"total", "illiterate", "higher_education"}
     prov = tuik.education(province="all", year=2025)
     assert prov["province_code"].nunique() == 81
+
+
+def test_place_of_birth() -> None:
+    tr = tuik.get("place_of_birth")
+    assert tr["year"].min() == 2014
+    assert set(tr[tr["birth_province_code"].isna()]["birth_place"]) == {"Yurt dışı", "Bilinmeyen"}
+    prov = tuik.get("place_of_birth", province="all", year=2025)
+    assert prov["province_code"].nunique() == 81
+
+
+def test_citizenship() -> None:
+    tr = tuik.get("citizenship")
+    assert tr["year"].min() == 2012
+    prov = tuik.get("citizenship", province="all", year=2025)
+    assert prov["province_code"].nunique() == 81

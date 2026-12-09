@@ -1,0 +1,2492 @@
+[
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"DogumYeriKod": 1,
+"DogumYeriAd": "ADANA",
+"Toplam": 1648975,
+"Erkek": 845425,
+"Kadin": 803550
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"DogumYeriKod": 2,
+"DogumYeriAd": "ADIYAMAN",
+"Toplam": 28905,
+"Erkek": 13710,
+"Kadin": 15195
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"DogumYeriKod": 3,
+"DogumYeriAd": "AFYONKARAHİSAR",
+"Toplam": 1226,
+"Erkek": 562,
+"Kadin": 664
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"DogumYeriKod": 4,
+"DogumYeriAd": "AĞRI",
+"Toplam": 4577,
+"Erkek": 2070,
+"Kadin": 2507
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"DogumYeriKod": 5,
+"DogumYeriAd": "AMASYA",
+"Toplam": 783,
+"Erkek": 362,
+"Kadin": 421
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"DogumYeriKod": 6,
+"DogumYeriAd": "ANKARA",
+"Toplam": 9765,
+"Erkek": 4627,
+"Kadin": 5138
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"DogumYeriKod": 7,
+"DogumYeriAd": "ANTALYA",
+"Toplam": 3931,
+"Erkek": 1935,
+"Kadin": 1996
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"DogumYeriKod": 8,
+"DogumYeriAd": "ARTVİN",
+"Toplam": 573,
+"Erkek": 276,
+"Kadin": 297
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"DogumYeriKod": 9,
+"DogumYeriAd": "AYDIN",
+"Toplam": 1148,
+"Erkek": 517,
+"Kadin": 631
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"DogumYeriKod": 10,
+"DogumYeriAd": "BALIKESİR",
+"Toplam": 2334,
+"Erkek": 1104,
+"Kadin": 1230
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"DogumYeriKod": 11,
+"DogumYeriAd": "BİLECİK",
+"Toplam": 246,
+"Erkek": 116,
+"Kadin": 130
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"DogumYeriKod": 12,
+"DogumYeriAd": "BİNGÖL",
+"Toplam": 11357,
+"Erkek": 5597,
+"Kadin": 5760
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"DogumYeriKod": 13,
+"DogumYeriAd": "BİTLİS",
+"Toplam": 10044,
+"Erkek": 4984,
+"Kadin": 5060
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"DogumYeriKod": 14,
+"DogumYeriAd": "BOLU",
+"Toplam": 504,
+"Erkek": 202,
+"Kadin": 302
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"DogumYeriKod": 15,
+"DogumYeriAd": "BURDUR",
+"Toplam": 790,
+"Erkek": 405,
+"Kadin": 385
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"DogumYeriKod": 16,
+"DogumYeriAd": "BURSA",
+"Toplam": 2206,
+"Erkek": 1053,
+"Kadin": 1153
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"DogumYeriKod": 17,
+"DogumYeriAd": "ÇANAKKALE",
+"Toplam": 799,
+"Erkek": 323,
+"Kadin": 476
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"DogumYeriKod": 18,
+"DogumYeriAd": "ÇANKIRI",
+"Toplam": 481,
+"Erkek": 226,
+"Kadin": 255
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"DogumYeriKod": 19,
+"DogumYeriAd": "ÇORUM",
+"Toplam": 1825,
+"Erkek": 735,
+"Kadin": 1090
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"DogumYeriKod": 20,
+"DogumYeriAd": "DENİZLİ",
+"Toplam": 1129,
+"Erkek": 516,
+"Kadin": 613
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"DogumYeriKod": 21,
+"DogumYeriAd": "DİYARBAKIR",
+"Toplam": 33917,
+"Erkek": 16326,
+"Kadin": 17591
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"DogumYeriKod": 22,
+"DogumYeriAd": "EDİRNE",
+"Toplam": 1118,
+"Erkek": 422,
+"Kadin": 696
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"DogumYeriKod": 23,
+"DogumYeriAd": "ELAZIĞ",
+"Toplam": 16194,
+"Erkek": 7736,
+"Kadin": 8458
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"DogumYeriKod": 24,
+"DogumYeriAd": "ERZİNCAN",
+"Toplam": 1098,
+"Erkek": 450,
+"Kadin": 648
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"DogumYeriKod": 25,
+"DogumYeriAd": "ERZURUM",
+"Toplam": 4784,
+"Erkek": 2361,
+"Kadin": 2423
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"DogumYeriKod": 26,
+"DogumYeriAd": "ESKİŞEHİR",
+"Toplam": 1524,
+"Erkek": 715,
+"Kadin": 809
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"DogumYeriKod": 27,
+"DogumYeriAd": "GAZİANTEP",
+"Toplam": 19148,
+"Erkek": 8409,
+"Kadin": 10739
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"DogumYeriKod": 28,
+"DogumYeriAd": "GİRESUN",
+"Toplam": 1004,
+"Erkek": 396,
+"Kadin": 608
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"DogumYeriKod": 29,
+"DogumYeriAd": "GÜMÜŞHANE",
+"Toplam": 301,
+"Erkek": 150,
+"Kadin": 151
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"DogumYeriKod": 30,
+"DogumYeriAd": "HAKKARİ",
+"Toplam": 815,
+"Erkek": 385,
+"Kadin": 430
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"DogumYeriKod": 31,
+"DogumYeriAd": "HATAY",
+"Toplam": 29105,
+"Erkek": 12821,
+"Kadin": 16284
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"DogumYeriKod": 32,
+"DogumYeriAd": "ISPARTA",
+"Toplam": 871,
+"Erkek": 389,
+"Kadin": 482
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"DogumYeriKod": 33,
+"DogumYeriAd": "MERSİN",
+"Toplam": 44187,
+"Erkek": 19405,
+"Kadin": 24782
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"DogumYeriKod": 34,
+"DogumYeriAd": "İSTANBUL",
+"Toplam": 16253,
+"Erkek": 7835,
+"Kadin": 8418
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"DogumYeriKod": 35,
+"DogumYeriAd": "İZMİR",
+"Toplam": 4628,
+"Erkek": 2009,
+"Kadin": 2619
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"DogumYeriKod": 36,
+"DogumYeriAd": "KARS",
+"Toplam": 1692,
+"Erkek": 782,
+"Kadin": 910
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"DogumYeriKod": 37,
+"DogumYeriAd": "KASTAMONU",
+"Toplam": 716,
+"Erkek": 318,
+"Kadin": 398
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"DogumYeriKod": 38,
+"DogumYeriAd": "KAYSERİ",
+"Toplam": 15392,
+"Erkek": 7192,
+"Kadin": 8200
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"DogumYeriKod": 39,
+"DogumYeriAd": "KIRKLARELİ",
+"Toplam": 438,
+"Erkek": 190,
+"Kadin": 248
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"DogumYeriKod": 40,
+"DogumYeriAd": "KIRŞEHİR",
+"Toplam": 1281,
+"Erkek": 556,
+"Kadin": 725
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"DogumYeriKod": 41,
+"DogumYeriAd": "KOCAELİ",
+"Toplam": 1271,
+"Erkek": 588,
+"Kadin": 683
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"DogumYeriKod": 42,
+"DogumYeriAd": "KONYA",
+"Toplam": 7701,
+"Erkek": 3777,
+"Kadin": 3924
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"DogumYeriKod": 43,
+"DogumYeriAd": "KÜTAHYA",
+"Toplam": 757,
+"Erkek": 367,
+"Kadin": 390
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"DogumYeriKod": 44,
+"DogumYeriAd": "MALATYA",
+"Toplam": 15721,
+"Erkek": 7438,
+"Kadin": 8283
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"DogumYeriKod": 45,
+"DogumYeriAd": "MANİSA",
+"Toplam": 1488,
+"Erkek": 627,
+"Kadin": 861
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"DogumYeriKod": 46,
+"DogumYeriAd": "KAHRAMANMARAŞ",
+"Toplam": 23722,
+"Erkek": 10805,
+"Kadin": 12917
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"DogumYeriKod": 47,
+"DogumYeriAd": "MARDİN",
+"Toplam": 44564,
+"Erkek": 22128,
+"Kadin": 22436
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"DogumYeriKod": 48,
+"DogumYeriAd": "MUĞLA",
+"Toplam": 1193,
+"Erkek": 562,
+"Kadin": 631
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"DogumYeriKod": 49,
+"DogumYeriAd": "MUŞ",
+"Toplam": 6582,
+"Erkek": 2997,
+"Kadin": 3585
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"DogumYeriKod": 50,
+"DogumYeriAd": "NEVŞEHİR",
+"Toplam": 1525,
+"Erkek": 711,
+"Kadin": 814
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"DogumYeriKod": 51,
+"DogumYeriAd": "NİĞDE",
+"Toplam": 16078,
+"Erkek": 7526,
+"Kadin": 8552
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"DogumYeriKod": 52,
+"DogumYeriAd": "ORDU",
+"Toplam": 1343,
+"Erkek": 615,
+"Kadin": 728
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"DogumYeriKod": 53,
+"DogumYeriAd": "RİZE",
+"Toplam": 741,
+"Erkek": 333,
+"Kadin": 408
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"DogumYeriKod": 54,
+"DogumYeriAd": "SAKARYA",
+"Toplam": 1243,
+"Erkek": 553,
+"Kadin": 690
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"DogumYeriKod": 55,
+"DogumYeriAd": "SAMSUN",
+"Toplam": 1615,
+"Erkek": 705,
+"Kadin": 910
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"DogumYeriKod": 56,
+"DogumYeriAd": "SİİRT",
+"Toplam": 19184,
+"Erkek": 9460,
+"Kadin": 9724
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"DogumYeriKod": 57,
+"DogumYeriAd": "SİNOP",
+"Toplam": 797,
+"Erkek": 306,
+"Kadin": 491
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"DogumYeriKod": 58,
+"DogumYeriAd": "SİVAS",
+"Toplam": 8152,
+"Erkek": 3853,
+"Kadin": 4299
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"DogumYeriKod": 59,
+"DogumYeriAd": "TEKİRDAĞ",
+"Toplam": 1138,
+"Erkek": 564,
+"Kadin": 574
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"DogumYeriKod": 60,
+"DogumYeriAd": "TOKAT",
+"Toplam": 1550,
+"Erkek": 745,
+"Kadin": 805
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"DogumYeriKod": 61,
+"DogumYeriAd": "TRABZON",
+"Toplam": 1183,
+"Erkek": 562,
+"Kadin": 621
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"DogumYeriKod": 62,
+"DogumYeriAd": "TUNCELİ",
+"Toplam": 2820,
+"Erkek": 1297,
+"Kadin": 1523
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"DogumYeriKod": 63,
+"DogumYeriAd": "ŞANLIURFA",
+"Toplam": 47578,
+"Erkek": 22586,
+"Kadin": 24992
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"DogumYeriKod": 64,
+"DogumYeriAd": "UŞAK",
+"Toplam": 493,
+"Erkek": 202,
+"Kadin": 291
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"DogumYeriKod": 65,
+"DogumYeriAd": "VAN",
+"Toplam": 12709,
+"Erkek": 6151,
+"Kadin": 6558
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"DogumYeriKod": 66,
+"DogumYeriAd": "YOZGAT",
+"Toplam": 2672,
+"Erkek": 1212,
+"Kadin": 1460
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"DogumYeriKod": 67,
+"DogumYeriAd": "ZONGULDAK",
+"Toplam": 1133,
+"Erkek": 472,
+"Kadin": 661
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"DogumYeriKod": 68,
+"DogumYeriAd": "AKSARAY",
+"Toplam": 2528,
+"Erkek": 1155,
+"Kadin": 1373
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"DogumYeriKod": 69,
+"DogumYeriAd": "BAYBURT",
+"Toplam": 234,
+"Erkek": 102,
+"Kadin": 132
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"DogumYeriKod": 70,
+"DogumYeriAd": "KARAMAN",
+"Toplam": 1269,
+"Erkek": 512,
+"Kadin": 757
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"DogumYeriKod": 71,
+"DogumYeriAd": "KIRIKKALE",
+"Toplam": 946,
+"Erkek": 357,
+"Kadin": 589
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"DogumYeriKod": 72,
+"DogumYeriAd": "BATMAN",
+"Toplam": 7083,
+"Erkek": 3278,
+"Kadin": 3805
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"DogumYeriKod": 73,
+"DogumYeriAd": "ŞIRNAK",
+"Toplam": 7296,
+"Erkek": 3661,
+"Kadin": 3635
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"DogumYeriKod": 74,
+"DogumYeriAd": "BARTIN",
+"Toplam": 211,
+"Erkek": 79,
+"Kadin": 132
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"DogumYeriKod": 75,
+"DogumYeriAd": "ARDAHAN",
+"Toplam": 563,
+"Erkek": 246,
+"Kadin": 317
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"DogumYeriKod": 76,
+"DogumYeriAd": "IĞDIR",
+"Toplam": 444,
+"Erkek": 188,
+"Kadin": 256
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"DogumYeriKod": 77,
+"DogumYeriAd": "YALOVA",
+"Toplam": 262,
+"Erkek": 122,
+"Kadin": 140
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"DogumYeriKod": 78,
+"DogumYeriAd": "KARABÜK",
+"Toplam": 504,
+"Erkek": 217,
+"Kadin": 287
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"DogumYeriKod": 79,
+"DogumYeriAd": "KİLİS",
+"Toplam": 3260,
+"Erkek": 1463,
+"Kadin": 1797
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"DogumYeriKod": 80,
+"DogumYeriAd": "OSMANİYE",
+"Toplam": 55831,
+"Erkek": 25866,
+"Kadin": 29965
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"DogumYeriKod": 81,
+"DogumYeriAd": "DÜZCE",
+"Toplam": 297,
+"Erkek": 132,
+"Kadin": 165
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"DogumYeriKod": 98,
+"DogumYeriAd": "YURTDISI",
+"Toplam": 30064,
+"Erkek": 14025,
+"Kadin": 16039
+},
+{
+"Yil": 2025,
+"IlKayitNo": 1,
+"IlAdi": "ADANA",
+"DogumYeriKod": 99,
+"DogumYeriAd": "BILINMEYEN",
+"Toplam": 21800,
+"Erkek": 9477,
+"Kadin": 12323
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"DogumYeriKod": 1,
+"DogumYeriAd": "ADANA",
+"Toplam": 43419,
+"Erkek": 20101,
+"Kadin": 23318
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"DogumYeriKod": 2,
+"DogumYeriAd": "ADIYAMAN",
+"Toplam": 16031,
+"Erkek": 7839,
+"Kadin": 8192
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"DogumYeriKod": 3,
+"DogumYeriAd": "AFYONKARAHİSAR",
+"Toplam": 20373,
+"Erkek": 9407,
+"Kadin": 10966
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"DogumYeriKod": 4,
+"DogumYeriAd": "AĞRI",
+"Toplam": 33209,
+"Erkek": 16449,
+"Kadin": 16760
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"DogumYeriKod": 5,
+"DogumYeriAd": "AMASYA",
+"Toplam": 30598,
+"Erkek": 14629,
+"Kadin": 15969
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"DogumYeriKod": 6,
+"DogumYeriAd": "ANKARA",
+"Toplam": 3028518,
+"Erkek": 1549715,
+"Kadin": 1478803
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"DogumYeriKod": 7,
+"DogumYeriAd": "ANTALYA",
+"Toplam": 20888,
+"Erkek": 9580,
+"Kadin": 11308
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"DogumYeriKod": 8,
+"DogumYeriAd": "ARTVİN",
+"Toplam": 17771,
+"Erkek": 8330,
+"Kadin": 9441
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"DogumYeriKod": 9,
+"DogumYeriAd": "AYDIN",
+"Toplam": 11175,
+"Erkek": 5176,
+"Kadin": 5999
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"DogumYeriKod": 10,
+"DogumYeriAd": "BALIKESİR",
+"Toplam": 18124,
+"Erkek": 8407,
+"Kadin": 9717
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"DogumYeriKod": 11,
+"DogumYeriAd": "BİLECİK",
+"Toplam": 3656,
+"Erkek": 1451,
+"Kadin": 2205
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"DogumYeriKod": 12,
+"DogumYeriAd": "BİNGÖL",
+"Toplam": 6421,
+"Erkek": 3162,
+"Kadin": 3259
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"DogumYeriKod": 13,
+"DogumYeriAd": "BİTLİS",
+"Toplam": 16203,
+"Erkek": 8361,
+"Kadin": 7842
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"DogumYeriKod": 14,
+"DogumYeriAd": "BOLU",
+"Toplam": 44984,
+"Erkek": 20665,
+"Kadin": 24319
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"DogumYeriKod": 15,
+"DogumYeriAd": "BURDUR",
+"Toplam": 4485,
+"Erkek": 2032,
+"Kadin": 2453
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"DogumYeriKod": 16,
+"DogumYeriAd": "BURSA",
+"Toplam": 24491,
+"Erkek": 11069,
+"Kadin": 13422
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"DogumYeriKod": 17,
+"DogumYeriAd": "ÇANAKKALE",
+"Toplam": 6412,
+"Erkek": 2877,
+"Kadin": 3535
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"DogumYeriKod": 18,
+"DogumYeriAd": "ÇANKIRI",
+"Toplam": 108106,
+"Erkek": 51641,
+"Kadin": 56465
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"DogumYeriKod": 19,
+"DogumYeriAd": "ÇORUM",
+"Toplam": 240083,
+"Erkek": 118102,
+"Kadin": 121981
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"DogumYeriKod": 20,
+"DogumYeriAd": "DENİZLİ",
+"Toplam": 12333,
+"Erkek": 5762,
+"Kadin": 6571
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"DogumYeriKod": 21,
+"DogumYeriAd": "DİYARBAKIR",
+"Toplam": 31949,
+"Erkek": 15681,
+"Kadin": 16268
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"DogumYeriKod": 22,
+"DogumYeriAd": "EDİRNE",
+"Toplam": 6287,
+"Erkek": 2682,
+"Kadin": 3605
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"DogumYeriKod": 23,
+"DogumYeriAd": "ELAZIĞ",
+"Toplam": 23130,
+"Erkek": 11686,
+"Kadin": 11444
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"DogumYeriKod": 24,
+"DogumYeriAd": "ERZİNCAN",
+"Toplam": 18732,
+"Erkek": 8551,
+"Kadin": 10181
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"DogumYeriKod": 25,
+"DogumYeriAd": "ERZURUM",
+"Toplam": 72598,
+"Erkek": 35230,
+"Kadin": 37368
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"DogumYeriKod": 26,
+"DogumYeriAd": "ESKİŞEHİR",
+"Toplam": 35090,
+"Erkek": 16026,
+"Kadin": 19064
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"DogumYeriKod": 27,
+"DogumYeriAd": "GAZİANTEP",
+"Toplam": 26508,
+"Erkek": 13000,
+"Kadin": 13508
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"DogumYeriKod": 28,
+"DogumYeriAd": "GİRESUN",
+"Toplam": 12978,
+"Erkek": 5903,
+"Kadin": 7075
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"DogumYeriKod": 29,
+"DogumYeriAd": "GÜMÜŞHANE",
+"Toplam": 17946,
+"Erkek": 8343,
+"Kadin": 9603
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"DogumYeriKod": 30,
+"DogumYeriAd": "HAKKARİ",
+"Toplam": 3428,
+"Erkek": 1726,
+"Kadin": 1702
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"DogumYeriKod": 31,
+"DogumYeriAd": "HATAY",
+"Toplam": 41718,
+"Erkek": 19635,
+"Kadin": 22083
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"DogumYeriKod": 32,
+"DogumYeriAd": "ISPARTA",
+"Toplam": 13542,
+"Erkek": 6142,
+"Kadin": 7400
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"DogumYeriKod": 33,
+"DogumYeriAd": "MERSİN",
+"Toplam": 32657,
+"Erkek": 14975,
+"Kadin": 17682
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"DogumYeriKod": 34,
+"DogumYeriAd": "İSTANBUL",
+"Toplam": 115747,
+"Erkek": 54341,
+"Kadin": 61406
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"DogumYeriKod": 35,
+"DogumYeriAd": "İZMİR",
+"Toplam": 43260,
+"Erkek": 20008,
+"Kadin": 23252
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"DogumYeriKod": 36,
+"DogumYeriAd": "KARS",
+"Toplam": 53501,
+"Erkek": 25789,
+"Kadin": 27712
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"DogumYeriKod": 37,
+"DogumYeriAd": "KASTAMONU",
+"Toplam": 20771,
+"Erkek": 9416,
+"Kadin": 11355
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"DogumYeriKod": 38,
+"DogumYeriAd": "KAYSERİ",
+"Toplam": 67917,
+"Erkek": 32417,
+"Kadin": 35500
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"DogumYeriKod": 39,
+"DogumYeriAd": "KIRKLARELİ",
+"Toplam": 4683,
+"Erkek": 2008,
+"Kadin": 2675
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"DogumYeriKod": 40,
+"DogumYeriAd": "KIRŞEHİR",
+"Toplam": 111807,
+"Erkek": 53692,
+"Kadin": 58115
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"DogumYeriKod": 41,
+"DogumYeriAd": "KOCAELİ",
+"Toplam": 16019,
+"Erkek": 7228,
+"Kadin": 8791
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"DogumYeriKod": 42,
+"DogumYeriAd": "KONYA",
+"Toplam": 72501,
+"Erkek": 33774,
+"Kadin": 38727
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"DogumYeriKod": 43,
+"DogumYeriAd": "KÜTAHYA",
+"Toplam": 10848,
+"Erkek": 5089,
+"Kadin": 5759
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"DogumYeriKod": 44,
+"DogumYeriAd": "MALATYA",
+"Toplam": 44400,
+"Erkek": 21479,
+"Kadin": 22921
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"DogumYeriKod": 45,
+"DogumYeriAd": "MANİSA",
+"Toplam": 15084,
+"Erkek": 7065,
+"Kadin": 8019
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"DogumYeriKod": 46,
+"DogumYeriAd": "KAHRAMANMARAŞ",
+"Toplam": 34379,
+"Erkek": 16738,
+"Kadin": 17641
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"DogumYeriKod": 47,
+"DogumYeriAd": "MARDİN",
+"Toplam": 17407,
+"Erkek": 8667,
+"Kadin": 8740
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"DogumYeriKod": 48,
+"DogumYeriAd": "MUĞLA",
+"Toplam": 9230,
+"Erkek": 4118,
+"Kadin": 5112
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"DogumYeriKod": 49,
+"DogumYeriAd": "MUŞ",
+"Toplam": 9560,
+"Erkek": 4553,
+"Kadin": 5007
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"DogumYeriKod": 50,
+"DogumYeriAd": "NEVŞEHİR",
+"Toplam": 31539,
+"Erkek": 14013,
+"Kadin": 17526
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"DogumYeriKod": 51,
+"DogumYeriAd": "NİĞDE",
+"Toplam": 29231,
+"Erkek": 13745,
+"Kadin": 15486
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"DogumYeriKod": 52,
+"DogumYeriAd": "ORDU",
+"Toplam": 39053,
+"Erkek": 19009,
+"Kadin": 20044
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"DogumYeriKod": 53,
+"DogumYeriAd": "RİZE",
+"Toplam": 21676,
+"Erkek": 9955,
+"Kadin": 11721
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"DogumYeriKod": 54,
+"DogumYeriAd": "SAKARYA",
+"Toplam": 11954,
+"Erkek": 5255,
+"Kadin": 6699
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"DogumYeriKod": 55,
+"DogumYeriAd": "SAMSUN",
+"Toplam": 64603,
+"Erkek": 30817,
+"Kadin": 33786
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"DogumYeriKod": 56,
+"DogumYeriAd": "SİİRT",
+"Toplam": 10031,
+"Erkek": 4825,
+"Kadin": 5206
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"DogumYeriKod": 57,
+"DogumYeriAd": "SİNOP",
+"Toplam": 11085,
+"Erkek": 4791,
+"Kadin": 6294
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"DogumYeriKod": 58,
+"DogumYeriAd": "SİVAS",
+"Toplam": 82802,
+"Erkek": 39247,
+"Kadin": 43555
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"DogumYeriKod": 59,
+"DogumYeriAd": "TEKİRDAĞ",
+"Toplam": 7721,
+"Erkek": 3543,
+"Kadin": 4178
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"DogumYeriKod": 60,
+"DogumYeriAd": "TOKAT",
+"Toplam": 45105,
+"Erkek": 21482,
+"Kadin": 23623
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"DogumYeriKod": 61,
+"DogumYeriAd": "TRABZON",
+"Toplam": 34949,
+"Erkek": 16924,
+"Kadin": 18025
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"DogumYeriKod": 62,
+"DogumYeriAd": "TUNCELİ",
+"Toplam": 7639,
+"Erkek": 3511,
+"Kadin": 4128
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"DogumYeriKod": 63,
+"DogumYeriAd": "ŞANLIURFA",
+"Toplam": 29205,
+"Erkek": 14097,
+"Kadin": 15108
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"DogumYeriKod": 64,
+"DogumYeriAd": "UŞAK",
+"Toplam": 5311,
+"Erkek": 2410,
+"Kadin": 2901
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"DogumYeriKod": 65,
+"DogumYeriAd": "VAN",
+"Toplam": 31223,
+"Erkek": 15749,
+"Kadin": 15474
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"DogumYeriKod": 66,
+"DogumYeriAd": "YOZGAT",
+"Toplam": 215255,
+"Erkek": 105450,
+"Kadin": 109805
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"DogumYeriKod": 67,
+"DogumYeriAd": "ZONGULDAK",
+"Toplam": 23748,
+"Erkek": 10549,
+"Kadin": 13199
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"DogumYeriKod": 68,
+"DogumYeriAd": "AKSARAY",
+"Toplam": 36241,
+"Erkek": 16805,
+"Kadin": 19436
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"DogumYeriKod": 69,
+"DogumYeriAd": "BAYBURT",
+"Toplam": 9812,
+"Erkek": 4571,
+"Kadin": 5241
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"DogumYeriKod": 70,
+"DogumYeriAd": "KARAMAN",
+"Toplam": 6715,
+"Erkek": 3024,
+"Kadin": 3691
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"DogumYeriKod": 71,
+"DogumYeriAd": "KIRIKKALE",
+"Toplam": 121070,
+"Erkek": 59184,
+"Kadin": 61886
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"DogumYeriKod": 72,
+"DogumYeriAd": "BATMAN",
+"Toplam": 8866,
+"Erkek": 4358,
+"Kadin": 4508
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"DogumYeriKod": 73,
+"DogumYeriAd": "ŞIRNAK",
+"Toplam": 5014,
+"Erkek": 2496,
+"Kadin": 2518
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"DogumYeriKod": 74,
+"DogumYeriAd": "BARTIN",
+"Toplam": 9870,
+"Erkek": 4438,
+"Kadin": 5432
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"DogumYeriKod": 75,
+"DogumYeriAd": "ARDAHAN",
+"Toplam": 22621,
+"Erkek": 10858,
+"Kadin": 11763
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"DogumYeriKod": 76,
+"DogumYeriAd": "IĞDIR",
+"Toplam": 7086,
+"Erkek": 3388,
+"Kadin": 3698
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"DogumYeriKod": 77,
+"DogumYeriAd": "YALOVA",
+"Toplam": 1688,
+"Erkek": 763,
+"Kadin": 925
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"DogumYeriKod": 78,
+"DogumYeriAd": "KARABÜK",
+"Toplam": 18351,
+"Erkek": 8373,
+"Kadin": 9978
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"DogumYeriKod": 79,
+"DogumYeriAd": "KİLİS",
+"Toplam": 3706,
+"Erkek": 1725,
+"Kadin": 1981
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"DogumYeriKod": 80,
+"DogumYeriAd": "OSMANİYE",
+"Toplam": 14921,
+"Erkek": 7340,
+"Kadin": 7581
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"DogumYeriKod": 81,
+"DogumYeriAd": "DÜZCE",
+"Toplam": 6637,
+"Erkek": 2784,
+"Kadin": 3853
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"DogumYeriKod": 98,
+"DogumYeriAd": "YURTDISI",
+"Toplam": 190862,
+"Erkek": 86031,
+"Kadin": 104831
+},
+{
+"Yil": 2025,
+"IlKayitNo": 6,
+"IlAdi": "ANKARA",
+"DogumYeriKod": 99,
+"DogumYeriAd": "BILINMEYEN",
+"Toplam": 53773,
+"Erkek": 19626,
+"Kadin": 34147
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"DogumYeriKod": 1,
+"DogumYeriAd": "ADANA",
+"Toplam": 98203,
+"Erkek": 47407,
+"Kadin": 50796
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"DogumYeriKod": 2,
+"DogumYeriAd": "ADIYAMAN",
+"Toplam": 118071,
+"Erkek": 61783,
+"Kadin": 56288
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"DogumYeriKod": 3,
+"DogumYeriAd": "AFYONKARAHİSAR",
+"Toplam": 34014,
+"Erkek": 16383,
+"Kadin": 17631
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"DogumYeriKod": 4,
+"DogumYeriAd": "AĞRI",
+"Toplam": 142796,
+"Erkek": 76226,
+"Kadin": 66570
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"DogumYeriKod": 5,
+"DogumYeriAd": "AMASYA",
+"Toplam": 87189,
+"Erkek": 43550,
+"Kadin": 43639
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"DogumYeriKod": 6,
+"DogumYeriAd": "ANKARA",
+"Toplam": 179599,
+"Erkek": 83044,
+"Kadin": 96555
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"DogumYeriKod": 7,
+"DogumYeriAd": "ANTALYA",
+"Toplam": 38165,
+"Erkek": 17877,
+"Kadin": 20288
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"DogumYeriKod": 8,
+"DogumYeriAd": "ARTVİN",
+"Toplam": 40795,
+"Erkek": 19577,
+"Kadin": 21218
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"DogumYeriKod": 9,
+"DogumYeriAd": "AYDIN",
+"Toplam": 23907,
+"Erkek": 10771,
+"Kadin": 13136
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"DogumYeriKod": 10,
+"DogumYeriAd": "BALIKESİR",
+"Toplam": 54357,
+"Erkek": 24225,
+"Kadin": 30132
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"DogumYeriKod": 11,
+"DogumYeriAd": "BİLECİK",
+"Toplam": 15344,
+"Erkek": 6816,
+"Kadin": 8528
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"DogumYeriKod": 12,
+"DogumYeriAd": "BİNGÖL",
+"Toplam": 80806,
+"Erkek": 41313,
+"Kadin": 39493
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"DogumYeriKod": 13,
+"DogumYeriAd": "BİTLİS",
+"Toplam": 120921,
+"Erkek": 63076,
+"Kadin": 57845
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"DogumYeriKod": 14,
+"DogumYeriAd": "BOLU",
+"Toplam": 32845,
+"Erkek": 14999,
+"Kadin": 17846
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"DogumYeriKod": 15,
+"DogumYeriAd": "BURDUR",
+"Toplam": 5767,
+"Erkek": 2616,
+"Kadin": 3151
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"DogumYeriKod": 16,
+"DogumYeriAd": "BURSA",
+"Toplam": 80280,
+"Erkek": 33029,
+"Kadin": 47251
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"DogumYeriKod": 17,
+"DogumYeriAd": "ÇANAKKALE",
+"Toplam": 32876,
+"Erkek": 14372,
+"Kadin": 18504
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"DogumYeriKod": 18,
+"DogumYeriAd": "ÇANKIRI",
+"Toplam": 60873,
+"Erkek": 29507,
+"Kadin": 31366
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"DogumYeriKod": 19,
+"DogumYeriAd": "ÇORUM",
+"Toplam": 87100,
+"Erkek": 43137,
+"Kadin": 43963
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"DogumYeriKod": 20,
+"DogumYeriAd": "DENİZLİ",
+"Toplam": 24622,
+"Erkek": 11566,
+"Kadin": 13056
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"DogumYeriKod": 21,
+"DogumYeriAd": "DİYARBAKIR",
+"Toplam": 154236,
+"Erkek": 79849,
+"Kadin": 74387
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"DogumYeriKod": 22,
+"DogumYeriAd": "EDİRNE",
+"Toplam": 52436,
+"Erkek": 22749,
+"Kadin": 29687
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"DogumYeriKod": 23,
+"DogumYeriAd": "ELAZIĞ",
+"Toplam": 78806,
+"Erkek": 40217,
+"Kadin": 38589
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"DogumYeriKod": 24,
+"DogumYeriAd": "ERZİNCAN",
+"Toplam": 137069,
+"Erkek": 65995,
+"Kadin": 71074
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"DogumYeriKod": 25,
+"DogumYeriAd": "ERZURUM",
+"Toplam": 249781,
+"Erkek": 127700,
+"Kadin": 122081
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"DogumYeriKod": 26,
+"DogumYeriAd": "ESKİŞEHİR",
+"Toplam": 39602,
+"Erkek": 17788,
+"Kadin": 21814
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"DogumYeriKod": 27,
+"DogumYeriAd": "GAZİANTEP",
+"Toplam": 67928,
+"Erkek": 34438,
+"Kadin": 33490
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"DogumYeriKod": 28,
+"DogumYeriAd": "GİRESUN",
+"Toplam": 200788,
+"Erkek": 96455,
+"Kadin": 104333
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"DogumYeriKod": 29,
+"DogumYeriAd": "GÜMÜŞHANE",
+"Toplam": 70880,
+"Erkek": 34375,
+"Kadin": 36505
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"DogumYeriKod": 30,
+"DogumYeriAd": "HAKKARİ",
+"Toplam": 16358,
+"Erkek": 9361,
+"Kadin": 6997
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"DogumYeriKod": 31,
+"DogumYeriAd": "HATAY",
+"Toplam": 84820,
+"Erkek": 43142,
+"Kadin": 41678
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"DogumYeriKod": 32,
+"DogumYeriAd": "ISPARTA",
+"Toplam": 27163,
+"Erkek": 13001,
+"Kadin": 14162
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"DogumYeriKod": 33,
+"DogumYeriAd": "MERSİN",
+"Toplam": 57344,
+"Erkek": 27371,
+"Kadin": 29973
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"DogumYeriKod": 34,
+"DogumYeriAd": "İSTANBUL",
+"Toplam": 7423003,
+"Erkek": 3790755,
+"Kadin": 3632248
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"DogumYeriKod": 35,
+"DogumYeriAd": "İZMİR",
+"Toplam": 94726,
+"Erkek": 41933,
+"Kadin": 52793
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"DogumYeriKod": 36,
+"DogumYeriAd": "KARS",
+"Toplam": 156045,
+"Erkek": 78986,
+"Kadin": 77059
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"DogumYeriKod": 37,
+"DogumYeriAd": "KASTAMONU",
+"Toplam": 195728,
+"Erkek": 95136,
+"Kadin": 100592
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"DogumYeriKod": 38,
+"DogumYeriAd": "KAYSERİ",
+"Toplam": 94183,
+"Erkek": 46835,
+"Kadin": 47348
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"DogumYeriKod": 39,
+"DogumYeriAd": "KIRKLARELİ",
+"Toplam": 49861,
+"Erkek": 20987,
+"Kadin": 28874
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"DogumYeriKod": 40,
+"DogumYeriAd": "KIRŞEHİR",
+"Toplam": 24135,
+"Erkek": 11984,
+"Kadin": 12151
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"DogumYeriKod": 41,
+"DogumYeriAd": "KOCAELİ",
+"Toplam": 87363,
+"Erkek": 37667,
+"Kadin": 49696
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"DogumYeriKod": 42,
+"DogumYeriAd": "KONYA",
+"Toplam": 91270,
+"Erkek": 45806,
+"Kadin": 45464
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"DogumYeriKod": 43,
+"DogumYeriAd": "KÜTAHYA",
+"Toplam": 26442,
+"Erkek": 12755,
+"Kadin": 13687
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"DogumYeriKod": 44,
+"DogumYeriAd": "MALATYA",
+"Toplam": 216152,
+"Erkek": 109199,
+"Kadin": 106953
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"DogumYeriKod": 45,
+"DogumYeriAd": "MANİSA",
+"Toplam": 34598,
+"Erkek": 15591,
+"Kadin": 19007
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"DogumYeriKod": 46,
+"DogumYeriAd": "KAHRAMANMARAŞ",
+"Toplam": 72121,
+"Erkek": 36404,
+"Kadin": 35717
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"DogumYeriKod": 47,
+"DogumYeriAd": "MARDİN",
+"Toplam": 147185,
+"Erkek": 76659,
+"Kadin": 70526
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"DogumYeriKod": 48,
+"DogumYeriAd": "MUĞLA",
+"Toplam": 15516,
+"Erkek": 6899,
+"Kadin": 8617
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"DogumYeriKod": 49,
+"DogumYeriAd": "MUŞ",
+"Toplam": 110035,
+"Erkek": 57497,
+"Kadin": 52538
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"DogumYeriKod": 50,
+"DogumYeriAd": "NEVŞEHİR",
+"Toplam": 47796,
+"Erkek": 23363,
+"Kadin": 24433
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"DogumYeriKod": 51,
+"DogumYeriAd": "NİĞDE",
+"Toplam": 56837,
+"Erkek": 28473,
+"Kadin": 28364
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"DogumYeriKod": 52,
+"DogumYeriAd": "ORDU",
+"Toplam": 252638,
+"Erkek": 124448,
+"Kadin": 128190
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"DogumYeriKod": 53,
+"DogumYeriAd": "RİZE",
+"Toplam": 153486,
+"Erkek": 72422,
+"Kadin": 81064
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"DogumYeriKod": 54,
+"DogumYeriAd": "SAKARYA",
+"Toplam": 73005,
+"Erkek": 30435,
+"Kadin": 42570
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"DogumYeriKod": 55,
+"DogumYeriAd": "SAMSUN",
+"Toplam": 239722,
+"Erkek": 115501,
+"Kadin": 124221
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"DogumYeriKod": 56,
+"DogumYeriAd": "SİİRT",
+"Toplam": 132105,
+"Erkek": 68281,
+"Kadin": 63824
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"DogumYeriKod": 57,
+"DogumYeriAd": "SİNOP",
+"Toplam": 150069,
+"Erkek": 72464,
+"Kadin": 77605
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"DogumYeriKod": 58,
+"DogumYeriAd": "SİVAS",
+"Toplam": 321166,
+"Erkek": 158767,
+"Kadin": 162399
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"DogumYeriKod": 59,
+"DogumYeriAd": "TEKİRDAĞ",
+"Toplam": 59470,
+"Erkek": 25937,
+"Kadin": 33533
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"DogumYeriKod": 60,
+"DogumYeriAd": "TOKAT",
+"Toplam": 251991,
+"Erkek": 126302,
+"Kadin": 125689
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"DogumYeriKod": 61,
+"DogumYeriAd": "TRABZON",
+"Toplam": 210618,
+"Erkek": 102578,
+"Kadin": 108040
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"DogumYeriKod": 62,
+"DogumYeriAd": "TUNCELİ",
+"Toplam": 50072,
+"Erkek": 24582,
+"Kadin": 25490
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"DogumYeriKod": 63,
+"DogumYeriAd": "ŞANLIURFA",
+"Toplam": 101649,
+"Erkek": 54644,
+"Kadin": 47005
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"DogumYeriKod": 64,
+"DogumYeriAd": "UŞAK",
+"Toplam": 12613,
+"Erkek": 5869,
+"Kadin": 6744
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"DogumYeriKod": 65,
+"DogumYeriAd": "VAN",
+"Toplam": 188522,
+"Erkek": 99857,
+"Kadin": 88665
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"DogumYeriKod": 66,
+"DogumYeriAd": "YOZGAT",
+"Toplam": 78760,
+"Erkek": 39547,
+"Kadin": 39213
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"DogumYeriKod": 67,
+"DogumYeriAd": "ZONGULDAK",
+"Toplam": 104509,
+"Erkek": 49722,
+"Kadin": 54787
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"DogumYeriKod": 68,
+"DogumYeriAd": "AKSARAY",
+"Toplam": 29290,
+"Erkek": 14100,
+"Kadin": 15190
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"DogumYeriKod": 69,
+"DogumYeriAd": "BAYBURT",
+"Toplam": 63268,
+"Erkek": 30928,
+"Kadin": 32340
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"DogumYeriKod": 70,
+"DogumYeriAd": "KARAMAN",
+"Toplam": 10985,
+"Erkek": 5487,
+"Kadin": 5498
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"DogumYeriKod": 71,
+"DogumYeriAd": "KIRIKKALE",
+"Toplam": 20888,
+"Erkek": 10375,
+"Kadin": 10513
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"DogumYeriKod": 72,
+"DogumYeriAd": "BATMAN",
+"Toplam": 92551,
+"Erkek": 47664,
+"Kadin": 44887
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"DogumYeriKod": 73,
+"DogumYeriAd": "ŞIRNAK",
+"Toplam": 24905,
+"Erkek": 12948,
+"Kadin": 11957
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"DogumYeriKod": 74,
+"DogumYeriAd": "BARTIN",
+"Toplam": 51358,
+"Erkek": 24816,
+"Kadin": 26542
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"DogumYeriKod": 75,
+"DogumYeriAd": "ARDAHAN",
+"Toplam": 136550,
+"Erkek": 68893,
+"Kadin": 67657
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"DogumYeriKod": 76,
+"DogumYeriAd": "IĞDIR",
+"Toplam": 59421,
+"Erkek": 29810,
+"Kadin": 29611
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"DogumYeriKod": 77,
+"DogumYeriAd": "YALOVA",
+"Toplam": 10792,
+"Erkek": 4688,
+"Kadin": 6104
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"DogumYeriKod": 78,
+"DogumYeriAd": "KARABÜK",
+"Toplam": 51277,
+"Erkek": 24799,
+"Kadin": 26478
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"DogumYeriKod": 79,
+"DogumYeriAd": "KİLİS",
+"Toplam": 19000,
+"Erkek": 9713,
+"Kadin": 9287
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"DogumYeriKod": 80,
+"DogumYeriAd": "OSMANİYE",
+"Toplam": 22743,
+"Erkek": 11434,
+"Kadin": 11309
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"DogumYeriKod": 81,
+"DogumYeriAd": "DÜZCE",
+"Toplam": 27353,
+"Erkek": 11484,
+"Kadin": 15869
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"DogumYeriKod": 98,
+"DogumYeriAd": "YURTDISI",
+"Toplam": 1047022,
+"Erkek": 492950,
+"Kadin": 554072
+},
+{
+"Yil": 2025,
+"IlKayitNo": 34,
+"IlAdi": "İSTANBUL",
+"DogumYeriKod": 99,
+"DogumYeriAd": "BILINMEYEN",
+"Toplam": 167518,
+"Erkek": 69255,
+"Kadin": 98263
+}
+]

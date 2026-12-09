@@ -14,7 +14,7 @@ from typing import Any
 
 import pandas as pd
 
-from tuik import _fetch
+from tuik import _cache, _fetch
 from tuik._fetch import is_int
 from tuik._http import BASE
 from tuik._nip import FIRST_COLUMNS, Level
@@ -60,9 +60,24 @@ def json_rows(
             raise TuikResponseError(f"{endpoint}: response contains no rows")
         return rows
 
-    return _fetch.get_parsed(
-        f"portal-{endpoint.lower()}-{_SUFFIX[level]}", download, parse, refresh=refresh
-    )
+    return _fetch.get_parsed(json_key(endpoint, level), download, parse, refresh=refresh)
+
+
+def json_key(endpoint: str, level: Level) -> str:
+    """Cache key of a portal JSON service at one level."""
+    return f"portal-{endpoint.lower()}-{_SUFFIX[level]}"
+
+
+def fresh_json(endpoint: str, level: Level) -> list[dict[str, Any]] | None:
+    """The cached rows of a JSON service, only if the cache entry is still fresh.
+
+    Used as the reference for province-total checks; never touches the network.
+    """
+    entry = _cache.read(json_key(endpoint, level))
+    if entry is None or not _cache.is_fresh(entry):
+        return None
+    rows: list[dict[str, Any]] = json.loads(entry.payload)
+    return rows
 
 
 def fields(
