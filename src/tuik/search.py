@@ -28,7 +28,7 @@ def _keywords(row: pd.Series) -> list[str]:
 def _rank(table: pd.DataFrame, text: str) -> pd.DataFrame:
     query = tr_fold(text)
     tokens = _WORD.findall(query)
-    scores: list[int | None] = []
+    scores: list[int] = []
     for _, row in table.iterrows():
         whole = {tr_fold(row["id"]), tr_fold(row["id"].replace("_", " "))}
         whole |= {tr_fold(row["title_tr"]), tr_fold(row["title_en"])}
@@ -44,10 +44,11 @@ def _rank(table: pd.DataFrame, text: str) -> pd.DataFrame:
         elif all(t in hay for t in tokens):
             scores.append(2)
         else:
-            scores.append(None)
+            scores.append(-1)
     out = table.assign(_score=scores, _order=range(len(table)))
-    out = out[out["_score"].notna()].sort_values(["_score", "_order"])
-    return out.drop(columns=["_score", "_order"])
+    out = out[out["_score"] >= 0].sort_values(["_score", "_order"])
+    ranked: pd.DataFrame = out.drop(columns=["_score", "_order"])
+    return ranked
 
 
 def _closest(text: str, table: pd.DataFrame) -> str | None:
