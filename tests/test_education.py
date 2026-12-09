@@ -114,8 +114,9 @@ def test_male_female_check_warns(fake_portal: FakePortalClient) -> None:
     rows = portal_json(EP, "turkiye")
     rows[1]["Erkek"] += 5
     fake_portal.override[(EP, "turkiye")] = rows
-    with pytest.warns(TuikDataWarning, match="male"):
+    with pytest.warns(TuikDataWarning) as record:
         tuik.education()
+    assert any("total_equals_male_female" in str(w.message) for w in record)
 
 
 def test_categories_sum_check_warns(fake_portal: FakePortalClient) -> None:

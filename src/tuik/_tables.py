@@ -17,8 +17,8 @@ import pandas as pd
 from tuik import _cache, _fetch
 from tuik._fetch import is_int
 from tuik._http import BASE
-from tuik._nip import FIRST_COLUMNS, Level
-from tuik._text import tr_fold
+from tuik._nip import FIRST_COLUMNS, Level, read_table
+from tuik._text import parse_tr_float, parse_tr_int, tr_fold
 from tuik._validate import _report
 from tuik.errors import TuikResponseError
 from tuik.provinces import canonical_from_tuik
@@ -61,6 +61,58 @@ def json_rows(
         return rows
 
     return _fetch.get_parsed(json_key(endpoint, level), download, parse, refresh=refresh)
+
+
+def html_table(
+    name: str,
+    page: str,
+    value: str,
+    header: list[Any],
+    refresh: bool,
+) -> tuple[pd.DataFrame, datetime]:
+    """Download (or read from cache) one HTML table as strings, with its exact header.
+
+    ``value`` is ``""`` (Türkiye) or ``"Hepsi"`` (all places).
+    """
+    suffix = "hepsi" if value else "turkiye"
+    return _fetch.get_parsed(
+        f"portal-{name.lower()}-{suffix}",
+        lambda: _fetch._client().fetch_table(page, value, name),
+        lambda html: read_table(html, header, name),
+        refresh=refresh,
+    )
+
+
+def numbers(cells: pd.Series, what: str, kind: str = "int") -> list[Any]:
+    """Parse Turkish-formatted numbers; a malformed or negative cell raises."""
+    parse = parse_tr_int if kind == "int" else parse_tr_float
+    out: list[Any] = []
+    for cell in cells:
+        try:
+            value = parse(str(cell).strip())
+        except ValueError:
+            raise TuikResponseError(f"{what} contains an invalid number: {cell!r}") from None
+        if value < 0:
+            raise TuikResponseError(f"{what} contains a negative number: {cell!r}")
+        out.append(value)
+    return out
+
+
+def years(cells: pd.Series, what: str) -> list[int]:
+    """Parse a year column."""
+    out: list[int] = []
+    for cell in cells:
+        text = str(cell).strip()
+        if not (text.isascii() and text.isdigit() and len(text) == 4):
+            raise TuikResponseError(f"{what} contains an invalid year: {cell!r}")
+        out.append(int(text))
+    return out
+
+
+def country_frame(year_cells: pd.Series, what: str) -> pd.DataFrame:
+    """The four leading columns for a Türkiye-only table."""
+    ys = years(year_cells, what)
+    return frame(places(["TÜRKİYE"] * len(ys), None, what), ys)
 
 
 def json_key(endpoint: str, level: Level) -> str:
