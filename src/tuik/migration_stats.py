@@ -7,6 +7,7 @@ from collections.abc import Iterable
 import pandas as pd
 
 from tuik import _nip, _validate
+from tuik._entry import data_function
 from tuik._fetch import collects_stale
 from tuik._http import BASE
 from tuik._text import tr_fold
@@ -45,6 +46,7 @@ def _directions(df: pd.DataFrame) -> list[str]:
     return out
 
 
+@data_function("annual", "2008 – 2025")
 @collects_stale
 def migration_summary(
     province: ProvinceArg = None, year: YearArg = None, refresh: bool = False
@@ -81,6 +83,7 @@ def migration_summary(
     return _nip.finalize(df, codes, year, f"{BASE}/?value=UlkeIciGoc", ["UlkeIciGoc"], [when])
 
 
+@data_function("annual", "2016 – 2024")
 @collects_stale
 def international_migration(
     province: ProvinceArg = None, year: YearArg = None, refresh: bool = False
@@ -115,6 +118,7 @@ def international_migration(
     )
 
 
+@data_function("annual", "2018 – 2025")
 @collects_stale
 def migration_reasons(
     province: ProvinceArg = None, year: YearArg = None, refresh: bool = False

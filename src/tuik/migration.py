@@ -9,6 +9,7 @@ from typing import Any, Literal
 import pandas as pd
 
 from tuik import _fetch
+from tuik._entry import data_function
 from tuik._fetch import collects_stale
 from tuik._http import MIGRATION_PAGE
 from tuik._validate import check_migration_symmetry
@@ -99,6 +100,7 @@ def _load(payload: str) -> tuple[list[dict[str, Any]], pd.DataFrame]:
     return rows, _parse(rows)
 
 
+@data_function("annual", "2008 – 2025")
 @collects_stale
 def migration(
     year: None | int | Iterable[int] = None,

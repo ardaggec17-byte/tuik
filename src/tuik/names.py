@@ -15,6 +15,7 @@ from typing import Any
 import pandas as pd
 
 from tuik import _fetch, _nip
+from tuik._entry import data_function
 from tuik._fetch import collects_stale
 from tuik._http import BASE
 from tuik._text import _lower_tr, title_tr, tr_fold
@@ -288,6 +289,7 @@ def _names(
     return out
 
 
+@data_function("annual", "2018 – 2025")
 @collects_stale
 def baby_names(
     sex: str | None = None,
@@ -305,6 +307,7 @@ def baby_names(
     return _names("baby", sex, province, year, refresh)
 
 
+@data_function("annual", "2018 – 2025")
 @collects_stale
 def common_names(
     sex: str | None = None,
@@ -319,6 +322,7 @@ def common_names(
     return _names("common", sex, province, year, refresh)
 
 
+@data_function("annual", "2018 – 2025")
 @collects_stale
 def common_surnames(
     province: None | str | int | Iterable[str | int] = None,

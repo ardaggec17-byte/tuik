@@ -7,6 +7,7 @@ from collections.abc import Callable, Iterable, Mapping
 import pandas as pd
 
 from tuik import _nip, _validate
+from tuik._entry import data_function
 from tuik._fetch import collects_stale
 from tuik._http import BASE
 
@@ -63,6 +64,7 @@ def topic_table(
     return _nip.finalize(merged, codes, year, f"{BASE}/?value={page}", list(columns), retrieved)
 
 
+@data_function("annual", "2009 – 2025")
 @collects_stale
 def births(
     province: ProvinceArg = None, year: YearArg = None, refresh: bool = False
@@ -82,6 +84,7 @@ def births(
     )
 
 
+@data_function("annual", "2009 – 2025")
 @collects_stale
 def deaths(
     province: ProvinceArg = None, year: YearArg = None, refresh: bool = False
@@ -104,6 +107,7 @@ def deaths(
     )
 
 
+@data_function("annual", "2010 – 2025")
 @collects_stale
 def marriages(
     province: ProvinceArg = None, year: YearArg = None, refresh: bool = False
@@ -123,6 +127,7 @@ def marriages(
     )
 
 
+@data_function("annual", "2001 – 2025")
 @collects_stale
 def divorces(
     province: ProvinceArg = None, year: YearArg = None, refresh: bool = False

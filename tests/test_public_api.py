@@ -58,3 +58,14 @@ def test_clear_cache_empties_cache(tmp_cache) -> None:  # type: ignore[no-untype
     (tmp_cache / "x.json").write_text("{}", encoding="utf-8")
     tuik.clear_cache()
     assert not list(tmp_cache.glob("*.json"))
+
+
+_NOT_DATA = {"cite", "clear_cache", "datasets", "dataset", "search", "get", "__version__"}
+
+
+def test_data_functions_have_entry() -> None:
+    for name in tuik.__all__:
+        obj = getattr(tuik, name)
+        if name in _NOT_DATA or isinstance(obj, type):
+            continue
+        assert hasattr(obj, "__tuik_entry__"), f"{name} lacks @data_function"

@@ -7,6 +7,7 @@ from collections.abc import Iterable
 import pandas as pd
 
 from tuik import _nip, _validate
+from tuik._entry import data_function
 from tuik._fetch import collects_stale
 from tuik._http import BASE
 from tuik.vital import topic_table
@@ -50,6 +51,7 @@ _STATUSES = ("never_married", "married", "divorced", "widowed", "unknown")
 _SEXES = ("total", "male", "female")
 
 
+@data_function("annual", "1935 – 2025")
 @collects_stale
 def population_indicators(
     province: ProvinceArg = None, year: YearArg = None, refresh: bool = False
@@ -68,6 +70,7 @@ def population_indicators(
     )
 
 
+@data_function("annual", "1935 – 2025")
 @collects_stale
 def age_dependency(
     province: ProvinceArg = None, year: YearArg = None, refresh: bool = False
@@ -94,6 +97,7 @@ def age_dependency(
     )
 
 
+@data_function("annual", "2008 – 2025")
 @collects_stale
 def households(
     province: ProvinceArg = None, year: YearArg = None, refresh: bool = False
@@ -123,6 +127,7 @@ def households(
     )
 
 
+@data_function("annual", "1935 – 2025")
 @collects_stale
 def marital_status(
     province: ProvinceArg = None, year: YearArg = None, refresh: bool = False
@@ -170,6 +175,7 @@ def marital_status(
     return _nip.finalize(long, codes, year, f"{BASE}/?value=MedeniDurum", ["MedeniDurum"], [when])
 
 
+@data_function("annual", "2008 – 2025")
 @collects_stale
 def foreign_population(
     province: ProvinceArg = None, year: YearArg = None, refresh: bool = False

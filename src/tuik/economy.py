@@ -13,6 +13,7 @@ from typing import TypeVar
 import pandas as pd
 
 from tuik import _cache, _fetch, _sdmx
+from tuik._entry import data_function
 from tuik._fetch import collects_stale
 from tuik._validate import _report
 from tuik._warn import warn
@@ -165,6 +166,7 @@ def _finish(
     return df
 
 
+@data_function("monthly", "2005-01 – 2026-11")
 @collects_stale
 def inflation(refresh: bool = False) -> pd.DataFrame:
     """Monthly consumer price index for Türkiye, January 2005 onward.
@@ -207,6 +209,7 @@ def _to_counts(df: pd.DataFrame) -> None:
     _report("counts_are_integers", bad)
 
 
+@data_function("monthly", "2005-01 – 2026-10")
 @collects_stale
 def unemployment(refresh: bool = False) -> pd.DataFrame:
     """Monthly labour force indicators for Türkiye (age 15+, both sexes), January 2005 onward.

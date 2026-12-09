@@ -14,6 +14,7 @@ from typing import TYPE_CHECKING, Any
 import pandas as pd
 
 from tuik import _fetch
+from tuik._entry import data_function
 from tuik._fetch import collects_stale
 from tuik._validate import _report
 from tuik.errors import TuikResponseError
@@ -85,6 +86,7 @@ def _features(payload: str) -> list[tuple[int, dict[str, Any], Any]]:
     return out
 
 
+@data_function(None, "", frozenset({".gpkg", ".geojson"}))
 @collects_stale
 def province_shapes(refresh: bool = False) -> geopandas.GeoDataFrame:
     """Boundaries of the 81 provinces as a GeoDataFrame (WGS 84, EPSG:4326).

@@ -10,6 +10,7 @@ from io import StringIO
 
 import pandas as pd
 
+from tuik._entry import data_function
 from tuik._text import tr_fold
 from tuik.errors import ProvinceNotFoundError, TuikResponseError
 
@@ -41,6 +42,7 @@ _HISTORICAL: dict[str, tuple[int | None, str]] = {
 }
 
 
+@data_function(None, "")
 def provinces() -> pd.DataFrame:
     """Return the 81 provinces with plate code, names and NUTS (İBBS) codes.
 
