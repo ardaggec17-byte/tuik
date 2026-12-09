@@ -21,6 +21,64 @@ pip install tuik
 
 Python 3.10 veya üstü gerekir. Veri ilk kullanımda TÜİK'ten indirilir; pakete hiçbir TÜİK istatistiği gömülü değildir.
 
+## Hızlı başlangıç
+
+```python
+import tuik
+
+tuik.search("eğitim durumu")  # veriyi ve çalıştırılacak kodu bulur
+df = tuik.get("education", start=2015, end=2025, save="egitim.xlsx")
+```
+
+- `tuik.search()` Türkçe ya da İngilizce kelimeyle arar. Büyük-küçük harf ve Türkçe karakter fark etmez ("egitim" de "eğitim"i bulur). Yanlış yazımda en yakın eşleşmeyi gösterir ve bunu belirtir. Metin verilmezse bütün veri setlerini konuya göre listeler; `as_frame=True` listeyi tablo olarak döndürür.
+- `tuik.get()`, `search()`'ün gösterdiği kimliği ve veri setinin kendi fonksiyonunun argümanlarını alır. Bilinmeyen bir kimlik önerilerle birlikte hata verir; tahmin yapılmaz.
+- `start` / `end`: bir yıl (`2015`) ya da aylık verilerde bir ay (`"2024-07"`). İki uç da dahildir.
+- `province`: `"all"`, il adı (`"Adana"`), plaka kodu ya da bunların listesi.
+- `save`: `.csv`, `.xlsx`, `.dta` (Stata), `.sav` (SPSS) ya da `.parquet`. Tablo yine döndürülür ve dosyanın tam yolu ekrana yazılır.
+  - CSV varsayılan olarak Türkçe Excel için yazılır: `;` ayraç, virgüllü ondalık. `,` ayraç ve noktalı ondalık için `csv_format="international"` kullanın.
+  - `.xlsx` dosyasına TÜİK kaynağı, erişim tarihi ve atıf metniyle ikinci bir `Kaynak` sayfası eklenir.
+  - Bu biçimler ek paket ister: `pip install "tuik[excel]"`, `"tuik[spss]"` ya da `"tuik[parquet]"`. Ek paket yoksa hata, indirme başlamadan verilir.
+
+## Veri setleri
+
+Aşağıdaki her veri seti `tuik.get("<kimlik>")` ile çalışır. Tablo, paketin kataloğundan üretilir.
+
+<!-- catalog:start -->
+| id | Veri | Sıklık | Düzey | Yıllar |
+|---|---|---|---|---|
+| `population` | Cinsiyete göre nüfus | yıllık | Türkiye, il | 1927 – 2025 |
+| `population_by_age` | Yaş grubuna göre nüfus | yıllık | Türkiye | 1935 – 2025 |
+| `population_indicators` | Nüfus artış hızı, yoğunluk ve ortanca yaş | yıllık | Türkiye, il | 1935 – 2025 |
+| `age_dependency` | Yaş bağımlılık oranı | yıllık | Türkiye, il | 1935 – 2025 |
+| `marital_status` | Medeni durum | yıllık | Türkiye, il | 1935 – 2025 |
+| `households` | Hanehalkı sayısı ve büyüklüğü | yıllık | Türkiye, il | 2008 – 2025 |
+| `foreign_population` | Yabancı nüfus | yıllık | Türkiye, il | 2008 – 2025 |
+| `births` | Doğum ve doğurganlık | yıllık | Türkiye, il | 2009 – 2025 |
+| `deaths` | Ölüm ve bebek ölümleri | yıllık | Türkiye, il | 2009 – 2025 |
+| `marriages` | Evlenme | yıllık | Türkiye, il | 2010 – 2025 |
+| `divorces` | Boşanma | yıllık | Türkiye, il | 2001 – 2025 |
+| `migration` | İller arası göç (nereden nereye) | yıllık | il | 2008 – 2025 |
+| `migration_summary` | İl bazında göç özeti (giden, gelen, net göç) | yıllık | Türkiye, il | 2008 – 2025 |
+| `migration_reasons` | Göç etme nedenleri | yıllık | Türkiye, il | 2018 – 2025 |
+| `international_migration` | İl düzeyinde uluslararası göç | yıllık | Türkiye, il | 2016 – 2024 |
+| `baby_names` | En çok verilen bebek isimleri | yıllık | Türkiye, il | 2018 – 2025 |
+| `common_names` | En çok kullanılan isimler | yıllık | Türkiye, il | 2018 – 2025 |
+| `common_surnames` | En çok kullanılan soyisimler | yıllık | Türkiye, il | 2018 – 2025 |
+| `inflation` | Aylık enflasyon (TÜFE) | aylık | Türkiye | 2005-01 – 2026-11 |
+| `unemployment` | Aylık işsizlik ve istihdam | aylık | Türkiye | 2005-01 – 2026-10 |
+| `education` | Eğitim durumu (6 ve üstü yaş) | yıllık | Türkiye, il | 2008 – 2025 |
+| `place_of_birth` | Doğum yerine göre nüfus | yıllık | Türkiye, il | 2014 – 2025 |
+| `citizenship` | Uyruğa göre yabancı nüfus | yıllık | Türkiye, il | 2012 – 2025 |
+| `foreign_born_population` | Yurt dışında doğan nüfus | yıllık | Türkiye | 2014 – 2025 |
+| `international_migration_by_country` | Vatandaşlık ülkesine göre uluslararası göç | yıllık | Türkiye | 2016 – 2024 |
+| `migration_reasons_by_education` | Eğitim durumuna göre göç etme nedenleri | yıllık | Türkiye | 2018 – 2024 |
+| `migration_reasons_by_age` | Yaş grubuna göre göç etme nedenleri | yıllık | Türkiye | 2018 – 2024 |
+| `household_size` | Hanehalkı büyüklüğüne göre hanehalkı sayısı | yıllık | Türkiye, il | 2012 – 2025 |
+| `dwellings` | Konut özellikleri (mülkiyet, oda, ısınma, yakıt) | yıllık | Türkiye, il | 2021 |
+| `dwelling_facilities` | Konuttaki kolaylıklar (su, tuvalet, banyo) | yıllık | Türkiye, il | 2021 |
+| `buildings` | Bina özellikleri (inşa yılı, kat sayısı) | yıllık | Türkiye, il | 2021 |
+<!-- catalog:end -->
+
 ## Kullanım
 
 ### `tuik.migration()`
@@ -350,22 +408,21 @@ Anahtarınızı paylaştığınız kodlara ya da notebook'lara asla yapıştırm
 
 ## Sonuçları kaydetme
 
-Paket diske veri dosyası yazmaz; pandas DataFrame döndürür. Kaydetmek için pandas'ı kullanın:
+Her veri fonksiyonuna ya da `tuik.get()`'e `save=` verin (bkz. [Hızlı başlangıç](#hızlı-başlangıç)):
 
 ```python
-df = tuik.population(province="all", year=2024)
-
-# utf-8-sig: Türkçe karakterler Excel'de doğru görünür
-df.to_csv("nufus.csv", index=False, encoding="utf-8-sig")
-
-# openpyxl gerekir: pip install openpyxl
-df.to_excel("nufus.xlsx", index=False)
-
-# pyarrow veya fastparquet gerekir
-df.to_parquet("nufus.parquet")
+df = tuik.population(province="all", start=2020, end=2024, save="nufus.xlsx")
 ```
 
-Diskteki önbellek (aşağıya bakın) paketin kendi indirme önbelleğidir, sizin verileriniz değildir; ona bağımlı kalmayın ve elle değiştirmeyin.
+Döndürülen tabloyu pandas ile de kaydedebilirsiniz, örneğin `df.to_csv("nufus.csv", index=False, encoding="utf-8-sig")`.
+
+Diskteki önbellek (aşağıya bakın) paketin kendi indirme önbelleğidir, sizin veriniz değildir; ona güvenmeyin ve düzenlemeyin.
+
+## Spyder ve Jupyter
+
+- Spyder'da dosyayı çalıştırınca (F5) yalnızca `print` edilenler görünür. `print(df)` yazın ya da tabloyu Variable Explorer'da açın.
+- `%pip install` Spyder konsolunda çalışmaz. Spyder'ın kullandığı Python ile sistem terminalinden kurun: `python -m pip install -U tuik`.
+- `AttributeError: module 'tuik' has no attribute ...` hatası eski bir sürüm kurulu demektir: `pip install -U tuik` çalıştırıp çekirdeği (kernel) yeniden başlatın.
 
 ## Önbellek
 
@@ -385,6 +442,7 @@ Her sonuç, kaynak bilgisini `df.attrs` içinde taşır (`source`, `source_url`,
 - İl yapısı tarihîdir: 1927'de 62, 1990'da 73, 2000'den itibaren 81 il. Eski adlar bugünkü illerle eşlenir (örneğin İçel, Mersin olur); kaldırılmış birimler TÜİK'teki adıyla ve boş `province_code` ile tutulur.
 - Kaynağın kendisi bazı yerlerde tutarsızdır (örneğin 1960 Amasya rakamları). Paket bu verileri düzeltmez ya da gizlemez; beklenmeyen tutarsızlıklarda `TuikDataWarning` uyarısı verir, bilinen istisnalar kodda listelenir. TÜİK yanıtlarında yapısal bir değişiklik olursa `TuikResponseError` fırlatılır.
 - Veri, kullanım anında TÜİK'in nüfus portalından indirilir; pakete TÜİK istatistiği gömülü değildir.
+- pandas `merge` ve `concat` işlemleri `df.attrs` bilgisini siler; bu yüzden `tuik.cite(df)` fonksiyonunu birleştirilmiş tabloya değil, `tuik`'in döndürdüğü tabloya uygulayın.
 - Hatalar ve uyarılar: `TuikError` (temel sınıf), `TuikConnectionError`, `TuikResponseError`, `ProvinceNotFoundError` ve `TuikDataWarning` doğrudan `tuik` paketinden içe aktarılabilir, örneğin `from tuik import TuikResponseError`.
 
 ## Atıf

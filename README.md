@@ -21,6 +21,64 @@ pip install tuik
 
 Requires Python 3.10 or newer. Data is downloaded from TÜİK on first use; no TÜİK statistics are bundled with the package.
 
+## Quick start
+
+```python
+import tuik
+
+tuik.search("education")  # find a dataset and a line of code to run
+df = tuik.get("education", start=2015, end=2025, save="education.xlsx")
+```
+
+- `tuik.search()` takes Turkish or English words, in any case and with or without Turkish characters ("egitim" finds "eğitim"). For a typo it shows the closest match and says so. `tuik.search()` with no text lists every dataset by topic; `as_frame=True` returns the list as a table.
+- `tuik.get()` takes the id that `search()` shows and the same arguments as the dataset's own function. An unknown id raises an error with suggestions; nothing is guessed.
+- `start` / `end`: a year (`2015`), or a month for monthly data (`"2024-07"`). Both ends are included.
+- `province`: `"all"`, a name (`"Adana"`), a plate code or a list.
+- `save`: `.csv`, `.xlsx`, `.dta` (Stata), `.sav` (SPSS) or `.parquet`. The table is still returned, and the full path is printed.
+  - CSV is written for Turkish Excel by default: `;` separator, decimal comma. Use `csv_format="international"` for `,` and a decimal point.
+  - `.xlsx` gets a second sheet, `Kaynak`, with the TÜİK source, retrieval date and citation.
+  - These formats need an extra package: `pip install "tuik[excel]"`, `"tuik[spss]"` or `"tuik[parquet]"`. A missing extra raises an error before anything is downloaded.
+
+## Datasets
+
+Every dataset below works with `tuik.get("<id>")`. The table is generated from the package's catalog.
+
+<!-- catalog:start -->
+| id | Data | Frequency | Levels | Years |
+|---|---|---|---|---|
+| `population` | Population by sex | annual | Türkiye, provinces | 1927 – 2025 |
+| `population_by_age` | Population by age group | annual | Türkiye | 1935 – 2025 |
+| `population_indicators` | Population growth, density and median age | annual | Türkiye, provinces | 1935 – 2025 |
+| `age_dependency` | Age dependency ratio | annual | Türkiye, provinces | 1935 – 2025 |
+| `marital_status` | Marital status | annual | Türkiye, provinces | 1935 – 2025 |
+| `households` | Households | annual | Türkiye, provinces | 2008 – 2025 |
+| `foreign_population` | Foreign population | annual | Türkiye, provinces | 2008 – 2025 |
+| `births` | Births and fertility | annual | Türkiye, provinces | 2009 – 2025 |
+| `deaths` | Deaths and infant mortality | annual | Türkiye, provinces | 2009 – 2025 |
+| `marriages` | Marriages | annual | Türkiye, provinces | 2010 – 2025 |
+| `divorces` | Divorces | annual | Türkiye, provinces | 2001 – 2025 |
+| `migration` | Migration between provinces (origin–destination) | annual | provinces | 2008 – 2025 |
+| `migration_summary` | Migration summary by province (in, out, net) | annual | Türkiye, provinces | 2008 – 2025 |
+| `migration_reasons` | Reasons for migration | annual | Türkiye, provinces | 2018 – 2025 |
+| `international_migration` | International migration by province | annual | Türkiye, provinces | 2016 – 2024 |
+| `baby_names` | Most common baby names | annual | Türkiye, provinces | 2018 – 2025 |
+| `common_names` | Most common names | annual | Türkiye, provinces | 2018 – 2025 |
+| `common_surnames` | Most common surnames | annual | Türkiye, provinces | 2018 – 2025 |
+| `inflation` | Monthly inflation (CPI) | monthly | Türkiye | 2005-01 – 2026-11 |
+| `unemployment` | Monthly unemployment and employment | monthly | Türkiye | 2005-01 – 2026-10 |
+| `education` | Educational attainment | annual | Türkiye, provinces | 2008 – 2025 |
+| `place_of_birth` | Population by place of birth | annual | Türkiye, provinces | 2014 – 2025 |
+| `citizenship` | Foreign population by citizenship | annual | Türkiye, provinces | 2012 – 2025 |
+| `foreign_born_population` | Foreign-born population | annual | Türkiye | 2014 – 2025 |
+| `international_migration_by_country` | International migration by country of citizenship | annual | Türkiye | 2016 – 2024 |
+| `migration_reasons_by_education` | Reasons for migration by education | annual | Türkiye | 2018 – 2024 |
+| `migration_reasons_by_age` | Reasons for migration by age group | annual | Türkiye | 2018 – 2024 |
+| `household_size` | Households by size | annual | Türkiye, provinces | 2012 – 2025 |
+| `dwellings` | Dwellings: tenure, rooms, heating, fuel | annual | Türkiye, provinces | 2021 |
+| `dwelling_facilities` | Dwelling facilities: piped water, toilet, bathroom | annual | Türkiye, provinces | 2021 |
+| `buildings` | Buildings: construction year, floors | annual | Türkiye, provinces | 2021 |
+<!-- catalog:end -->
+
 ## Usage
 
 ### `tuik.migration()`
@@ -350,22 +408,21 @@ Never paste your key into code or notebooks you share. Without a key, the functi
 
 ## Saving results
 
-The package never writes data files; it returns pandas DataFrames, so use pandas to save them:
+Pass `save=` to any data function or to `tuik.get()` (see [Quick start](#quick-start)):
 
 ```python
-df = tuik.population(province="all", year=2024)
-
-# utf-8-sig: Turkish characters show correctly in Excel
-df.to_csv("population.csv", index=False, encoding="utf-8-sig")
-
-# needs openpyxl: pip install openpyxl
-df.to_excel("population.xlsx", index=False)
-
-# needs pyarrow or fastparquet
-df.to_parquet("population.parquet")
+df = tuik.population(province="all", start=2020, end=2024, save="population.xlsx")
 ```
 
+You can also save the returned DataFrame with pandas, e.g. `df.to_csv("population.csv", index=False, encoding="utf-8-sig")`.
+
 The on-disk cache (see below) is an internal download cache, not your data; do not rely on it and do not edit it.
+
+## Spyder and Jupyter
+
+- In Spyder, running a file (F5) shows only what is printed. Use `print(df)`, or open the table in the Variable Explorer.
+- `%pip install` does not work in Spyder's console. Install from a system terminal with the Python that Spyder uses: `python -m pip install -U tuik`.
+- `AttributeError: module 'tuik' has no attribute ...` means an older version is installed: run `pip install -U tuik` and restart the kernel.
 
 ## Caching
 
@@ -385,6 +442,7 @@ Every result carries provenance in `df.attrs` (`source`, `source_url`, `retrieve
 - Provinces are historical: 62 in 1927, 73 in 1990, 81 from 2000. Old names are mapped to today's provinces (e.g. İçel to Mersin); abolished units keep TÜİK's name with an empty `province_code`.
 - The source itself is inconsistent in places (for example the 1960 Amasya figures). The package does not correct or hide such data; it emits a `TuikDataWarning` for unexpected inconsistencies, and known exceptions are listed in the code. Structural changes in TÜİK's responses raise `TuikResponseError`.
 - Data is downloaded from TÜİK's population portal at use time; no TÜİK statistics are bundled.
+- pandas `merge` and `concat` drop `df.attrs`, so call `tuik.cite(df)` on a table returned by `tuik`, not on a merged one.
 - Errors and warnings: `TuikError` (base), `TuikConnectionError`, `TuikResponseError`, `ProvinceNotFoundError` and `TuikDataWarning` can be imported directly from `tuik`, e.g. `from tuik import TuikResponseError`.
 
 ## Citing
