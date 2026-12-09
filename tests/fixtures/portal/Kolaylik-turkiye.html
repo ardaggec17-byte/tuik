@@ -1,0 +1,84 @@
+<div class="col-sm-12 table-responsive">
+    <table data-name="tableKolaylik" class="table table-separate table-hover text-center tableCustomCss" id="tableKolaylik" aria-hidden="true">
+        <thead>
+            <tr role="row">
+                <th scope="col">İl Adı</th>
+                <th scope="col">Kolaylık Türü</th>
+                <th scope="col">Toplam</th>
+                <th scope="col">Konut Dışında</th>
+                <th scope="col">Konut İçinde</th>
+                <th scope="col">Yok</th>
+            </tr>
+        </thead>
+        <tbody>
+                    <tr>
+                        <td>T&#xDC;RK&#x130;YE</td>
+                        <td>Borulu Su Sistemi</td>
+                        <td>25.329.832</td>
+                        <td>140.113</td>
+                        <td>25.177.411</td>
+                        <td>12.308</td>
+                    </tr>
+                    <tr>
+                        <td>T&#xDC;RK&#x130;YE</td>
+                        <td>Tuvalet</td>
+                        <td>25.329.833</td>
+                        <td>861.170</td>
+                        <td>24.466.416</td>
+                        <td>2.247</td>
+                    </tr>
+                    <tr>
+                        <td>T&#xDC;RK&#x130;YE</td>
+                        <td>Banyo</td>
+                        <td>25.329.833</td>
+                        <td>278.683</td>
+                        <td>25.032.178</td>
+                        <td>18.972</td>
+                    </tr>
+        </tbody>
+    </table>
+</div>
+
+<script>
+    $(document).ready(function () {
+
+        $('#tableKolaylik').DataTable(
+            {
+                responsive: true,
+                dom: "<'row tableTopRow'<'col-sm-12 col-md-4 tableFilter'f><'col-sm-12 col-md-4 tableLength'l><'col-sm-12 col-md-4 tableButtons'B>>" +
+                    "<'row tableMiddleRow'<'col-sm-12 tableTable'tr>>" +
+                    "<'row tableBottomRow'<'col-sm-12 col-md-5 tableInfo'i><'col-sm-12 col-md-7 tablePaging'p>>",
+                buttons: [],
+                language: {
+                    "url": "//cdn.datatables.net/plug-ins/1.12.1/i18n/tr.json"
+                },
+                paging: true,
+                "pageLength": 10,
+                "lengthMenu": [[10, 30, 50, 100, -1], [10, 30, 50, 100, "Hepsi"]],
+                scrollY: 425,
+                "sScrollX": "100%",
+                "sScrollXInner": "100%",
+                "bScrollCollapse": true,
+                "columnDefs": [
+                    { "type": "turkish", "targets": 0 },
+                    { "type": "turkish", "targets": 1 },
+                    { "type": "formatted-num", "targets": 2 },
+                    { "type": "formatted-num", "targets": 3 },
+                    { "type": "formatted-num", "targets": 4 },
+                    { "type": "formatted-num", "targets": 5 }
+                ],
+                initComplete: function () {
+                    $('#tableKolaylik_wrapper .dt-buttons').html(`
+					    <a target="_blank" class="customDatatableAnchorExcel" rel="noopener noreferrer" href="Export/ExportExcel?name=Kolaylik">
+							<i class="fa-solid fa-file-excel customDatatableExcel"></i>
+						</a>
+						<a target="_blank" rel="noopener noreferrer" href="Export/ExportPdf?name=Kolaylik">
+							<i class="fa-solid fa-file-pdf customDatatablePdf"></i>
+						</a>
+					`);
+                }
+
+            }
+        );
+    });
+</script>

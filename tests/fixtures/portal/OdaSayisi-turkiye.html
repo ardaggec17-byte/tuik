@@ -1,0 +1,73 @@
+<div class="col-sm-12 table-responsive">
+    <table data-name="tableOdaSayisi" class="table table-separate table-hover text-center tableCustomCss" id="tableOdaSayisi" aria-hidden="true">
+        <thead>
+            <tr role="row">
+                <th scope="col">İl Adı</th>
+                <th scope="col">Toplam</th>
+                <th scope="col">Oda 2 ve Az</th>
+                <th scope="col">Oda 3</th>
+                <th scope="col">Oda 4</th>
+                <th scope="col">Oda 5 ve Fazla</th>
+                <th scope="col">Oda Kişi Başı</th>
+                <th scope="col">Oda Ortalaması</th>
+            </tr>
+        </thead>
+        <tbody>
+                    <tr>
+                        <td>T&#xDC;RK&#x130;YE</td>
+                        <td>25.329.832</td>
+                        <td>1.687.672</td>
+                        <td>9.778.610</td>
+                        <td>12.025.998</td>
+                        <td>1.837.552</td>
+                        <td>1,1</td>
+                        <td>3,5</td>
+                    </tr>
+        </tbody>
+    </table>
+</div>
+
+<script>
+    $(document).ready(function () {
+
+        $('#tableOdaSayisi').DataTable(
+            {
+                responsive: true,
+                dom: "<'row tableTopRow'<'col-sm-12 col-md-4 tableFilter'f><'col-sm-12 col-md-4 tableLength'l><'col-sm-12 col-md-4 tableButtons'B>>" +
+                    "<'row tableMiddleRow'<'col-sm-12 tableTable'tr>>" +
+                    "<'row tableBottomRow'<'col-sm-12 col-md-5 tableInfo'i><'col-sm-12 col-md-7 tablePaging'p>>",
+                buttons: [],
+                language: {
+                    "url": "//cdn.datatables.net/plug-ins/1.12.1/i18n/tr.json"
+                },
+                paging: true,
+                "pageLength": 10,
+                "lengthMenu": [[10, 30, 50, 100, -1], [10, 30, 50, 100, "Hepsi"]],
+                initComplete: function () {
+                     $('#tableOdaSayisi_wrapper .dt-buttons').html(`
+					    <a target="_blank" class="customDatatableAnchorExcel" rel="noopener noreferrer" href="Export/ExportExcel?name=OdaSayisi&value=">
+							<i class="fa-solid fa-file-excel customDatatableExcel"></i>
+						</a>
+						<a target="_blank" rel="noopener noreferrer" href="Export/ExportPdf?name=OdaSayisi&value=">
+							<i class="fa-solid fa-file-pdf customDatatablePdf"></i>
+						</a>
+					`);
+                },
+                scrollY: 425,
+                "sScrollX": "100%",
+                "sScrollXInner": "100%",
+                "bScrollCollapse": true,
+                "columnDefs": [
+                    { "type": "turkish", "targets": 0 },
+                    { "type": "formatted-num", "targets": 1 },
+                    { "type": "formatted-num", "targets": 2 },
+                    { "type": "formatted-num", "targets": 3 },
+                    { "type": "formatted-num", "targets": 4 },
+                    { "type": "formatted-num", "targets": 5 },
+                    { "type": "formatted-num", "targets": 6 },
+                    { "type": "formatted-num", "targets": 7 }
+                ]
+            }
+        );
+    });
+</script>

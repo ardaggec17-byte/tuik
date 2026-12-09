@@ -1,0 +1,67 @@
+<div class="col-sm-12 table-responsive">
+    <table data-name="tableYakitTuru" class="table table-separate table-hover text-center tableCustomCss" id="tableYakitTuru" aria-hidden="true">
+        <thead>
+            <tr role="row">
+                <th scope="col">İl Adı</th>
+                <th scope="col">Toplam</th>
+                <th scope="col">Katı Yakıt</th>
+                <th scope="col">Doğalgaz</th>
+                <th scope="col">Diğer</th>
+                <th scope="col">Bilinmeyen</th>
+            </tr>
+        </thead>
+        <tbody>
+                    <tr>
+                        <td>T&#xDC;RK&#x130;YE</td>
+                        <td>25.329.833</td>
+                        <td>8.482.445</td>
+                        <td>15.099.154</td>
+                        <td>1.746.793</td>
+                        <td>1.442</td>
+                    </tr>
+        </tbody>
+    </table>
+</div>
+
+<script>
+    $(document).ready(function () {
+        $('#tableYakitTuru').DataTable(
+            {
+                responsive: true,
+                dom: "<'row tableTopRow'<'col-sm-12 col-md-4 tableFilter'f><'col-sm-12 col-md-4 tableLength'l><'col-sm-12 col-md-4 tableButtons'B>>" +
+                    "<'row tableMiddleRow'<'col-sm-12 tableTable'tr>>" +
+                    "<'row tableBottomRow'<'col-sm-12 col-md-5 tableInfo'i><'col-sm-12 col-md-7 tablePaging'p>>",
+                buttons: [],
+                language: {
+                    "url": "//cdn.datatables.net/plug-ins/1.12.1/i18n/tr.json"
+                },
+                paging: true,
+                "pageLength": 10,
+                "lengthMenu": [[10, 30, 50, 100, -1], [10, 30, 50, 100, "Hepsi"]],
+                scrollY: 425,
+                "sScrollX": "100%",
+                "sScrollXInner": "100%",
+                "bScrollCollapse": true,
+                "columnDefs": [
+                    { "type": "formatted-num", "targets": 0 },
+                    { "type": "formatted-num", "targets": 1 },
+                    { "type": "formatted-num", "targets": 2 },
+                    { "type": "formatted-num", "targets": 3 },
+                    { "type": "formatted-num", "targets": 4 },
+                    { "type": "formatted-num", "targets": 5 }
+                ],
+                initComplete: function () {
+                    $('#tableYakitTuru_wrapper .dt-buttons').html(`
+                        <a target="_blank" class="customDatatableAnchorExcel" rel="noopener noreferrer" href="Export/ExportExcel?name=YakitTuru&value=">
+							<i class="fa-solid fa-file-excel customDatatableExcel"></i>
+						</a>
+						<a target="_blank" rel="noopener noreferrer" href="Export/ExportPdf?name=YakitTuru&value=">
+							<i class="fa-solid fa-file-pdf customDatatablePdf"></i>
+						</a>
+					`);
+                }
+
+            }
+        );
+    });
+</script>

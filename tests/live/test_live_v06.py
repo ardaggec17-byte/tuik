@@ -62,3 +62,18 @@ def test_citizenship() -> None:
 def test_country_tables(name: str, first: int) -> None:
     df = tuik.get(name)
     assert df["year"].min() == first and set(df["province"]) == {"Türkiye"}
+
+
+def test_household_size() -> None:
+    tr = tuik.get("household_size")
+    assert tr["year"].min() == 2012
+    prov = tuik.get("household_size", province="all", year=2025)
+    assert prov["province_code"].nunique() == 81
+
+
+@pytest.mark.parametrize("name", ["dwellings", "dwelling_facilities", "buildings"])
+def test_survey_tables(name: str) -> None:
+    tr = tuik.get(name)
+    assert set(tr["year"]) == {2021}
+    prov = tuik.get(name, province="all")
+    assert prov["province_code"].nunique() == 81

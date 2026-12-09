@@ -342,3 +342,264 @@ def migration_reasons_by_age(year: YearArg = None, refresh: bool = False) -> pd.
     return _tables.finish(
         df, "country", None, year, _REASONS_PAGE, when, sort=["_a", "_r"], names=[_AGE_REASONS]
     )
+
+
+# household_size ---------------------------------------------------------------
+
+_HS = "HanehalkiBuyukluguneGoreHs"
+_HS_SIZES = [*(str(i) for i in range(1, 10)), "10+"]
+_HS_COLS = [*(f"size_{i}" for i in range(1, 10)), "size_10_plus"]
+_HS_HEADER: list[Any] = [
+    ("Yıl", "Yıl"),
+    ("Düzey", "Düzey"),
+    *(("Hanehalkı Büyüklüğüne Göre Hanehalkı Sayısı", s) for s in _HS_SIZES),
+]
+
+
+def _parse_hs(raw: pd.DataFrame) -> pd.DataFrame:
+    names = [x.strip() for x in raw[_HS_HEADER[1]]]
+    df = _tables.frame(_tables.places(names, None, _HS), _tables.years(raw[_HS_HEADER[0]], _HS))
+    for col, head in zip(_HS_COLS, _HS_HEADER[2:], strict=True):
+        df[col] = pd.array(_tables.numbers(raw[head], f"{_HS} {head[1]}"), dtype="Int64")
+    _tables.check_unique_keys(df, ["year", "province"], _HS)
+    return df
+
+
+@data_function("annual", "2012 – 2025")
+@collects_stale
+def household_size(
+    province: ProvinceArg = None, year: YearArg = None, refresh: bool = False
+) -> pd.DataFrame:
+    """Number of households by household size (1 … 9 persons, 10 or more)."""
+    level, codes = _nip.select(province)
+    value = "" if level == "country" else "Hepsi"
+    raw, when = _tables.html_table(_HS, _HS, value, _HS_HEADER, refresh)
+    df = _parse_hs(raw)
+    _tables.require_level(df, level, _HS)
+    if level == "province":
+        country = _tables.fresh_html(_HS, _HS_HEADER)
+        if country is not None:
+            _tables.check_provinces_match(
+                df, _parse_hs(country), [], _HS_COLS, "household_size_provinces_total"
+            )
+    return _tables.finish(df, level, codes, year, _HS, when)
+
+
+# 2021 Building and Dwelling Characteristics Survey -----------------------------
+
+_SURVEY_YEAR = 2021
+_SURVEY_TOLERANCE = 10  # TÜİK's weighted estimates are rounded independently
+_FLOATS = {"Oda Kişi Başı", "Oda Ortalaması", "Kat Ortalaması"}
+
+# table -> (group, TÜİK header -> column); "Toplam" -> the group's total.
+_SURVEY: dict[str, tuple[str, dict[str, str]]] = {
+    "Mulkiyet": (
+        "tenure",
+        {
+            "Ev Sahibi": "tenure_owner",
+            "Kiracı": "tenure_tenant",
+            "Diğer": "tenure_other",
+            "Bilinmeyen": "tenure_unknown",
+        },
+    ),
+    "OdaSayisi": (
+        "rooms",
+        {
+            "Oda 2 ve Az": "rooms_2_or_fewer",
+            "Oda 3": "rooms_3",
+            "Oda 4": "rooms_4",
+            "Oda 5 ve Fazla": "rooms_5_or_more",
+            "Oda Kişi Başı": "rooms_per_person",
+            "Oda Ortalaması": "mean_rooms",
+        },
+    ),
+    "Isitma": (
+        "heating",
+        {
+            "Soba": "heating_stove",
+            "Kalorifer Kat": "heating_individual",
+            "Kalorifer Merkezi": "heating_central",
+            "Diğer": "heating_other",
+            "Bilinmeyen": "heating_unknown",
+        },
+    ),
+    "YakitTuru": (
+        "fuel",
+        {
+            "Katı Yakıt": "fuel_solid",
+            "Doğalgaz": "fuel_natural_gas",
+            "Diğer": "fuel_other",
+            "Bilinmeyen": "fuel_unknown",
+        },
+    ),
+    "InsaYili": (
+        "built",
+        {
+            "1980 ve Öncesi": "built_1980_or_earlier",
+            "1981 ve 2000 Arası": "built_1981_2000",
+            "2001 ve Sonrası": "built_2001_or_later",
+            "Bilinmeyen": "built_unknown",
+        },
+    ),
+    "KatSayisi": (
+        "floors",
+        {
+            "Kat 1": "floors_1",
+            "Kat 2": "floors_2",
+            "Kat 3": "floors_3",
+            "Kat 4": "floors_4",
+            "Kat 5": "floors_5",
+            "Kat 6 ve Üstü": "floors_6_or_more",
+            "Kat Ortalaması": "mean_floors",
+        },
+    ),
+}
+# KatSayisi repeats "Kat Ortalaması" rounded to one decimal; that copy is not kept.
+_EXTRA = {"KatSayisi": ["Kat Ortalaması.1"]}
+
+
+def _survey_header(table: str) -> list[str]:
+    return ["İl Adı", "Toplam", *_SURVEY[table][1], *_EXTRA.get(table, [])]
+
+
+def _survey_frame(table: str, raw: pd.DataFrame) -> pd.DataFrame:
+    group, columns = _SURVEY[table]
+    names = [x.strip() for x in raw["İl Adı"]]
+    df = _tables.frame(_tables.places(names, None, table), [_SURVEY_YEAR] * len(names))
+    df[f"_{group}_total"] = pd.array(_tables.numbers(raw["Toplam"], f"{table} Toplam"), "Int64")
+    for head, col in columns.items():
+        kind = "float" if head in _FLOATS else "int"
+        values = _tables.numbers(raw[head], f"{table} {head}", kind)
+        df[col] = pd.array(values, dtype="Float64" if kind == "float" else "Int64")
+    _tables.check_unique_keys(df, ["province"], table)
+    return df
+
+
+def _counts(table: str) -> list[str]:
+    return [c for h, c in _SURVEY[table][1].items() if h not in _FLOATS]
+
+
+def _survey(
+    dataset: str,
+    page: str,
+    tables: list[str],
+    province: ProvinceArg,
+    year: YearArg,
+    refresh: bool,
+) -> pd.DataFrame:
+    level, codes = _nip.select(province)
+    value = "" if level == "country" else "Hepsi"
+    merged: pd.DataFrame | None = None
+    retrieved = []
+    for table in tables:
+        raw, when = _tables.html_table(table, page, value, _survey_header(table), refresh)
+        retrieved.append(when)
+        df = _survey_frame(table, raw)
+        _tables.require_level(df, level, table)
+        group = _SURVEY[table][0]
+        total = f"_{group}_total"
+        _tables.check_parts_close(
+            df, _counts(table), total, f"{dataset}_{group}_sum", _SURVEY_TOLERANCE
+        )
+        if level == "province":
+            country = _tables.fresh_html(table, _survey_header(table))
+            if country is not None:
+                _tables.check_provinces_match(
+                    df,
+                    _survey_frame(table, country),
+                    [],
+                    [total, *_counts(table)],
+                    f"{dataset}_provinces_total",
+                    _SURVEY_TOLERANCE,
+                )
+        if merged is None:
+            merged = df.rename(columns={total: "households"})
+            merged.insert(len(FIRST), "households", merged.pop("households"))
+        else:
+            before = len(merged)
+            merged = merged.merge(df, on=FIRST, how="inner")
+            if len(merged) != before or len(df) != before:
+                raise TuikResponseError(f"{table}: places differ from {tables[0]}")
+    assert merged is not None
+    return _tables.finish(merged, level, codes, year, page, min(retrieved), names=tables)
+
+
+@data_function("annual", "2021")
+@collects_stale
+def dwellings(
+    province: ProvinceArg = None, year: YearArg = None, refresh: bool = False
+) -> pd.DataFrame:
+    """Households by tenure, rooms, heating and fuel of their dwelling (2021 survey).
+
+    From TÜİK's "Bina ve Konut Nitelikleri Araştırması, 2021": weighted estimates, so
+    TÜİK's own totals differ by a few households between tables; checks allow 10.
+    """
+    return _survey(
+        "dwellings",
+        "KonutIstatistikleri",
+        ["Mulkiyet", "OdaSayisi", "Isitma", "YakitTuru"],
+        province,
+        year,
+        refresh,
+    )
+
+
+@data_function("annual", "2021")
+@collects_stale
+def buildings(
+    province: ProvinceArg = None, year: YearArg = None, refresh: bool = False
+) -> pd.DataFrame:
+    """Households by construction year and number of floors of their building (2021 survey)."""
+    return _survey(
+        "buildings", "BinaIstatistikleri", ["InsaYili", "KatSayisi"], province, year, refresh
+    )
+
+
+_FAC = "Kolaylik"
+_FAC_HEADER = ["İl Adı", "Kolaylık Türü", "Toplam", "Konut Dışında", "Konut İçinde", "Yok"]
+_FAC_LABELS = {"Borulu Su Sistemi": "piped_water", "Tuvalet": "toilet", "Banyo": "bathroom"}
+_FAC_COLS = {"Toplam": "total", "Konut İçinde": "inside", "Konut Dışında": "outside", "Yok": "none"}
+
+
+def _parse_fac(raw: pd.DataFrame) -> pd.DataFrame:
+    names = [x.strip() for x in raw["İl Adı"]]
+    df = _tables.frame(_tables.places(names, None, _FAC), [_SURVEY_YEAR] * len(names))
+    df["facility"] = pd.array(
+        _tables.labels([x.strip() for x in raw["Kolaylık Türü"]], _FAC_LABELS, _FAC),
+        dtype="string",
+    )
+    for head, col in _FAC_COLS.items():
+        df[col] = pd.array(_tables.numbers(raw[head], f"{_FAC} {head}"), dtype="Int64")
+    _tables.check_unique_keys(df, ["province", "facility"], _FAC)
+    return df
+
+
+@data_function("annual", "2021")
+@collects_stale
+def dwelling_facilities(
+    province: ProvinceArg = None, year: YearArg = None, refresh: bool = False
+) -> pd.DataFrame:
+    """Households by piped water, toilet and bathroom inside/outside the dwelling (2021)."""
+    level, codes = _nip.select(province)
+    value = "" if level == "country" else "Hepsi"
+    raw, when = _tables.html_table(_FAC, "KonutIstatistikleri", value, _FAC_HEADER, refresh)
+    df = _parse_fac(raw)
+    _tables.require_level(df, level, _FAC)
+    counts = ["inside", "outside", "none"]
+    check = "dwelling_facilities"
+    _tables.check_parts_close(df, counts, "total", f"{check}_sum", _SURVEY_TOLERANCE)
+    if level == "province":
+        country = _tables.fresh_html(_FAC, _FAC_HEADER)
+        if country is not None:
+            _tables.check_provinces_match(
+                df,
+                _parse_fac(country),
+                ["facility"],
+                ["total", *counts],
+                f"{check}_provinces_total",
+                _SURVEY_TOLERANCE,
+            )
+    df["_f"] = _tables.ordered(df["facility"], list(_FAC_LABELS.values()))
+    return _tables.finish(
+        df, level, codes, year, "KonutIstatistikleri", when, sort=["_f"], names=[_FAC]
+    )

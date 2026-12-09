@@ -74,13 +74,41 @@ def html_table(
 
     ``value`` is ``""`` (Türkiye) or ``"Hepsi"`` (all places).
     """
-    suffix = "hepsi" if value else "turkiye"
     return _fetch.get_parsed(
-        f"portal-{name.lower()}-{suffix}",
+        html_key(name, value),
         lambda: _fetch._client().fetch_table(page, value, name),
         lambda html: read_table(html, header, name),
         refresh=refresh,
     )
+
+
+def html_key(name: str, value: str) -> str:
+    """Cache key of a portal HTML table (``value`` ``""`` or ``"Hepsi"``)."""
+    return f"portal-{name.lower()}-{'hepsi' if value else 'turkiye'}"
+
+
+def fresh_html(name: str, header: list[Any]) -> pd.DataFrame | None:
+    """The cached Türkiye table, only if its cache entry is still fresh (no network)."""
+    entry = _cache.read(html_key(name, ""))
+    if entry is None or not _cache.is_fresh(entry):
+        return None
+    return read_table(entry.payload, header, name)
+
+
+def require_level(df: pd.DataFrame, level: Level, what: str) -> None:
+    """Raise if a Türkiye table lists provinces or a province table lists Türkiye."""
+    wrong = df[df["level"] != level]
+    if not wrong.empty:
+        raise TuikResponseError(f"{what}: unexpected place {wrong['province'].iloc[0]!r}")
+
+
+def check_parts_close(
+    df: pd.DataFrame, parts: list[str], total: str, check: str, tolerance: int = 0
+) -> None:
+    """Warn on rows where ``sum(parts)`` differs from ``total`` by more than ``tolerance``."""
+    off = ((df[parts].sum(axis=1) - df[total]).abs() > tolerance).to_numpy(bool)
+    hit = df[off]
+    _report(check, [(int(y), str(p)) for y, p in zip(hit["year"], hit["province"], strict=True)])
 
 
 def numbers(cells: pd.Series, what: str, kind: str = "int") -> list[Any]:
