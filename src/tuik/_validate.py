@@ -15,14 +15,18 @@ from tuik._warn import warn
 from tuik.errors import TuikDataWarning
 
 __all__ = [
+    "CHECKS",
     "KNOWN_EXCEPTIONS",
     "check_age_total",
     "check_difference",
     "check_male_female",
     "check_migration_symmetry",
+    "check_non_negative_int",
     "check_parts_sum",
     "check_provinces_sum",
     "check_provinces_total",
+    "check_rate_range",
+    "check_unique",
 ]
 
 _COUNTRY = "Türkiye"
@@ -159,3 +163,48 @@ def check_provinces_total(
         (int(y), _COUNTRY) for y in both if known[y] and country_ok[y] and sums[y] != country[y]
     ]
     return _report(check, found)
+
+
+def _labels(rows: pd.DataFrame) -> list[tuple[int, str]]:
+    places = rows["province"] if "province" in rows.columns else [_COUNTRY] * len(rows)
+    return [(int(y), str(p)) for y, p in zip(rows["year"], places)]
+
+
+def check_rate_range(
+    df: pd.DataFrame, col: str, lo: float = 0.0, hi: float = 100.0
+) -> list[tuple[int, str]]:
+    """Return rows whose ``col`` is outside ``[lo, hi]`` (missing values are skipped)."""
+    values = df[col]
+    bad = df[(values.notna() & ((values < lo) | (values > hi))).fillna(False).to_numpy(bool)]
+    return _report(f"rate_range_{col}", _labels(bad))
+
+
+def check_non_negative_int(df: pd.DataFrame, col: str) -> list[tuple[int, str]]:
+    """Return rows whose ``col`` is negative or not a whole number (missing skipped)."""
+    values = df[col].astype("Float64")
+    wrong = values.notna() & ((values < 0) | (values != values.round()))
+    bad = df[wrong.fillna(False).to_numpy(bool)]
+    return _report(f"non_negative_int_{col}", _labels(bad))
+
+
+def check_unique(df: pd.DataFrame, keys: list[str]) -> list[tuple[int, str]]:
+    """Return the rows whose ``keys`` occur more than once."""
+    bad = df[df.duplicated(keys, keep="first")]
+    return _report("unique", _labels(bad))
+
+
+CHECKS: Mapping[str, Any] = {
+    "male_female": check_male_female,
+    "provinces_sum": check_provinces_sum,
+    "provinces_total": check_provinces_total,
+    "parts_sum": check_parts_sum,
+    "difference": check_difference,
+    "age_total": check_age_total,
+    "rate_range": check_rate_range,
+    "non_negative_int": check_non_negative_int,
+    "unique": check_unique,
+}
+"""Ready-made checks to pick from when a dataset joins the catalog.
+
+Month continuity lives in ``tuik.economy._check_contiguous`` (it would import in a cycle here).
+"""

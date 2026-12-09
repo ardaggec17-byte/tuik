@@ -245,3 +245,63 @@ def test_provinces_total_known_exception(monkeypatch):
     monkeypatch.setattr("tuik._validate.KNOWN_EXCEPTIONS", frozenset({("pt", 2020, "Türkiye")}))
     prov, country = _prov_country([1, 2], [9, 3])
     assert _silent(check_provinces_total, prov, country, "v", "pt") == []
+
+
+def _rates() -> pd.DataFrame:
+    return pd.DataFrame(
+        {
+            "year": [2023, 2024, 2024],
+            "province": ["Adana", "Adana", "Ankara"],
+            "rate": pd.array([50.0, 101.0, pd.NA], dtype="Float64"),
+            "count": pd.array([1, -2, pd.NA], dtype="Float64"),
+        }
+    )
+
+
+def test_check_rate_range() -> None:
+    from tuik._validate import check_rate_range
+
+    with pytest.warns(TuikDataWarning, match=r"rate_range_rate\): 2024 Adana"):
+        assert check_rate_range(_rates(), "rate") == [(2024, "Adana")]
+
+
+def test_check_non_negative_int() -> None:
+    from tuik._validate import check_non_negative_int
+
+    df = _rates()
+    df.loc[0, "count"] = 1.5
+    with pytest.warns(TuikDataWarning, match=r"non_negative_int_count\): 2023 Adana, 2024 Adana"):
+        check_non_negative_int(df, "count")
+
+
+def test_check_unique() -> None:
+    from tuik._validate import check_unique
+
+    df = _rates()
+    df.loc[2, "province"] = "Adana"
+    with pytest.warns(TuikDataWarning, match=r"unique\): 2024 Adana"):
+        assert check_unique(df, ["year", "province"]) == [(2024, "Adana")]
+
+
+def test_checks_without_province_label_turkiye() -> None:
+    from tuik._validate import check_rate_range
+
+    df = pd.DataFrame({"year": [2024], "rate": [150.0]})
+    with pytest.warns(TuikDataWarning, match="2024 Türkiye"):
+        check_rate_range(df, "rate")
+
+
+def test_checks_registry_names() -> None:
+    from tuik._validate import CHECKS
+
+    assert set(CHECKS) == {
+        "male_female",
+        "provinces_sum",
+        "provinces_total",
+        "parts_sum",
+        "difference",
+        "age_total",
+        "rate_range",
+        "non_negative_int",
+        "unique",
+    }
