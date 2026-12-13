@@ -53,12 +53,12 @@ def sdmx_table(dataflow: str, *, refresh: bool = False) -> pd.DataFrame:
         )
     try:
         xml = _sdmx._client().fetch_data(flow_id, "all", str(row["version"]))
+        struct = structure(str(row["dsd"]), str(row["dsd_version"]), refresh=refresh)
     except TuikConnectionError:
         if cached is None:
             raise
         _fetch.note_stale(key, cached[1])
         return _finish(cached[0], row, url, cached[1])
-    struct = structure(str(row["dsd"]), str(row["dsd_version"]), refresh=refresh)
     df = tidy(_sdmx.parse_any(xml, url), struct)
     retrieved_at = datetime.now(timezone.utc)
     try:

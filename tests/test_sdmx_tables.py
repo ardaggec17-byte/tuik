@@ -208,3 +208,22 @@ def test_clear_removes_frames(tmp_cache: Path) -> None:
     assert any(tmp_cache.iterdir())
     tuik.clear_cache()
     assert not [p for p in tmp_cache.iterdir() if p.name.startswith("sdmx-x")]
+
+
+def test_stale_cache_used_when_structure_unreachable(
+    fake: FakeSdmx, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    df = tuik.sdmx_table(FLOW)
+    _cache.write_frame("sdmx-df-kumes-hayvancilik-kuluckahane", df, _days_ago(30))
+    struct_key = "sdmx-struct-dsd-tarim-kumes-hay-v1-1"
+    entry = _cache.read(struct_key)
+    assert entry is not None
+    _cache.write(struct_key, entry.payload, _days_ago(31))  # structure must be downloaded
+
+    def down(dsd: str, version: str) -> str:
+        raise TuikConnectionError("down")
+
+    monkeypatch.setattr(fake, "fetch_structure", down)
+    with pytest.warns(UserWarning, match="using cached data from"):
+        again = tuik.sdmx_table(FLOW, refresh=False)
+    pd.testing.assert_frame_equal(df, again)
