@@ -16,14 +16,14 @@ _NON_ALNUM = re.compile(r"[^a-z0-9]+")
 _QUARTER_MONTH = {"Q1": 1, "Q2": 4, "Q3": 7, "Q4": 10, "S1": 1, "S2": 7}
 
 
-def _period_date(period: str) -> pd.Timestamp:
+def _period_date(period: str) -> pd.Timestamp | None:
     year, _, rest = period.partition("-")
     if not rest:
         return pd.Timestamp(int(year), 1, 1)
     if rest.isdigit():
         return pd.Timestamp(int(year), int(rest), 1)
     month = _QUARTER_MONTH.get(rest)
-    return pd.Timestamp(int(year), month, 1) if month else pd.NaT
+    return pd.Timestamp(int(year), month, 1) if month else None
 
 
 def _column_names(dims: list[Dimension]) -> list[str]:
