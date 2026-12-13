@@ -1,0 +1,1144 @@
+<?xml version='1.0' encoding='utf-8'?>
+<message:Structure xmlns:common="http://www.sdmx.org/resources/sdmxml/schemas/v2_1/common" xmlns:message="http://www.sdmx.org/resources/sdmxml/schemas/v2_1/message" xmlns:structure="http://www.sdmx.org/resources/sdmxml/schemas/v2_1/structure">
+ <message:Header>
+  <message:ID>IDREF188066</message:ID>
+  <message:Test>false</message:Test>
+  <message:Prepared>2026-12-13T13:41:14.3216148+03:00</message:Prepared>
+  <message:Sender id="Unknown" />
+  <message:Receiver id="Unknown" />
+ </message:Header>
+ <message:Structures>
+  <structure:Codelists>
+   <structure:Codelist id="CL_AY" agencyID="TR" version="1.0" isFinal="true">
+    <common:Name xml:lang="en">Month code list</common:Name>
+    <common:Name xml:lang="tr">Ay kod listesi</common:Name>
+    <common:Description xml:lang="en">Ay kod listesidir.</common:Description>
+    <common:Description xml:lang="tr">Ay kod listesidir.</common:Description>
+    <structure:Code id="_T">
+     <common:Name xml:lang="en">Total</common:Name>
+     <common:Name xml:lang="tr">Toplam</common:Name>
+    </structure:Code>
+   </structure:Codelist>
+   <structure:Codelist id="CL_BIRIM_CARPANI" agencyID="TR" version="1.0" isFinal="true">
+    <common:Name xml:lang="en">Unit Multiplier Code List</common:Name>
+    <common:Name xml:lang="tr">Birim Çarpanı Kod Listesi</common:Name>
+    <common:Description xml:lang="en">Birim Çarpanı Kod Listesi, istatistiksel verilerin hangi büyüklük düzeyinde (örneğin birim, bin, milyon, milyar) sunulduğunu gösteren kod listesidir.</common:Description>
+    <common:Description xml:lang="tr">Birim Çarpanı Kod Listesi, istatistiksel verilerin hangi büyüklük düzeyinde (örneğin birim, bin, milyon, milyar) sunulduğunu gösteren kod listesidir.</common:Description>
+    <structure:Code id="0">
+     <common:Name xml:lang="en">Units</common:Name>
+     <common:Name xml:lang="tr">Birim</common:Name>
+    </structure:Code>
+    <structure:Code id="1">
+     <common:Name xml:lang="en">Tens</common:Name>
+     <common:Name xml:lang="tr">On</common:Name>
+    </structure:Code>
+    <structure:Code id="2">
+     <common:Name xml:lang="en">Hundreds</common:Name>
+     <common:Name xml:lang="tr">Yüz</common:Name>
+    </structure:Code>
+    <structure:Code id="3">
+     <common:Name xml:lang="en">Thousands</common:Name>
+     <common:Name xml:lang="tr">Bin</common:Name>
+    </structure:Code>
+    <structure:Code id="4">
+     <common:Name xml:lang="en">Tens of thousands</common:Name>
+     <common:Name xml:lang="tr">On Bin</common:Name>
+    </structure:Code>
+    <structure:Code id="6">
+     <common:Name xml:lang="en">Millions</common:Name>
+     <common:Name xml:lang="tr">Milyon</common:Name>
+    </structure:Code>
+    <structure:Code id="9">
+     <common:Name xml:lang="en">Billions</common:Name>
+     <common:Name xml:lang="tr">Milyar</common:Name>
+    </structure:Code>
+    <structure:Code id="12">
+     <common:Name xml:lang="en">Trillions</common:Name>
+     <common:Name xml:lang="tr">Trilyon</common:Name>
+    </structure:Code>
+    <structure:Code id="15">
+     <common:Name xml:lang="en">Quadrillions</common:Name>
+     <common:Name xml:lang="tr">Katrilyon</common:Name>
+    </structure:Code>
+    <structure:Code id="_Z">
+     <common:Name xml:lang="en">Not Applicable</common:Name>
+     <common:Name xml:lang="tr">Uygulanabilir değil</common:Name>
+    </structure:Code>
+    <structure:Code id="_T">
+     <common:Name xml:lang="en">Total</common:Name>
+     <common:Name xml:lang="tr">Toplam</common:Name>
+    </structure:Code>
+    <structure:Code id="_U">
+     <common:Name xml:lang="en">Unknown</common:Name>
+     <common:Name xml:lang="tr">Bilinmeyen</common:Name>
+    </structure:Code>
+    <structure:Code id="_O">
+     <common:Name xml:lang="en">Other</common:Name>
+     <common:Name xml:lang="tr">Diğer</common:Name>
+    </structure:Code>
+   </structure:Codelist>
+   <structure:Codelist id="CL_DEGISIM" agencyID="TR" version="2.5" isFinal="true">
+    <common:Name xml:lang="en">Change</common:Name>
+    <common:Name xml:lang="tr">Değişim</common:Name>
+    <common:Description xml:lang="en">Dağıtım veri türünü belirten kod listesidir. (Endeks, değişim oranı, etki vb.)</common:Description>
+    <common:Description xml:lang="tr">Dağıtım veri türünü belirten kod listesidir. (Endeks, değişim oranı, etki vb.)</common:Description>
+    <structure:Code id="1">
+     <common:Name xml:lang="en">Index</common:Name>
+     <common:Name xml:lang="tr">Endeks</common:Name>
+    </structure:Code>
+    <structure:Code id="_Z">
+     <common:Name xml:lang="en">Not Applicable</common:Name>
+     <common:Name xml:lang="tr">Uygulanabilir değil</common:Name>
+    </structure:Code>
+    <structure:Code id="2">
+     <common:Name xml:lang="en">Change compared to the previous month (%)</common:Name>
+     <common:Name xml:lang="tr">Bir önceki aya göre değişim (%)</common:Name>
+    </structure:Code>
+    <structure:Code id="3">
+     <common:Name xml:lang="en">Rate of change on december of the previous year (%)</common:Name>
+     <common:Name xml:lang="tr">Bir önceki yılın aralık ayına göre değişim (%)</common:Name>
+    </structure:Code>
+    <structure:Code id="4">
+     <common:Name xml:lang="en">Annual rate of change (%)</common:Name>
+     <common:Name xml:lang="tr">Bir önceki yılın aynı ayına göre değişim(%)</common:Name>
+    </structure:Code>
+    <structure:Code id="5">
+     <common:Name xml:lang="en">Rate of change in twelve months moving averages (%)</common:Name>
+     <common:Name xml:lang="tr">Oniki aylık ortalamalara göre değişim (%)</common:Name>
+    </structure:Code>
+    <structure:Code id="6">
+     <common:Name xml:lang="en">Contribution to change over the same month of the previous year</common:Name>
+     <common:Name xml:lang="tr">Bir önceki yılın aynı ayına göre değişime etki</common:Name>
+    </structure:Code>
+    <structure:Code id="7">
+     <common:Name xml:lang="en">Contribution to change over the previous month</common:Name>
+     <common:Name xml:lang="tr">Bir önceki aya göre değişime etki</common:Name>
+    </structure:Code>
+    <structure:Code id="8">
+     <common:Name xml:lang="en">Monthly contribution of the main expenditure groups to the total change</common:Name>
+     <common:Name xml:lang="tr">Ana harcama gruplarının toplam değişime aylık etkisi</common:Name>
+    </structure:Code>
+    <structure:Code id="9">
+     <common:Name xml:lang="en">Annual contribution of the main expenditure groups to the total change</common:Name>
+     <common:Name xml:lang="tr">Ana harcama gruplarının toplam değişime yıllık etkisi</common:Name>
+    </structure:Code>
+    <structure:Code id="10">
+     <common:Name xml:lang="en">Weights of expenditure groups (%)</common:Name>
+     <common:Name xml:lang="tr">Harcama grubu ağırlıkları  (%)</common:Name>
+    </structure:Code>
+    <structure:Code id="16">
+     <common:Name xml:lang="en">Annual change (%)</common:Name>
+     <common:Name xml:lang="tr">Yıllık değişim (%)</common:Name>
+    </structure:Code>
+    <structure:Code id="17">
+     <common:Name xml:lang="en">Quarterly change (%)</common:Name>
+     <common:Name xml:lang="tr">Çeyreklik değişim (%)</common:Name>
+    </structure:Code>
+    <structure:Code id="13">
+     <common:Name xml:lang="en">Change compared to  1990 (%)</common:Name>
+     <common:Name xml:lang="tr">1990 yılına göre değişim (%)</common:Name>
+    </structure:Code>
+    <structure:Code id="11">
+     <common:Name xml:lang="en">Annual change of the calendar adjusted index (%)</common:Name>
+     <common:Name xml:lang="tr">Takvim etkisinden arındırılmış endeksin yıllık değişim oranı (%)</common:Name>
+    </structure:Code>
+    <structure:Code id="12">
+     <common:Name xml:lang="en">Monthly change of the seasonal and calendar adjusted index (%)</common:Name>
+     <common:Name xml:lang="tr">Mevsim ve takvim etkisinden arındırılmış endeksin aylık değişim oranı (%)</common:Name>
+    </structure:Code>
+    <structure:Code id="14">
+     <common:Name xml:lang="en">Change compared to the same period of the previous year (%)</common:Name>
+     <common:Name xml:lang="tr">Bir önceki yılın aynı dönemine göre değişim (%)</common:Name>
+    </structure:Code>
+   </structure:Codelist>
+   <structure:Codelist id="CL_GIZLILIK" agencyID="TR" version="1.1" isFinal="true">
+    <common:Name xml:lang="en">Confidentialiity Status</common:Name>
+    <common:Name xml:lang="tr">Gizlilik Durumu Kod Listesi</common:Name>
+    <common:Description xml:lang="en">Gizlilik Durumu Kod Listesidir.</common:Description>
+    <common:Description xml:lang="tr">Gizlilik Durumu Kod Listesidir.</common:Description>
+    <structure:Code id="C">
+     <common:Name xml:lang="en">Confidential statistical information</common:Name>
+     <common:Name xml:lang="tr">Gizli veri</common:Name>
+    </structure:Code>
+    <structure:Code id="F">
+     <common:Name xml:lang="en">Free (free for publication)</common:Name>
+     <common:Name xml:lang="tr">Yayıma serbest</common:Name>
+    </structure:Code>
+    <structure:Code id="_Z">
+     <common:Name xml:lang="en">Not Applicable</common:Name>
+     <common:Name xml:lang="tr">Uygulanabilir değil</common:Name>
+    </structure:Code>
+    <structure:Code id="_T">
+     <common:Name xml:lang="en">Total</common:Name>
+     <common:Name xml:lang="tr">Toplam</common:Name>
+    </structure:Code>
+    <structure:Code id="_U">
+     <common:Name xml:lang="en">Unknown</common:Name>
+     <common:Name xml:lang="tr">Bilinmeyen</common:Name>
+    </structure:Code>
+    <structure:Code id="_O">
+     <common:Name xml:lang="en">Other</common:Name>
+     <common:Name xml:lang="tr">Diğer</common:Name>
+    </structure:Code>
+    <structure:Code id="N">
+     <common:Name xml:lang="tr">Yayımlanmaz, yalnızca yalnızca kurum içi kullanım için sınırlıdır</common:Name>
+     <common:Name xml:lang="en">Not for publication, restricted for internal use only</common:Name>
+    </structure:Code>
+   </structure:Codelist>
+   <structure:Codelist id="CL_GOSTERGE" agencyID="TR" version="3.4" isFinal="true">
+    <common:Name xml:lang="en">Indicator Code List</common:Name>
+    <common:Name xml:lang="tr">Gösterge Kod Listesi</common:Name>
+    <common:Description xml:lang="en">Kod listesini sınıflandırmak için oluşturulmuş yapıdır.</common:Description>
+    <common:Description xml:lang="tr">Kod listesini sınıflandırmak için oluşturulmuş yapıdır.</common:Description>
+    <structure:Code id="TOB_KUMES_HAY">
+     <common:Name xml:lang="en">Poultry Production</common:Name>
+     <common:Name xml:lang="tr">Kümes Hayvancılığı Üretimi</common:Name>
+    </structure:Code>
+    <structure:Code id="TOB_KUMES_HAYKLC">
+     <common:Name xml:lang="en">Poultry Hatchery Capacity</common:Name>
+     <common:Name xml:lang="tr">Kümes Hayvancılığı Kuluçkahane Kapasitesi</common:Name>
+    </structure:Code>
+   </structure:Codelist>
+   <structure:Codelist id="CL_GOZLEM_DURUMU" agencyID="TR" version="1.0" isFinal="true">
+    <common:Name xml:lang="en">Observation Status Codelist</common:Name>
+    <common:Name xml:lang="tr">Gözlem Durumu Kod Listesi</common:Name>
+    <structure:Code id="M">
+     <common:Name xml:lang="en">Missing value; data cannot exist</common:Name>
+     <common:Name xml:lang="tr">Eksik değer; veri mevcut olamaz</common:Name>
+    </structure:Code>
+    <structure:Code id="N">
+     <common:Name xml:lang="en">Not significant</common:Name>
+     <common:Name xml:lang="tr">Önemsiz (İhmal edilebilir)</common:Name>
+    </structure:Code>
+    <structure:Code id="O">
+     <common:Name xml:lang="en">Missing value</common:Name>
+     <common:Name xml:lang="tr">Eksik değer</common:Name>
+    </structure:Code>
+    <structure:Code id="P">
+     <common:Name xml:lang="en">Provisional value</common:Name>
+     <common:Name xml:lang="tr">Geçici değer</common:Name>
+    </structure:Code>
+    <structure:Code id="Q">
+     <common:Name xml:lang="en">Missing value; suppressed</common:Name>
+     <common:Name xml:lang="tr">Eksik değer; baskılanmış/gizlenmiş</common:Name>
+    </structure:Code>
+    <structure:Code id="R">
+     <common:Name xml:lang="en">Revised value</common:Name>
+     <common:Name xml:lang="tr">Revize edilmiş değer</common:Name>
+    </structure:Code>
+    <structure:Code id="S">
+     <common:Name xml:lang="en">Strike and other special events</common:Name>
+     <common:Name xml:lang="tr">Grev ve diğer özel olaylar</common:Name>
+    </structure:Code>
+    <structure:Code id="U">
+     <common:Name xml:lang="en">Low reliability</common:Name>
+     <common:Name xml:lang="tr">Düşük güvenilirlik</common:Name>
+    </structure:Code>
+    <structure:Code id="B">
+     <common:Name xml:lang="en">Time series break</common:Name>
+     <common:Name xml:lang="tr">Zaman serisi kırılması</common:Name>
+    </structure:Code>
+    <structure:Code id="V">
+     <common:Name xml:lang="en">Unvalidated value</common:Name>
+     <common:Name xml:lang="tr">Doğrulanmamış değer</common:Name>
+    </structure:Code>
+    <structure:Code id="W">
+     <common:Name xml:lang="en">Includes data from another category</common:Name>
+     <common:Name xml:lang="tr">Başka bir kategoriden veri içerir</common:Name>
+    </structure:Code>
+    <structure:Code id="A">
+     <common:Name xml:lang="en">Normal value</common:Name>
+     <common:Name xml:lang="tr">Normal değer</common:Name>
+    </structure:Code>
+    <structure:Code id="D">
+     <common:Name xml:lang="en">Definition differs</common:Name>
+     <common:Name xml:lang="tr">Tanım farklılık gösterir</common:Name>
+    </structure:Code>
+    <structure:Code id="E">
+     <common:Name xml:lang="en">Estimated value</common:Name>
+     <common:Name xml:lang="tr">Tahmini değer</common:Name>
+    </structure:Code>
+    <structure:Code id="F">
+     <common:Name xml:lang="en">Forecast value</common:Name>
+     <common:Name xml:lang="tr">Öngörü değeri</common:Name>
+    </structure:Code>
+    <structure:Code id="G">
+     <common:Name xml:lang="en">Experimental value</common:Name>
+     <common:Name xml:lang="tr">Deneysel değer</common:Name>
+    </structure:Code>
+    <structure:Code id="H">
+     <common:Name xml:lang="en">Missing value; holiday or weekend</common:Name>
+     <common:Name xml:lang="tr">Eksik değer; tatil veya hafta sonu</common:Name>
+    </structure:Code>
+    <structure:Code id="I">
+     <common:Name xml:lang="en">Value imputed by a receiving agency</common:Name>
+     <common:Name xml:lang="tr">Alıcı kurum tarafından imputasyon yapılan değer</common:Name>
+    </structure:Code>
+    <structure:Code id="J">
+     <common:Name xml:lang="en">Derogation</common:Name>
+     <common:Name xml:lang="tr">Muafiyet/İstisna</common:Name>
+    </structure:Code>
+    <structure:Code id="K">
+     <common:Name xml:lang="en">Data included in another category</common:Name>
+     <common:Name xml:lang="tr">Başka bir kategoriye dahil edilen veri</common:Name>
+    </structure:Code>
+    <structure:Code id="L">
+     <common:Name xml:lang="en">Missing value; data exist but were not collected</common:Name>
+     <common:Name xml:lang="tr">Eksik değer; veriler mevcut ancak toplanmadı</common:Name>
+    </structure:Code>
+   </structure:Codelist>
+   <structure:Codelist id="CL_IBBS" agencyID="TR" version="1.1" isFinal="true">
+    <common:Name xml:lang="en">CL_IBBS</common:Name>
+    <common:Name xml:lang="tr">CL_IBBS</common:Name>
+    <common:Description xml:lang="en">aa</common:Description>
+    <common:Description xml:lang="tr">aa</common:Description>
+    <structure:Code id="TR">
+     <common:Name xml:lang="en">Türkiye</common:Name>
+     <common:Name xml:lang="tr">Türkiye</common:Name>
+    </structure:Code>
+   </structure:Codelist>
+   <structure:Codelist id="CL_KUMES_HY_TURU" agencyID="TR" version="1.0" isFinal="true">
+    <common:Name xml:lang="en">Poultry Type</common:Name>
+    <common:Name xml:lang="tr">Kümes Hayvan Türü</common:Name>
+    <common:Description xml:lang="en">Kümes Hayvan Türü</common:Description>
+    <common:Description xml:lang="tr">Kümes Hayvan Türü</common:Description>
+    <structure:Code id="1">
+     <common:Name xml:lang="en">Meat chickens, breeders (hatchery activity</common:Name>
+     <common:Name xml:lang="tr">Et tavukçuluğu, damızlık (kuluçkahane faaliyeti)</common:Name>
+    </structure:Code>
+    <structure:Code id="1_0">
+     <common:Name xml:lang="en">Meat chickens, not for breeding</common:Name>
+     <common:Name xml:lang="tr">Etçi tavuk, damızlık için olmayanlar</common:Name>
+    </structure:Code>
+    <structure:Code id="1_1">
+     <common:Name xml:lang="en">Layer chickens</common:Name>
+     <common:Name xml:lang="tr">Yumurtacı tavuk</common:Name>
+    </structure:Code>
+    <structure:Code id="1_2">
+     <common:Name xml:lang="en">Layer chickens, for breeding</common:Name>
+     <common:Name xml:lang="tr">Yumurtacı tavuk, damızlık için olanlar</common:Name>
+    </structure:Code>
+    <structure:Code id="1_3">
+     <common:Name xml:lang="en">Layer chickens, not for breeding</common:Name>
+     <common:Name xml:lang="tr">Yumurtacı tavuk, damızlık için olmayanlar</common:Name>
+    </structure:Code>
+    <structure:Code id="1_4">
+     <common:Name xml:lang="en">Layer chickens, not for breeding (chicks + pullets)</common:Name>
+     <common:Name xml:lang="tr">Yumurtacı tavuk, damızlık için olmayanlar (civciv + yarka)</common:Name>
+    </structure:Code>
+    <structure:Code id="1_5">
+     <common:Name xml:lang="en">Layer chickens, not for breeding (except chicks and pullets)</common:Name>
+     <common:Name xml:lang="tr">Yumurtacı tavuk, damızlık için olmayanlar (civciv ve yarka hariç)</common:Name>
+    </structure:Code>
+    <structure:Code id="1_6">
+     <common:Name xml:lang="en">Turkey</common:Name>
+     <common:Name xml:lang="tr">Hindi</common:Name>
+    </structure:Code>
+    <structure:Code id="1_7">
+     <common:Name xml:lang="en">Quail</common:Name>
+     <common:Name xml:lang="tr">Bıldırcın</common:Name>
+    </structure:Code>
+    <structure:Code id="1_8">
+     <common:Name xml:lang="en">Duck</common:Name>
+     <common:Name xml:lang="tr">Ördek</common:Name>
+    </structure:Code>
+    <structure:Code id="2">
+     <common:Name xml:lang="en">Meat chickens, production (hatchery activity)</common:Name>
+     <common:Name xml:lang="tr">Et tavukçuluğu, üretim (kuluçkahane faaliyeti)</common:Name>
+    </structure:Code>
+    <structure:Code id="3">
+     <common:Name xml:lang="en">Layer chickens, breeders (hatchery activity)</common:Name>
+     <common:Name xml:lang="tr">Yumurta tavukçuluğu, damızlık (kuluçkahane faaliyeti)</common:Name>
+    </structure:Code>
+    <structure:Code id="4">
+     <common:Name xml:lang="en">Layer chickens, production (hatchery activity)</common:Name>
+     <common:Name xml:lang="tr">Yumurta tavukçuluğu, üretim (kuluçkahane faaliyeti)</common:Name>
+    </structure:Code>
+    <structure:Code id="5">
+     <common:Name xml:lang="en">Male breeder chicks (hatchery activity)</common:Name>
+     <common:Name xml:lang="tr">Damızlık erkek civcivi (kuluçkahane faaliyeti)</common:Name>
+    </structure:Code>
+    <structure:Code id="6">
+     <common:Name xml:lang="en">Chicken</common:Name>
+     <common:Name xml:lang="tr">Tavuk</common:Name>
+    </structure:Code>
+    <structure:Code id="7">
+     <common:Name xml:lang="en">Chickens (hatchery + breeders)</common:Name>
+     <common:Name xml:lang="tr">Tavuk (çıkma + damızlıklar)</common:Name>
+    </structure:Code>
+    <structure:Code id="8">
+     <common:Name xml:lang="en">Meat chickens</common:Name>
+     <common:Name xml:lang="tr">Etçi tavuk</common:Name>
+    </structure:Code>
+    <structure:Code id="9">
+     <common:Name xml:lang="en">Meat chickens, for breeding</common:Name>
+     <common:Name xml:lang="tr">Etçi tavuk, damızlık için olanlar</common:Name>
+    </structure:Code>
+    <structure:Code id="10">
+     <common:Name xml:lang="en">Goose</common:Name>
+     <common:Name xml:lang="tr">Kaz</common:Name>
+    </structure:Code>
+    <structure:Code id="_Z">
+     <common:Name xml:lang="en">Not applicable</common:Name>
+     <common:Name xml:lang="tr">Uygulanabilir değil</common:Name>
+    </structure:Code>
+    <structure:Code id="_T">
+     <common:Name xml:lang="en">Total</common:Name>
+     <common:Name xml:lang="tr">Toplam</common:Name>
+    </structure:Code>
+    <structure:Code id="_O">
+     <common:Name xml:lang="en">Other</common:Name>
+     <common:Name xml:lang="tr">Diğer</common:Name>
+    </structure:Code>
+   </structure:Codelist>
+   <structure:Codelist id="CL_KUMES_HY_URUN" agencyID="TR" version="1.0" isFinal="true">
+    <common:Name xml:lang="en">Poultry Products</common:Name>
+    <common:Name xml:lang="tr">Kümes Hayvancılık Ürünleri</common:Name>
+    <common:Description xml:lang="en">Kümes hayvancılığı üretimde kullanılan ürünlerden oluşan kod listesidir.</common:Description>
+    <common:Description xml:lang="tr">Kümes hayvancılığı üretimde kullanılan ürünlerden oluşan kod listesidir.</common:Description>
+    <structure:Code id="1">
+     <common:Name xml:lang="en">Chicken eggs (thousands)</common:Name>
+     <common:Name xml:lang="tr">Tavuk yumurtası (bin adet)</common:Name>
+    </structure:Code>
+    <structure:Code id="2">
+     <common:Name xml:lang="en">Chicken slaughtered (thousands)</common:Name>
+     <common:Name xml:lang="tr">Kesilen tavuk (bin adet)</common:Name>
+    </structure:Code>
+    <structure:Code id="3">
+     <common:Name xml:lang="en">Chicken meat (tonne)</common:Name>
+     <common:Name xml:lang="tr">Tavuk eti (ton)</common:Name>
+    </structure:Code>
+    <structure:Code id="4">
+     <common:Name xml:lang="en">Turkey slaughtered (thousands)</common:Name>
+     <common:Name xml:lang="tr">Kesilen hindi (bin adet)</common:Name>
+    </structure:Code>
+    <structure:Code id="5">
+     <common:Name xml:lang="en">Turkey meat (tonne)</common:Name>
+     <common:Name xml:lang="tr">Hindi eti (ton)</common:Name>
+    </structure:Code>
+    <structure:Code id="6">
+     <common:Name xml:lang="en">Eggs hatched for broiler chick production (thousands)</common:Name>
+     <common:Name xml:lang="tr">Etlik piliç (broiler) civcivi üretimi için kuluçkaya basılan yumurta (bin adet)</common:Name>
+    </structure:Code>
+    <structure:Code id="7">
+     <common:Name xml:lang="en">Broiler chicks produced (thousands)</common:Name>
+     <common:Name xml:lang="tr">Üretilen broiler civcivi (bin adet)</common:Name>
+    </structure:Code>
+    <structure:Code id="8">
+     <common:Name xml:lang="en">Eggs hatched for layer chicken chick production (thousands)</common:Name>
+     <common:Name xml:lang="tr">Yumurtacı tavuk civcivi üretimi için kuluçkaya basılan yumurta (bin adet)</common:Name>
+    </structure:Code>
+    <structure:Code id="9">
+     <common:Name xml:lang="en">Layer chicks produced (thousands)</common:Name>
+     <common:Name xml:lang="tr">Üretilen yumurtacı tavuk civcivi (bin adet)</common:Name>
+    </structure:Code>
+    <structure:Code id="10">
+     <common:Name xml:lang="en">Quail slaughtered (thousands)</common:Name>
+     <common:Name xml:lang="tr">Kesilen Bıldırcın (Bin Adet)</common:Name>
+    </structure:Code>
+    <structure:Code id="11">
+     <common:Name xml:lang="en">Quail meat (tonne)</common:Name>
+     <common:Name xml:lang="tr">Bıldırcın Eti (Ton)</common:Name>
+    </structure:Code>
+    <structure:Code id="12">
+     <common:Name xml:lang="en">Eggs hatched for turkey chick production (thousands)</common:Name>
+     <common:Name xml:lang="tr">Hindi Civcivi Üretimi İçin Kuluçkaya Basılan Yumurta (Bin Adet)</common:Name>
+    </structure:Code>
+    <structure:Code id="13">
+     <common:Name xml:lang="en">Turkey chicks produced (thousands)</common:Name>
+     <common:Name xml:lang="tr">Üretilen Hindi Civcivi (Bin Adet)</common:Name>
+    </structure:Code>
+    <structure:Code id="14">
+     <common:Name xml:lang="en">Eggs hatched for quail chick production (thousands)</common:Name>
+     <common:Name xml:lang="tr">Bıldırcın Civcivi Üretimi İçin Kuluçkaya Basılan Yumurta (Bin Adet)</common:Name>
+    </structure:Code>
+    <structure:Code id="15">
+     <common:Name xml:lang="en">Quail chicks produced (thousands)</common:Name>
+     <common:Name xml:lang="tr">Üretilen Bıldırcın Civcivi (Bin Adet)</common:Name>
+    </structure:Code>
+    <structure:Code id="_Z">
+     <common:Name xml:lang="en">Not applicable</common:Name>
+     <common:Name xml:lang="tr">Uygulanabilir değil</common:Name>
+    </structure:Code>
+    <structure:Code id="_T">
+     <common:Name xml:lang="en">Total</common:Name>
+     <common:Name xml:lang="tr">Toplam</common:Name>
+    </structure:Code>
+    <structure:Code id="_O">
+     <common:Name xml:lang="en">Other</common:Name>
+     <common:Name xml:lang="tr">Diğer</common:Name>
+    </structure:Code>
+   </structure:Codelist>
+   <structure:Codelist id="CL_KUMES_KULUCKAP" agencyID="TR" version="1.0" isFinal="true">
+    <common:Name xml:lang="en">Poultry Hatchery</common:Name>
+    <common:Name xml:lang="tr">Kümes Hayvancılık Kuluçkahane Kod Listesi</common:Name>
+    <common:Description xml:lang="en">Kümes Hayvancılık Kuluçkahanede kullanılan kod listesidir.</common:Description>
+    <common:Description xml:lang="tr">Kümes Hayvancılık Kuluçkahanede kullanılan kod listesidir.</common:Description>
+    <structure:Code id="1">
+     <common:Name xml:lang="en">Total Installed Capacity of Hatchery Development Machines (Number)</common:Name>
+     <common:Name xml:lang="tr">Kuluçkahane Gelişim Makinelerinin Toplam Kurulu Kapasitesi (Adet)</common:Name>
+    </structure:Code>
+    <structure:Code id="2">
+     <common:Name xml:lang="en">Number of Hatchery Development Machines in the Capacity Range of 501 - 10,000 (Number)</common:Name>
+     <common:Name xml:lang="tr">501 - 10 000 Kapasite Aralığındaki Kuluçkahane Gelişim Makinesi Sayısı (Adet)</common:Name>
+    </structure:Code>
+    <structure:Code id="3">
+     <common:Name xml:lang="en">Number of Hatchery Development Machines in the Capacity Range of 10,001 - 20,000 (Number)</common:Name>
+     <common:Name xml:lang="tr">10 001 - 20 000 Kapasite Aralığındaki Kuluçkahane Gelişim Makinesi Sayısı (Adet)</common:Name>
+    </structure:Code>
+    <structure:Code id="4">
+     <common:Name xml:lang="en">Number of Hatchery Development Machines in the Capacity Range of 20,001 - 50,000 (Number)</common:Name>
+     <common:Name xml:lang="tr">20 001 - 50 000 Kapasite Aralığındaki Kuluçkahane Gelişim Makinesi Sayısı (Adet)</common:Name>
+    </structure:Code>
+    <structure:Code id="5">
+     <common:Name xml:lang="en">Number of Hatchery Development Machines in the Capacity Range of 50,001 - 100,000 (Number)</common:Name>
+     <common:Name xml:lang="tr">50 001 - 100 000 Kapasite Aralığındaki Kuluçkahane Gelişim Makinesi Sayısı (Adet)</common:Name>
+    </structure:Code>
+    <structure:Code id="6">
+     <common:Name xml:lang="en">Number of Hatchery Development Machines in the Capacity Range of 100,001 - 200,000 (Number)</common:Name>
+     <common:Name xml:lang="tr">100 001 - 200 000 Kapasite Aralığındaki Kuluçkahane Gelişim Makinesi Sayısı (Adet)</common:Name>
+    </structure:Code>
+    <structure:Code id="7">
+     <common:Name xml:lang="en">Number of Hatchery Development Machines in the Capacity Range of 200,001 - 500,000 (Number)</common:Name>
+     <common:Name xml:lang="tr">200 001 - 500 000 Kapasite Aralığındaki Kuluçkahane Gelişim Makinesi Sayısı (Adet)</common:Name>
+    </structure:Code>
+    <structure:Code id="8">
+     <common:Name xml:lang="en">Number of Hatchery Development Machines in the Capacity Range of More than 500,001 (Number)</common:Name>
+     <common:Name xml:lang="tr">500 001'den Fazla Kapasite Aralığındaki Kuluçkahane Gelişim Makinesi Sayısı (Adet)</common:Name>
+    </structure:Code>
+    <structure:Code id="_O">
+     <common:Name xml:lang="en">Other</common:Name>
+     <common:Name xml:lang="tr">Diğer</common:Name>
+    </structure:Code>
+    <structure:Code id="_T">
+     <common:Name xml:lang="en">Total</common:Name>
+     <common:Name xml:lang="tr">Toplam</common:Name>
+    </structure:Code>
+    <structure:Code id="_Z">
+     <common:Name xml:lang="en">Not applicable</common:Name>
+     <common:Name xml:lang="tr">Uygulanabilir değil</common:Name>
+    </structure:Code>
+   </structure:Codelist>
+   <structure:Codelist id="CL_OLCU_BIRIMI" agencyID="TR" version="1.0" isFinal="true">
+    <common:Name xml:lang="en">CL_OLCU_BIRIMI</common:Name>
+    <common:Name xml:lang="tr">CL_OLCU_BIRIMI</common:Name>
+    <common:Description xml:lang="en">olcu_birimi</common:Description>
+    <common:Description xml:lang="tr">olcu_birimi</common:Description>
+   </structure:Codelist>
+   <structure:Codelist id="CL_ONDALIK" agencyID="TR" version="1.0" isFinal="true">
+    <common:Name xml:lang="en">Decimals</common:Name>
+    <common:Name xml:lang="tr">Ondalık Kod Listesi</common:Name>
+    <structure:Code id="1">
+     <common:Name xml:lang="en">1</common:Name>
+     <common:Name xml:lang="tr">1</common:Name>
+    </structure:Code>
+    <structure:Code id="3">
+     <common:Name xml:lang="en">3</common:Name>
+     <common:Name xml:lang="tr">3</common:Name>
+    </structure:Code>
+    <structure:Code id="6">
+     <common:Name xml:lang="en">6</common:Name>
+     <common:Name xml:lang="tr">6</common:Name>
+    </structure:Code>
+    <structure:Code id="8">
+     <common:Name xml:lang="en">8</common:Name>
+     <common:Name xml:lang="tr">8</common:Name>
+    </structure:Code>
+    <structure:Code id="10">
+     <common:Name xml:lang="en">10</common:Name>
+     <common:Name xml:lang="tr">10</common:Name>
+    </structure:Code>
+    <structure:Code id="13">
+     <common:Name xml:lang="en">13</common:Name>
+     <common:Name xml:lang="tr">13</common:Name>
+    </structure:Code>
+    <structure:Code id="15">
+     <common:Name xml:lang="en">15</common:Name>
+     <common:Name xml:lang="tr">15</common:Name>
+    </structure:Code>
+    <structure:Code id="0">
+     <common:Name xml:lang="en">0</common:Name>
+     <common:Name xml:lang="tr">0</common:Name>
+    </structure:Code>
+    <structure:Code id="2">
+     <common:Name xml:lang="en">2</common:Name>
+     <common:Name xml:lang="tr">2</common:Name>
+    </structure:Code>
+    <structure:Code id="4">
+     <common:Name xml:lang="en">4</common:Name>
+     <common:Name xml:lang="tr">4</common:Name>
+    </structure:Code>
+    <structure:Code id="7">
+     <common:Name xml:lang="en">7</common:Name>
+     <common:Name xml:lang="tr">7</common:Name>
+    </structure:Code>
+    <structure:Code id="9">
+     <common:Name xml:lang="en">9</common:Name>
+     <common:Name xml:lang="tr">9</common:Name>
+    </structure:Code>
+    <structure:Code id="11">
+     <common:Name xml:lang="en">11</common:Name>
+     <common:Name xml:lang="tr">11</common:Name>
+    </structure:Code>
+    <structure:Code id="12">
+     <common:Name xml:lang="en">12</common:Name>
+     <common:Name xml:lang="tr">12</common:Name>
+    </structure:Code>
+    <structure:Code id="14">
+     <common:Name xml:lang="en">14</common:Name>
+     <common:Name xml:lang="tr">14</common:Name>
+    </structure:Code>
+   </structure:Codelist>
+   <structure:Codelist id="CL_SIKLIK" agencyID="TR" version="1.0" isFinal="true">
+    <common:Name xml:lang="en">CL_SIKLIK</common:Name>
+    <common:Name xml:lang="tr">CL_SIKLIK</common:Name>
+    <common:Description xml:lang="en">sıklık</common:Description>
+    <common:Description xml:lang="tr">sıklık</common:Description>
+    <structure:Code id="A3">
+     <common:Name xml:lang="en">Triennial</common:Name>
+     <common:Name xml:lang="tr">Üç Yılda Bir</common:Name>
+    </structure:Code>
+    <structure:Code id="A10">
+     <common:Name xml:lang="en">Decennial</common:Name>
+     <common:Name xml:lang="tr">On Yılda Bir</common:Name>
+    </structure:Code>
+    <structure:Code id="A_3">
+     <common:Name xml:lang="en">Three times a year</common:Name>
+     <common:Name xml:lang="tr">Yılda Üç Kez</common:Name>
+    </structure:Code>
+    <structure:Code id="M">
+     <common:Name xml:lang="en">Monthly</common:Name>
+     <common:Name xml:lang="tr">Aylık</common:Name>
+    </structure:Code>
+    <structure:Code id="M_3">
+     <common:Name xml:lang="en">Three times a month</common:Name>
+     <common:Name xml:lang="tr">Ayda Üç Kez</common:Name>
+    </structure:Code>
+    <structure:Code id="W3">
+     <common:Name xml:lang="en">Triweekly</common:Name>
+     <common:Name xml:lang="tr">Üç Haftada Bir</common:Name>
+    </structure:Code>
+    <structure:Code id="W_3">
+     <common:Name xml:lang="en">Three times a week</common:Name>
+     <common:Name xml:lang="tr">Haftada Üç Kez</common:Name>
+    </structure:Code>
+    <structure:Code id="H">
+     <common:Name xml:lang="en">Hourly</common:Name>
+     <common:Name xml:lang="tr">Saatlik</common:Name>
+    </structure:Code>
+    <structure:Code id="B">
+     <common:Name xml:lang="en">Daily – business week</common:Name>
+     <common:Name xml:lang="tr">İş Günü</common:Name>
+    </structure:Code>
+    <structure:Code id="OA">
+     <common:Name xml:lang="en">Occasional annual</common:Name>
+     <common:Name xml:lang="tr">Ara Sıra Yıllık</common:Name>
+    </structure:Code>
+    <structure:Code id="_U">
+     <common:Name xml:lang="en">Unspecified</common:Name>
+     <common:Name xml:lang="tr">Bilinmeyen</common:Name>
+    </structure:Code>
+    <structure:Code id="A">
+     <common:Name xml:lang="en">Annual</common:Name>
+     <common:Name xml:lang="tr">Yıllık</common:Name>
+    </structure:Code>
+    <structure:Code id="A4">
+     <common:Name xml:lang="en">Quadrennial</common:Name>
+     <common:Name xml:lang="tr">Dört Yılda Bir</common:Name>
+    </structure:Code>
+    <structure:Code id="A20">
+     <common:Name xml:lang="en">Bidecennial</common:Name>
+     <common:Name xml:lang="tr">Yirmi Yılda Bir</common:Name>
+    </structure:Code>
+    <structure:Code id="S">
+     <common:Name xml:lang="en">Half-yearly, semester</common:Name>
+     <common:Name xml:lang="tr">Yarıyıllık</common:Name>
+    </structure:Code>
+    <structure:Code id="M2">
+     <common:Name xml:lang="en">Bimonthly</common:Name>
+     <common:Name xml:lang="tr">İki Ayda Bir</common:Name>
+    </structure:Code>
+    <structure:Code id="W">
+     <common:Name xml:lang="en">Weekly</common:Name>
+     <common:Name xml:lang="tr">Haftalık</common:Name>
+    </structure:Code>
+    <structure:Code id="W4">
+     <common:Name xml:lang="en">Four-weekly</common:Name>
+     <common:Name xml:lang="tr">Dört Haftada Bir</common:Name>
+    </structure:Code>
+    <structure:Code id="D">
+     <common:Name xml:lang="en">Daily</common:Name>
+     <common:Name xml:lang="tr">Günlük</common:Name>
+    </structure:Code>
+    <structure:Code id="H2">
+     <common:Name xml:lang="en">Bihourly</common:Name>
+     <common:Name xml:lang="tr">İki Saatte Bir</common:Name>
+    </structure:Code>
+    <structure:Code id="N">
+     <common:Name xml:lang="en">Minutely</common:Name>
+     <common:Name xml:lang="tr">Dakikalık</common:Name>
+    </structure:Code>
+    <structure:Code id="OM">
+     <common:Name xml:lang="en">Occasional monthly</common:Name>
+     <common:Name xml:lang="tr">Ara Sıra Aylık</common:Name>
+    </structure:Code>
+    <structure:Code id="_Z">
+     <common:Name xml:lang="en">Not applicable</common:Name>
+     <common:Name xml:lang="tr">Uygulanabilir Değil</common:Name>
+    </structure:Code>
+    <structure:Code id="A2">
+     <common:Name xml:lang="en">Biennial</common:Name>
+     <common:Name xml:lang="tr">İki Yılda Bir</common:Name>
+    </structure:Code>
+    <structure:Code id="A5">
+     <common:Name xml:lang="en">Quinquennial</common:Name>
+     <common:Name xml:lang="tr">Beş Yılda Bir</common:Name>
+    </structure:Code>
+    <structure:Code id="A30">
+     <common:Name xml:lang="en">Tridecennial</common:Name>
+     <common:Name xml:lang="tr">Otuz Yılda Bir</common:Name>
+    </structure:Code>
+    <structure:Code id="Q">
+     <common:Name xml:lang="en">Quarterly</common:Name>
+     <common:Name xml:lang="tr">Çeyreklik</common:Name>
+    </structure:Code>
+    <structure:Code id="M_2">
+     <common:Name xml:lang="en">Semimonthly</common:Name>
+     <common:Name xml:lang="tr">Ayda İki Kez</common:Name>
+    </structure:Code>
+    <structure:Code id="W2">
+     <common:Name xml:lang="en">Biweekly</common:Name>
+     <common:Name xml:lang="tr">İki Haftada Bir</common:Name>
+    </structure:Code>
+    <structure:Code id="W_2">
+     <common:Name xml:lang="en">Semiweekly</common:Name>
+     <common:Name xml:lang="tr">Haftada İki Kez</common:Name>
+    </structure:Code>
+    <structure:Code id="D_2">
+     <common:Name xml:lang="en">Twice a day</common:Name>
+     <common:Name xml:lang="tr">Günde İki Kez</common:Name>
+    </structure:Code>
+    <structure:Code id="H3">
+     <common:Name xml:lang="en">Trihourly</common:Name>
+     <common:Name xml:lang="tr">Üç Saatte Bir</common:Name>
+    </structure:Code>
+    <structure:Code id="I">
+     <common:Name xml:lang="en">Irregular</common:Name>
+     <common:Name xml:lang="tr">Düzensiz</common:Name>
+    </structure:Code>
+    <structure:Code id="_O">
+     <common:Name xml:lang="en">Other</common:Name>
+     <common:Name xml:lang="tr">Diğer</common:Name>
+    </structure:Code>
+   </structure:Codelist>
+   <structure:Codelist id="CL_ZAMAN_BICIMI" agencyID="TR" version="1.0" isFinal="true">
+    <common:Name xml:lang="en">CL_ZAMAN_BICIMI</common:Name>
+    <common:Name xml:lang="tr">CL_ZAMAN_BICIMI</common:Name>
+    <common:Description xml:lang="en">zaman_bicimi</common:Description>
+    <common:Description xml:lang="tr">zaman_bicimi</common:Description>
+    <structure:Code id="616">
+     <common:Name xml:lang="en">CCYYWW</common:Name>
+     <common:Name xml:lang="tr">CCYYWW</common:Name>
+    </structure:Code>
+    <structure:Code id="604">
+     <common:Name xml:lang="en">CCYYS</common:Name>
+     <common:Name xml:lang="tr">CCYYS</common:Name>
+    </structure:Code>
+    <structure:Code id="711">
+     <common:Name xml:lang="en">CCYYMMDDCCYYMMDD</common:Name>
+     <common:Name xml:lang="tr">CCYYMMDDCCYYMMDD</common:Name>
+    </structure:Code>
+    <structure:Code id="708">
+     <common:Name xml:lang="en">CCYYQCCYYQ</common:Name>
+     <common:Name xml:lang="tr">CCYYQCCYYQ</common:Name>
+    </structure:Code>
+    <structure:Code id="P1D">
+     <common:Name xml:lang="en">Daily (or Business)</common:Name>
+     <common:Name xml:lang="tr">Günlük (veya İş Günü)</common:Name>
+    </structure:Code>
+    <structure:Code id="P3M">
+     <common:Name xml:lang="en">Quarterly</common:Name>
+     <common:Name xml:lang="tr">Çeyreklik</common:Name>
+    </structure:Code>
+    <structure:Code id="PT1M">
+     <common:Name xml:lang="en">Minutely</common:Name>
+     <common:Name xml:lang="tr">Dakikalık</common:Name>
+    </structure:Code>
+    <structure:Code id="203">
+     <common:Name xml:lang="en">CCYYMMDDhhmm</common:Name>
+     <common:Name xml:lang="tr">CCYYMMDDhhmm</common:Name>
+    </structure:Code>
+    <structure:Code id="610">
+     <common:Name xml:lang="en">CCYYMM</common:Name>
+     <common:Name xml:lang="tr">CCYYMM</common:Name>
+    </structure:Code>
+    <structure:Code id="602">
+     <common:Name xml:lang="en">CCYY</common:Name>
+     <common:Name xml:lang="tr">CCYY</common:Name>
+    </structure:Code>
+    <structure:Code id="716">
+     <common:Name xml:lang="en">CCYYWWCCYYWW</common:Name>
+     <common:Name xml:lang="tr">CCYYWWCCYYWW</common:Name>
+    </structure:Code>
+    <structure:Code id="704">
+     <common:Name xml:lang="en">CCYYSCCYYS</common:Name>
+     <common:Name xml:lang="tr">CCYYSCCYYS</common:Name>
+    </structure:Code>
+    <structure:Code id="P1M">
+     <common:Name xml:lang="en">Monthly</common:Name>
+     <common:Name xml:lang="tr">Aylık</common:Name>
+    </structure:Code>
+    <structure:Code id="P6M">
+     <common:Name xml:lang="en">Half-yearly, semester</common:Name>
+     <common:Name xml:lang="tr">Yarıyıl, sömestr</common:Name>
+    </structure:Code>
+    <structure:Code id="102">
+     <common:Name xml:lang="en">CCYYMMDD</common:Name>
+     <common:Name xml:lang="tr">CCYYMMDD</common:Name>
+    </structure:Code>
+    <structure:Code id="608">
+     <common:Name xml:lang="en">CCYYQ</common:Name>
+     <common:Name xml:lang="tr">CCYYQ</common:Name>
+    </structure:Code>
+    <structure:Code id="719">
+     <common:Name xml:lang="en">CCYYMMDDhhmmCCYYMMDDhhmm</common:Name>
+     <common:Name xml:lang="tr">CCYYMMDDhhmmCCYYMMDDhhmm</common:Name>
+    </structure:Code>
+    <structure:Code id="710">
+     <common:Name xml:lang="en">CCYYMMCCYYMM</common:Name>
+     <common:Name xml:lang="tr">CCYYMMCCYYMM</common:Name>
+    </structure:Code>
+    <structure:Code id="702">
+     <common:Name xml:lang="en">CCYYCCYY</common:Name>
+     <common:Name xml:lang="tr">CCYYCCYY</common:Name>
+    </structure:Code>
+    <structure:Code id="P1Y">
+     <common:Name xml:lang="en">Annual</common:Name>
+     <common:Name xml:lang="tr">Yıllık</common:Name>
+    </structure:Code>
+    <structure:Code id="P7D">
+     <common:Name xml:lang="en">Weekly</common:Name>
+     <common:Name xml:lang="tr">Haftalık</common:Name>
+    </structure:Code>
+   </structure:Codelist>
+  </structure:Codelists>
+  <structure:Concepts>
+   <structure:ConceptScheme id="CROSS_DOMAIN_CONCEPTS" agencyID="SDMX" version="2.0" isFinal="true">
+    <common:Name xml:lang="en">SDMX Cross Domain Concept Scheme</common:Name>
+    <common:Name xml:lang="tr">Uretim için cross domain concepts</common:Name>
+    <common:Description xml:lang="en">The Cross Domain Concept Scheme (starting from v2.0) is created from the set of concepts in the SDMX Glossary, which is an SDMX guideline containing concepts and related definitions that are useful for building and understanding data and metadata exchange arrangements based on SDMX. The Glossary provides definition of terms found in the SDMX Information Model, Data Structure Definitions (DSDs) and Metadata Structure Definitions (MSDs) at the time of the present release. It is recommended as a single entry point to a common SDMX terminology to be used in order to facilitate communication and understanding of the standard.In short, the overall message of the glossary is the following: if a term is used, then its precise meaning should correspond to the SDMX Glossary definition, and any reference to a particular phenomenon described in the SDMX Glossary should use the appropriate term.Version 1.0 of the SDMX Glossary, which replaces the Metadata Common Vocabulary (MCV) published in 2009, was finalised in February 2016. The Cross Domain Concept Scheme v1.0 was created from the MCV concepts.For any question, comment or correction, feel free to contact the SDMX Statistical Working Group (SWG) at the following address: swg@sdmx.org.</common:Description>
+    <structure:Concept id="CONF_STATUS">
+     <common:Name xml:lang="en">Confidentiality - status</common:Name>
+     <common:Name xml:lang="tr">Gizlilik Durumu</common:Name>
+     <common:Description xml:lang="en">Information about the confidentiality status of the object to which this attribute is attached.</common:Description>
+     <common:Description xml:lang="tr">Nesnenin gizlilik durumu hakkında bilgidir.</common:Description>
+     <structure:CoreRepresentation>
+      <structure:Enumeration>
+       <Ref id="CL_CONF_STATUS" version="1.1" agencyID="SDMX" package="codelist" class="Codelist" />
+      </structure:Enumeration>
+     </structure:CoreRepresentation>
+    </structure:Concept>
+    <structure:Concept id="DECIMALS">
+     <common:Name xml:lang="en">Decimals</common:Name>
+     <common:Name xml:lang="tr">Ondalık Basamak Sayısı</common:Name>
+     <common:Description xml:lang="en">Number of digits of an observation to the right of a decimal point.</common:Description>
+     <common:Description xml:lang="tr">Bir gözlemin ondalık noktasının sağındaki basamak sayısıdır.</common:Description>
+    </structure:Concept>
+    <structure:Concept id="FREQ">
+     <common:Name xml:lang="en">Frequency of observation</common:Name>
+     <common:Name xml:lang="tr">Gözlem Sıklığı</common:Name>
+     <common:Description xml:lang="en">Time interval at which observations occur over a given time period.</common:Description>
+     <common:Description xml:lang="tr">Belirli bir zaman dilimi içerisinde gözlemlerin ne sıklıkla gerçekleştiğinin bilgisidir.</common:Description>
+     <structure:CoreRepresentation>
+      <structure:Enumeration>
+       <Ref id="CL_FREQ" version="2.0" agencyID="SDMX" package="codelist" class="Codelist" />
+      </structure:Enumeration>
+     </structure:CoreRepresentation>
+    </structure:Concept>
+    <structure:Concept id="OBS_STATUS">
+     <common:Name xml:lang="en">Observation status</common:Name>
+     <common:Name xml:lang="tr">Gözlem Durumu</common:Name>
+     <common:Description xml:lang="en">Information on the quality of a value or an unusual or missing value.</common:Description>
+     <common:Description xml:lang="tr">Bir gözlem değerinin kalitesine veya olağandışı ya da eksik bir değere ilişkin bilgidir.</common:Description>
+    </structure:Concept>
+    <structure:Concept id="OBS_VALUE">
+     <common:Name xml:lang="en">Observation value</common:Name>
+     <common:Name xml:lang="tr">Gözlem Değeri</common:Name>
+     <common:Description xml:lang="en">Value of a particular variable.</common:Description>
+     <common:Description xml:lang="tr">Belirli bir değişkenin değeridir.</common:Description>
+    </structure:Concept>
+    <structure:Concept id="REF_AREA">
+     <common:Name xml:lang="en">Reference area</common:Name>
+     <common:Name xml:lang="tr">Coğrafi Kapsam</common:Name>
+     <common:Description xml:lang="en">Country or geographic area to which the measured statistical phenomenon relates.</common:Description>
+     <common:Description xml:lang="tr">Ölçülen istatistiksel olgunun ilgili olduğu ülke veya coğrafi alandır.</common:Description>
+    </structure:Concept>
+    <structure:Concept id="INDICATOR">
+     <common:Name xml:lang="en">Statistical indicator</common:Name>
+     <common:Name xml:lang="tr">İstatistiksel Gösterge</common:Name>
+     <common:Description xml:lang="en">Data element that represents statistical data for a specified time, place, and other characteristics, and is corrected for at least one dimension (usually size) to allow for meaningful comparisons.</common:Description>
+     <common:Description xml:lang="tr">Belirli bir zaman, yer ve diğer özelliklere ilişkin istatistiksel verileri temsil eden ve anlamlı karşılaştırmalara olanak sağlayan en az bir boyuttan oluşan veri ögesidir.</common:Description>
+    </structure:Concept>
+    <structure:Concept id="TIME_FORMAT">
+     <common:Name xml:lang="en">Time format</common:Name>
+     <common:Name xml:lang="tr">Zaman Formatı</common:Name>
+     <common:Description xml:lang="en">Technical format for the representation of time.</common:Description>
+     <common:Description xml:lang="tr">Zamanın temsili için teknik formattır.</common:Description>
+     <structure:CoreRepresentation>
+      <structure:Enumeration>
+       <Ref id="CL_TIME_FORMAT" version="1.0" agencyID="SDMX" package="codelist" class="Codelist" />
+      </structure:Enumeration>
+     </structure:CoreRepresentation>
+    </structure:Concept>
+    <structure:Concept id="TIME_PERIOD">
+     <common:Name xml:lang="en">Time period</common:Name>
+     <common:Name xml:lang="tr">Zaman</common:Name>
+     <common:Description xml:lang="en">Timespan or point in time to which the observation actually refers.</common:Description>
+     <common:Description xml:lang="tr">Gözlemin gerçekte atıfta bulunduğu zaman aralığı veya zaman noktasıdır.(aylık, takvim yılı, çeyreklik..)</common:Description>
+    </structure:Concept>
+    <structure:Concept id="UNIT_MULT">
+     <common:Name xml:lang="en">Unit multiplier</common:Name>
+     <common:Name xml:lang="tr">Birim Çarpanı</common:Name>
+     <common:Description xml:lang="en">Exponent in base 10 specified so that multiplying the observation numeric values by 10^UNIT_MULT gives a value expressed in the unit of measure.</common:Description>
+     <common:Description xml:lang="tr">Gözlemdeki sayısal değerlerin, 10 tabanında UNIT_MULT kadar üssü alınarak (10^UNIT_MULT) çarpılması, değerin ölçü birimi cinsinden ifade edilmesini sağlar.(ör. UNIT_MULT 6, gözlemlerin milyon cinsinden olduğu anlamına gelir.)</common:Description>
+     <structure:CoreRepresentation>
+      <structure:Enumeration>
+       <Ref id="CL_UNIT_MULT" version="1.0" agencyID="SDMX" package="codelist" class="Codelist" />
+      </structure:Enumeration>
+     </structure:CoreRepresentation>
+    </structure:Concept>
+    <structure:Concept id="UNIT_MEASURE">
+     <common:Name xml:lang="en">Unit of measure</common:Name>
+     <common:Name xml:lang="tr">Ölçü Birimi</common:Name>
+     <common:Description xml:lang="en">Unit in which the data values are expressed.</common:Description>
+     <common:Description xml:lang="tr">Veri değerlerinin ifade edildiği birimdir.(sayı,oran,para birimi vb.)</common:Description>
+    </structure:Concept>
+   </structure:ConceptScheme>
+   <structure:ConceptScheme id="CS_TARIM_ORMANCILIK_BALIKCILIK" agencyID="TR" version="1.0" isFinal="true">
+    <common:Name xml:lang="en">Agriculture, forestry, fishing Concept Scheme</common:Name>
+    <common:Name xml:lang="tr">Tarım, Ormancılık, Balıkçılık Kavram Şeması</common:Name>
+    <common:Description xml:lang="en">Agriculture, forestry, fishing Concept Scheme</common:Description>
+    <common:Description xml:lang="tr">Tarım, Ormancılık, Balıkçılık konu alanında yer alan tüm kavramların yer aldığı kavram şemasıdır.</common:Description>
+    <structure:Concept id="KUMES_HY_TURU">
+     <common:Name xml:lang="en">Poultry Type</common:Name>
+     <common:Name xml:lang="tr">Kümes Hayvan Türü</common:Name>
+    </structure:Concept>
+    <structure:Concept id="KUMES_HY_URUN">
+     <common:Name xml:lang="en">Poultry Product</common:Name>
+     <common:Name xml:lang="tr">Kümes Hayvancılık Ürünü</common:Name>
+    </structure:Concept>
+    <structure:Concept id="KUMES_KULUCKAP">
+     <common:Name xml:lang="en">Poultry Hatchery Capacity</common:Name>
+     <common:Name xml:lang="tr">Kümes Hayvancılığı Kuluçkahane Kapasitesi</common:Name>
+    </structure:Concept>
+    <structure:Concept id="AY_ARALIGI">
+     <common:Name xml:lang="en">Monthly Range</common:Name>
+     <common:Name xml:lang="tr">Ay Aralığı</common:Name>
+    </structure:Concept>
+    <structure:Concept id="DEGISIM">
+     <common:Name xml:lang="en">Change</common:Name>
+     <common:Name xml:lang="tr">Değişim</common:Name>
+    </structure:Concept>
+   </structure:ConceptScheme>
+  </structure:Concepts>
+  <structure:DataStructures>
+   <structure:DataStructure id="DSD_TARIM_KUMES_HAY" agencyID="TR" version="1.1" isFinal="true">
+    <common:Name xml:lang="en">Poultry Animals Statistics DSD</common:Name>
+    <common:Name xml:lang="tr">Kümes Hayvancılığı İstatistikleri Veri Yapısı Tanımı (DSD)</common:Name>
+    <common:Description xml:lang="tr">1.1</common:Description>
+    <common:Description xml:lang="en">Kümes Hayvancılığı İstatistikleri Veri Yapısı Tanımıdır.</common:Description>
+    <structure:DataStructureComponents>
+     <structure:DimensionList id="DimensionDescriptor">
+      <structure:Dimension id="REF_AREA" position="1">
+       <structure:ConceptIdentity>
+        <Ref id="REF_AREA" maintainableParentID="CROSS_DOMAIN_CONCEPTS" maintainableParentVersion="2.0" agencyID="SDMX" package="conceptscheme" class="Concept" />
+       </structure:ConceptIdentity>
+       <structure:LocalRepresentation>
+        <structure:Enumeration>
+         <Ref id="CL_IBBS" version="1.1" agencyID="TR" package="codelist" class="Codelist" />
+        </structure:Enumeration>
+       </structure:LocalRepresentation>
+      </structure:Dimension>
+      <structure:Dimension id="FREQ" position="2">
+       <structure:ConceptIdentity>
+        <Ref id="FREQ" maintainableParentID="CROSS_DOMAIN_CONCEPTS" maintainableParentVersion="2.0" agencyID="SDMX" package="conceptscheme" class="Concept" />
+       </structure:ConceptIdentity>
+       <structure:LocalRepresentation>
+        <structure:Enumeration>
+         <Ref id="CL_SIKLIK" version="1.0" agencyID="TR" package="codelist" class="Codelist" />
+        </structure:Enumeration>
+       </structure:LocalRepresentation>
+      </structure:Dimension>
+      <structure:Dimension id="INDICATOR" position="3">
+       <structure:ConceptIdentity>
+        <Ref id="INDICATOR" maintainableParentID="CROSS_DOMAIN_CONCEPTS" maintainableParentVersion="2.0" agencyID="SDMX" package="conceptscheme" class="Concept" />
+       </structure:ConceptIdentity>
+       <structure:LocalRepresentation>
+        <structure:Enumeration>
+         <Ref id="CL_GOSTERGE" version="3.4" agencyID="TR" package="codelist" class="Codelist" />
+        </structure:Enumeration>
+       </structure:LocalRepresentation>
+      </structure:Dimension>
+      <structure:Dimension id="KUMES_HY_TURU" position="4">
+       <structure:ConceptIdentity>
+        <Ref id="KUMES_HY_TURU" maintainableParentID="CS_TARIM_ORMANCILIK_BALIKCILIK" maintainableParentVersion="1.0" agencyID="TR" package="conceptscheme" class="Concept" />
+       </structure:ConceptIdentity>
+       <structure:LocalRepresentation>
+        <structure:Enumeration>
+         <Ref id="CL_KUMES_HY_TURU" version="1.0" agencyID="TR" package="codelist" class="Codelist" />
+        </structure:Enumeration>
+       </structure:LocalRepresentation>
+      </structure:Dimension>
+      <structure:Dimension id="KUMES_HY_URUN" position="5">
+       <structure:ConceptIdentity>
+        <Ref id="KUMES_HY_URUN" maintainableParentID="CS_TARIM_ORMANCILIK_BALIKCILIK" maintainableParentVersion="1.0" agencyID="TR" package="conceptscheme" class="Concept" />
+       </structure:ConceptIdentity>
+       <structure:LocalRepresentation>
+        <structure:Enumeration>
+         <Ref id="CL_KUMES_HY_URUN" version="1.0" agencyID="TR" package="codelist" class="Codelist" />
+        </structure:Enumeration>
+       </structure:LocalRepresentation>
+      </structure:Dimension>
+      <structure:Dimension id="KUMES_KULUCKAP" position="6">
+       <structure:ConceptIdentity>
+        <Ref id="KUMES_KULUCKAP" maintainableParentID="CS_TARIM_ORMANCILIK_BALIKCILIK" maintainableParentVersion="1.0" agencyID="TR" package="conceptscheme" class="Concept" />
+       </structure:ConceptIdentity>
+       <structure:LocalRepresentation>
+        <structure:Enumeration>
+         <Ref id="CL_KUMES_KULUCKAP" version="1.0" agencyID="TR" package="codelist" class="Codelist" />
+        </structure:Enumeration>
+       </structure:LocalRepresentation>
+      </structure:Dimension>
+      <structure:Dimension id="AY_ARALIGI" position="7">
+       <structure:ConceptIdentity>
+        <Ref id="AY_ARALIGI" maintainableParentID="CS_TARIM_ORMANCILIK_BALIKCILIK" maintainableParentVersion="1.0" agencyID="TR" package="conceptscheme" class="Concept" />
+       </structure:ConceptIdentity>
+       <structure:LocalRepresentation>
+        <structure:Enumeration>
+         <Ref id="CL_AY" version="1.0" agencyID="TR" package="codelist" class="Codelist" />
+        </structure:Enumeration>
+       </structure:LocalRepresentation>
+      </structure:Dimension>
+      <structure:Dimension id="DEGISIM" position="8">
+       <structure:ConceptIdentity>
+        <Ref id="DEGISIM" maintainableParentID="CS_TARIM_ORMANCILIK_BALIKCILIK" maintainableParentVersion="1.0" agencyID="TR" package="conceptscheme" class="Concept" />
+       </structure:ConceptIdentity>
+       <structure:LocalRepresentation>
+        <structure:Enumeration>
+         <Ref id="CL_DEGISIM" version="2.5" agencyID="TR" package="codelist" class="Codelist" />
+        </structure:Enumeration>
+       </structure:LocalRepresentation>
+      </structure:Dimension>
+      <structure:TimeDimension id="TIME_PERIOD" position="9">
+       <structure:ConceptIdentity>
+        <Ref id="TIME_PERIOD" maintainableParentID="CROSS_DOMAIN_CONCEPTS" maintainableParentVersion="2.0" agencyID="SDMX" package="conceptscheme" class="Concept" />
+       </structure:ConceptIdentity>
+       <structure:LocalRepresentation>
+        <structure:TextFormat textType="ObservationalTimePeriod" />
+       </structure:LocalRepresentation>
+      </structure:TimeDimension>
+     </structure:DimensionList>
+     <structure:AttributeList id="AttributeDescriptor">
+      <structure:Attribute id="OBS_STATUS" assignmentStatus="Conditional">
+       <structure:ConceptIdentity>
+        <Ref id="OBS_STATUS" maintainableParentID="CROSS_DOMAIN_CONCEPTS" maintainableParentVersion="2.0" agencyID="SDMX" package="conceptscheme" class="Concept" />
+       </structure:ConceptIdentity>
+       <structure:LocalRepresentation>
+        <structure:Enumeration>
+         <Ref id="CL_GOZLEM_DURUMU" version="1.0" agencyID="TR" package="codelist" class="Codelist" />
+        </structure:Enumeration>
+       </structure:LocalRepresentation>
+       <structure:AttributeRelationship>
+        <structure:PrimaryMeasure>
+         <Ref id="OBS_VALUE" />
+        </structure:PrimaryMeasure>
+       </structure:AttributeRelationship>
+      </structure:Attribute>
+      <structure:Attribute id="TIME_FORMAT" assignmentStatus="Conditional">
+       <structure:ConceptIdentity>
+        <Ref id="TIME_FORMAT" maintainableParentID="CROSS_DOMAIN_CONCEPTS" maintainableParentVersion="2.0" agencyID="SDMX" package="conceptscheme" class="Concept" />
+       </structure:ConceptIdentity>
+       <structure:LocalRepresentation>
+        <structure:Enumeration>
+         <Ref id="CL_ZAMAN_BICIMI" version="1.0" agencyID="TR" package="codelist" class="Codelist" />
+        </structure:Enumeration>
+       </structure:LocalRepresentation>
+       <structure:AttributeRelationship>
+        <structure:PrimaryMeasure>
+         <Ref id="OBS_VALUE" />
+        </structure:PrimaryMeasure>
+       </structure:AttributeRelationship>
+      </structure:Attribute>
+      <structure:Attribute id="DECIMAL" assignmentStatus="Conditional">
+       <structure:ConceptIdentity>
+        <Ref id="DECIMALS" maintainableParentID="CROSS_DOMAIN_CONCEPTS" maintainableParentVersion="2.0" agencyID="SDMX" package="conceptscheme" class="Concept" />
+       </structure:ConceptIdentity>
+       <structure:LocalRepresentation>
+        <structure:Enumeration>
+         <Ref id="CL_ONDALIK" version="1.0" agencyID="TR" package="codelist" class="Codelist" />
+        </structure:Enumeration>
+       </structure:LocalRepresentation>
+       <structure:AttributeRelationship>
+        <structure:PrimaryMeasure>
+         <Ref id="OBS_VALUE" />
+        </structure:PrimaryMeasure>
+       </structure:AttributeRelationship>
+      </structure:Attribute>
+      <structure:Attribute id="UNIT_MEASURE" assignmentStatus="Conditional">
+       <structure:ConceptIdentity>
+        <Ref id="UNIT_MEASURE" maintainableParentID="CROSS_DOMAIN_CONCEPTS" maintainableParentVersion="2.0" agencyID="SDMX" package="conceptscheme" class="Concept" />
+       </structure:ConceptIdentity>
+       <structure:LocalRepresentation>
+        <structure:Enumeration>
+         <Ref id="CL_OLCU_BIRIMI" version="1.0" agencyID="TR" package="codelist" class="Codelist" />
+        </structure:Enumeration>
+       </structure:LocalRepresentation>
+       <structure:AttributeRelationship>
+        <structure:PrimaryMeasure>
+         <Ref id="OBS_VALUE" />
+        </structure:PrimaryMeasure>
+       </structure:AttributeRelationship>
+      </structure:Attribute>
+      <structure:Attribute id="CONF_STATUS" assignmentStatus="Conditional">
+       <structure:ConceptIdentity>
+        <Ref id="CONF_STATUS" maintainableParentID="CROSS_DOMAIN_CONCEPTS" maintainableParentVersion="2.0" agencyID="SDMX" package="conceptscheme" class="Concept" />
+       </structure:ConceptIdentity>
+       <structure:LocalRepresentation>
+        <structure:Enumeration>
+         <Ref id="CL_GIZLILIK" version="1.1" agencyID="TR" package="codelist" class="Codelist" />
+        </structure:Enumeration>
+       </structure:LocalRepresentation>
+       <structure:AttributeRelationship>
+        <structure:PrimaryMeasure>
+         <Ref id="OBS_VALUE" />
+        </structure:PrimaryMeasure>
+       </structure:AttributeRelationship>
+      </structure:Attribute>
+      <structure:Attribute id="UNIT_MULT" assignmentStatus="Conditional">
+       <structure:ConceptIdentity>
+        <Ref id="UNIT_MULT" maintainableParentID="CROSS_DOMAIN_CONCEPTS" maintainableParentVersion="2.0" agencyID="SDMX" package="conceptscheme" class="Concept" />
+       </structure:ConceptIdentity>
+       <structure:LocalRepresentation>
+        <structure:Enumeration>
+         <Ref id="CL_BIRIM_CARPANI" version="1.0" agencyID="TR" package="codelist" class="Codelist" />
+        </structure:Enumeration>
+       </structure:LocalRepresentation>
+       <structure:AttributeRelationship>
+        <structure:PrimaryMeasure>
+         <Ref id="OBS_VALUE" />
+        </structure:PrimaryMeasure>
+       </structure:AttributeRelationship>
+      </structure:Attribute>
+     </structure:AttributeList>
+     <structure:MeasureList id="MeasureDescriptor">
+      <structure:PrimaryMeasure id="OBS_VALUE">
+       <structure:ConceptIdentity>
+        <Ref id="OBS_VALUE" maintainableParentID="CROSS_DOMAIN_CONCEPTS" maintainableParentVersion="2.0" agencyID="SDMX" package="conceptscheme" class="Concept" />
+       </structure:ConceptIdentity>
+      </structure:PrimaryMeasure>
+     </structure:MeasureList>
+    </structure:DataStructureComponents>
+   </structure:DataStructure>
+  </structure:DataStructures>
+ </message:Structures>
+</message:Structure>

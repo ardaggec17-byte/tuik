@@ -23,6 +23,8 @@ from tuik.errors import ISSUES_HINT, TuikAuthError, TuikConnectionError, TuikRes
 TOKEN_URL = "https://giris.tuik.gov.tr/realms/web/protocol/openid-connect/token"
 DATA_BASE = "https://nsiws.tuik.gov.tr/rest/data"
 ACCEPT = "application/vnd.sdmx.genericdata+xml;version=2.1"
+STRUCT_BASE = "https://nsiws.tuik.gov.tr/rest/datastructure"
+STRUCT_ACCEPT = "application/vnd.sdmx.structure+xml;version=2.1"
 KEY_ENV = "TUIK_API_KEY"
 MIN_INTERVAL = 12.5
 _RENEW_MARGIN = 30.0
@@ -157,8 +159,16 @@ class SdmxClient:
         with self._lock:
             return self._fetch_data(dataflow, key, version)
 
+    def fetch_structure(self, dsd: str, version: str) -> str:
+        """Return the SDMX-ML 2.1 structure of ``dsd`` with its codelists and concepts."""
+        url = f"{STRUCT_BASE}/TR/{dsd}/{version}?references=children"
+        with self._lock:
+            return self._get(url, STRUCT_ACCEPT)
+
     def _fetch_data(self, dataflow: str, key: str, version: str = "1.0") -> str:
-        url = f"{DATA_BASE}/TR,{dataflow},{version}/{key}"
+        return self._get(f"{DATA_BASE}/TR,{dataflow},{version}/{key}", ACCEPT)
+
+    def _get(self, url: str, accept: str) -> str:
         renewed = False
         last = ""
         attempt = 0
@@ -168,7 +178,7 @@ class SdmxClient:
             try:
                 resp = self._session.get(
                     url,
-                    headers={"Authorization": f"Bearer {token}", "Accept": ACCEPT},
+                    headers={"Authorization": f"Bearer {token}", "Accept": accept},
                     timeout=TIMEOUT,
                 )
                 body = resp.text if resp.status_code < 400 else ""
