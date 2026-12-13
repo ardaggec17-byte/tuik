@@ -151,9 +151,7 @@ Her konu, veri setlerini döndürdükleri sütunlarla birlikte listeler. Her tab
 ![Türkiye nüfus piramidi, son yıl ve 2007](https://raw.githubusercontent.com/ardaggec17-byte/tuik/main/examples/population_pyramid.png)
 
 ```python
-# yukarıdaki grafik: examples/population_pyramid.py
-ages = tuik.get("population_by_age", start=2025)
-tuik.get("population", province="all", start=2020)  # bütün iller, 2020'den bugüne
+tuik.get("population", province="all", start=2020)
 ```
 
 | Kimlik | Ne verir | Kırılım sütunları | Yıllar |
@@ -169,6 +167,34 @@ tuik.get("population", province="all", start=2020)  # bütün iller, 2020'den bu
 | `foreign_born_population` | `total`, `male`, `female` | `country_of_birth` | 2014 – 2025, yalnızca Türkiye |
 
 Kırılım sütunu olan tablolar uzundur: her kategori için bir satır, TÜİK yayımlıyorsa bir de `total` satırı. pandas ile süzün, örneğin `df[df["sex"] == "female"]`.
+
+### Hanehalkı
+
+```python
+tuik.get("households", province="all", start=2024)
+```
+
+| Kimlik | Ne verir | Kırılım sütunları | Yıllar |
+|---|---|---|---|
+| `households` | `households`, `mean_household_size` ve tipine göre hane sayısı: `one_person`, `single_nuclear_family`, `nuclear_family_plus_others`, `multi_person_no_nuclear` | — | 2008 – 2025, iller de (`households` 2012'den, tipler 2014'ten) |
+| `household_size` | 1, 2, … 9 ve 10+ kişilik hane sayısı: `size_1` … `size_9`, `size_10_plus` | — | 2012 – 2025, iller de |
+
+### Doğum, ölüm, evlenme, boşanma
+
+![Türkiye'de yıllara göre doğum ve ölüm sayıları](https://raw.githubusercontent.com/ardaggec17-byte/tuik/main/examples/births_deaths.png)
+
+```python
+tuik.get("deaths", province=["Ankara", "İzmir"], start=2023)
+```
+
+| Kimlik | Ne verir | Yıllar |
+|---|---|---|
+| `births` | `births`, `crude_birth_rate` (binde), `total_fertility_rate` (kadın başına çocuk) | 2009 – 2025, iller de |
+| `deaths` | `deaths`, `crude_death_rate`, `infant_deaths`, `infant_mortality_rate`, `under5_deaths`, `under5_mortality_rate` (oranlar binde) | 2009 – 2025, iller de |
+| `marriages` | `marriages`, `crude_marriage_rate`, `mean_age_first_marriage_male`, `mean_age_first_marriage_female` | 2010 – 2025, iller de |
+| `divorces` | `divorces`, `crude_divorce_rate` | 2001 – 2025, iller de |
+
+Bu dördünde kırılım sütunu yoktur: her yıl ve yer için bir satır. Grafikler `examples/population_pyramid.py` ve `examples/births_deaths.py` ile çizilir.
 
 ## Kullanım
 

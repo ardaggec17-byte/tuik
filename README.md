@@ -151,9 +151,7 @@ Each topic lists its datasets with the columns they return. Every table starts w
 ![Population pyramid of Türkiye, latest year vs 2007](https://raw.githubusercontent.com/ardaggec17-byte/tuik/main/examples/population_pyramid.png)
 
 ```python
-# the chart above: examples/population_pyramid.py
-ages = tuik.get("population_by_age", start=2025)
-tuik.get("population", province="all", start=2020)  # every province, 2020 onward
+tuik.get("population", province="all", start=2020)
 ```
 
 | id | What you get | Breakdown columns | Years |
@@ -169,6 +167,34 @@ tuik.get("population", province="all", start=2020)  # every province, 2020 onwar
 | `foreign_born_population` | `total`, `male`, `female` | `country_of_birth` | 2014 – 2025, Türkiye only |
 
 Tables with a breakdown column are long: one row per category, with a `total` row where TÜİK publishes one. Filter with pandas, for example `df[df["sex"] == "female"]`.
+
+### Households
+
+```python
+tuik.get("households", province="all", start=2024)
+```
+
+| id | What you get | Breakdown columns | Years |
+|---|---|---|---|
+| `households` | `households`, `mean_household_size`, and the number of households by type: `one_person`, `single_nuclear_family`, `nuclear_family_plus_others`, `multi_person_no_nuclear` | — | 2008 – 2025, provinces too (`households` from 2012, types from 2014) |
+| `household_size` | number of households with 1, 2, … 9 and 10+ members: `size_1` … `size_9`, `size_10_plus` | — | 2012 – 2025, provinces too |
+
+### Births, deaths, marriages, divorces
+
+![Births and deaths in Türkiye per year](https://raw.githubusercontent.com/ardaggec17-byte/tuik/main/examples/births_deaths.png)
+
+```python
+tuik.get("deaths", province=["Ankara", "İzmir"], start=2023)
+```
+
+| id | What you get | Years |
+|---|---|---|
+| `births` | `births`, `crude_birth_rate` (per 1,000 people), `total_fertility_rate` (children per woman) | 2009 – 2025, provinces too |
+| `deaths` | `deaths`, `crude_death_rate`, `infant_deaths`, `infant_mortality_rate`, `under5_deaths`, `under5_mortality_rate` (rates per 1,000) | 2009 – 2025, provinces too |
+| `marriages` | `marriages`, `crude_marriage_rate`, `mean_age_first_marriage_male`, `mean_age_first_marriage_female` | 2010 – 2025, provinces too |
+| `divorces` | `divorces`, `crude_divorce_rate` | 2001 – 2025, provinces too |
+
+These four have no breakdown columns: one row per year and place. The charts are drawn by `examples/population_pyramid.py` and `examples/births_deaths.py`.
 
 ## Usage
 
