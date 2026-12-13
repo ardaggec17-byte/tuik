@@ -1,3 +1,4 @@
+import datetime
 import warnings
 
 import pandas as pd
@@ -58,7 +59,8 @@ def test_start_after_end_raises() -> None:
 @pytest.mark.parametrize(
     ("start", "freq", "exc"),
     [
-        ("2024", "annual", TypeError),
+        ("20x4", "annual", ValueError),
+        ("2024-07", "annual", ValueError),
         ("2024-13", "monthly", ValueError),
         (True, "annual", TypeError),
         (2.5, "monthly", TypeError),
@@ -86,3 +88,27 @@ def test_no_range_no_warning() -> None:
 def test_attrs_kept() -> None:
     df = _annual()
     assert _run(df, 2020, 2021, "annual").attrs == df.attrs
+
+
+def test_annual_year_as_text() -> None:
+    # students type start="2020" as often as start=2020
+    assert _run(_annual(), "2020", " 2022 ", "annual")["year"].tolist() == [2020, 2021, 2022]
+
+
+def test_annual_dates_use_their_year() -> None:
+    out = _run(_annual(), pd.Timestamp("2020-06-30"), datetime.date(2021, 1, 1), "annual")
+    assert out["year"].tolist() == [2020, 2021]
+
+
+def test_monthly_year_as_text_is_whole_year() -> None:
+    out = _run(_monthly(), "2025", "2025", "monthly")
+    assert out["date"].iloc[0] == pd.Timestamp("2025-01-01")
+    assert out["date"].iloc[-1] == pd.Timestamp("2025-12-01")
+
+
+def test_monthly_dates_mean_their_month() -> None:
+    # e.g. start=df["date"].max() from an earlier call, or datetime.date.today()
+    out = _run(
+        _monthly(), pd.Timestamp("2026-08-15"), datetime.datetime(2026, 10, 3, 12), "monthly"
+    )
+    assert out["date"].tolist() == list(pd.date_range("2026-08-01", "2026-10-01", freq="MS"))

@@ -24,8 +24,9 @@ _EXTRA = (
 
 _DOC = """
 
-    ``start``/``end`` keep rows between two dates (inclusive): years for annual data,
-    ``"YYYY-MM"`` (or a year) for monthly data. ``save="file.xlsx"`` also writes the
+    ``start``/``end`` keep rows between two dates (inclusive): a year (``2020`` or
+    ``"2020"``) for annual data; a year, a month (``"2020-07"``) or a date for monthly
+    data. ``save="file.xlsx"`` also writes the
     table to a file whose type follows the extension (.csv, .xlsx, .dta, .sav,
     .parquet); ``csv_format`` is ``"excel"`` (``;`` and decimal comma, the default)
     or ``"international"``."""

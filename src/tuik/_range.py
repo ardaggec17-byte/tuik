@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import datetime
 import re
 from typing import Literal, cast
 
@@ -13,31 +14,48 @@ from tuik.errors import TuikDataWarning
 
 Frequency = Literal["annual", "monthly"]
 Bound = int | pd.Timestamp
-RangeArg = int | str | None
+RangeArg = int | str | datetime.date | None
 
 _MONTH = re.compile(r"^(\d{4})-(0[1-9]|1[0-2])$")
+_YEAR = re.compile(r"^\d{4}$")
 
 
 def _bound(value: object, frequency: Frequency, name: str, is_end: bool) -> Bound | None:
     if value is None:
         return None
-    if frequency == "annual":
-        if not is_int(value):
-            raise TypeError(f"{name} must be a year (int) for annual data, not {value!r}")
-        return int(cast(int, value))
+    if isinstance(value, str):
+        value = value.strip()
+        if _YEAR.match(value):
+            value = int(value)  # "2020" means the year 2020
+    if isinstance(value, datetime.date):  # also datetime.datetime and pd.Timestamp
+        if frequency == "annual":
+            return value.year
+        return pd.Timestamp(year=value.year, month=value.month, day=1)
     if is_int(value):
         year = int(cast(int, value))
+        if frequency == "annual":
+            return year
         first: pd.Timestamp = pd.Timestamp(year=year, month=12 if is_end else 1, day=1)
         return first
+    if frequency == "annual":
+        if isinstance(value, str):
+            raise ValueError(f"{name} must be a year such as 2020 for annual data, not {value!r}")
+        raise TypeError(f"{name} must be a year such as 2020 for annual data, not {value!r}")
     if isinstance(value, str):
         match = _MONTH.match(value)
         if match is None:
-            raise ValueError(f"{name} must look like 'YYYY-MM' for monthly data, not {value!r}")
+            raise ValueError(
+                f"{name} must be a year (2020) or a month ('2020-07') for monthly data, "
+                f"not {value!r}"
+            )
         month: pd.Timestamp = pd.Timestamp(
             year=int(match.group(1)), month=int(match.group(2)), day=1
         )
         return month
-    raise TypeError(f"{name} must be 'YYYY-MM' or a year (int) for monthly data, not {value!r}")
+    raise TypeError(
+        f"{name} must be a year (2020), a month ('2020-07') or a date for monthly data, "
+        f"not {value!r}"
+    )
 
 
 def check_range(

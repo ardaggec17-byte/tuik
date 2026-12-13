@@ -52,8 +52,8 @@ def test_no_time_axis_rejects_range() -> None:
 
 
 def test_bad_range_before_download() -> None:
-    with pytest.raises(TypeError):
-        annual(start="2020-01")
+    with pytest.raises(ValueError):
+        annual(start="2020-01")  # a month for annual data
     assert CALLS == []
 
 
