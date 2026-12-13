@@ -70,6 +70,16 @@ def _client() -> NipClient:
     return _CLIENT
 
 
+def note_stale(key: str, retrieved_at: datetime) -> None:
+    """Report that cached data from ``retrieved_at`` is used because TÜİK was unreachable."""
+    date = retrieved_at.date().isoformat()
+    collected = _STALE.get()
+    if collected is None:
+        warn(_PREFIX + date, UserWarning)
+    elif (key, date) not in collected:
+        collected.append((key, date))
+
+
 def get_raw(
     key: str,
     download: Callable[[], str],
@@ -91,12 +101,7 @@ def get_raw(
     except TuikConnectionError:
         if entry is None:
             raise
-        date = entry.retrieved_at.date().isoformat()
-        collected = _STALE.get()
-        if collected is None:
-            warn(_PREFIX + date, UserWarning)
-        elif (key, date) not in collected:
-            collected.append((key, date))
+        note_stale(key, entry.retrieved_at)
         return entry.payload, entry.retrieved_at
     if validate is not None:
         validate(payload)

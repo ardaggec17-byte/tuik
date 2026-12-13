@@ -32,7 +32,7 @@ README_URL = "https://github.com/ardaggec17-byte/tuik#inflation-and-unemployment
 _ISSUES = ISSUES_HINT
 
 MISSING_KEY_MESSAGE = f"""\
-inflation() and unemployment() need your own free TÜİK API key in the {KEY_ENV} environment variable.
+tuik's SDMX tables (inflation(), unemployment() and tuik.get("DF_…")) need your own free TÜİK API key in the {KEY_ENV} environment variable.
 
 1. Create an account at https://veriportali.tuik.gov.tr and sign in.
 2. On the "Kullanıcı Bilgileri" (user details) page, verify your phone by SMS and generate an API key.

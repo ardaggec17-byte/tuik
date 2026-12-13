@@ -16,7 +16,8 @@ def _data_functions() -> dict[str, Any]:
     return {
         name: getattr(tuik, name)
         for name in tuik.__all__
-        if hasattr(getattr(tuik, name), "__tuik_entry__")
+        # sdmx_table is the loader behind every "DF_…" id, not a catalog dataset
+        if hasattr(getattr(tuik, name), "__tuik_entry__") and name != "sdmx_table"
     }
 
 

@@ -28,6 +28,7 @@ from tuik.names import baby_names, common_names, common_surnames
 from tuik.population import population, population_by_age
 from tuik.provinces import provinces
 from tuik.registry import get
+from tuik.sdmx_tables import sdmx_table
 from tuik.search import search
 from tuik.vital import births, deaths, divorces, marriages
 
@@ -74,4 +75,5 @@ __all__ = [  # noqa: RUF022 - order is part of the documented public API
     "get",
     "search",
     "education",
+    "sdmx_table",
 ]

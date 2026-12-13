@@ -39,6 +39,7 @@ def test_all_exact() -> None:
         "get",
         "search",
         "education",
+        "sdmx_table",
     ]
 
 
