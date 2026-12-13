@@ -56,7 +56,7 @@ include = ["src/tuik/**/*.py", "src/tuik/py.typed", "src/tuik/data/*.csv", "READ
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["src"]
+pythonpath = ["src", "."]
 markers = ["live: hits real TÜİK servers"]
 addopts = "-m 'not live'"
 
