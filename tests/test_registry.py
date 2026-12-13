@@ -9,6 +9,8 @@ import tuik
 from tuik import registry as reg
 from tuik.catalog import datasets
 
+pytestmark = pytest.mark.filterwarnings("ignore:tuik.dataset:FutureWarning")
+
 
 def _data_functions() -> dict[str, Any]:
     return {

@@ -11,6 +11,8 @@ from tuik import _cache, names
 from tuik._text import title_tr
 from tuik.errors import TuikDataWarning, TuikResponseError
 
+pytestmark = pytest.mark.filterwarnings("ignore:tuik.dataset:FutureWarning")
+
 _DIR = Path(__file__).parent / "fixtures" / "names"
 _URLS = {
     "/Home/IlYilBebekIsimForTable": "baby",

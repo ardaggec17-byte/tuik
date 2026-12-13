@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import difflib
+import warnings
 from collections.abc import Iterable
 from importlib import resources
 from io import StringIO
@@ -45,8 +46,15 @@ def datasets() -> pd.DataFrame:
     title), ``topic``, ``function`` (named ``tuik`` function that wraps it, else
     ``<NA>``), ``supported`` (whether :func:`dataset` can fetch it) and ``page``.
 
-    For new code, tuik.search() and tuik.get() are recommended.
+    Deprecated: use :func:`tuik.search` to list datasets and :func:`tuik.get` to
+    download them.
     """
+    warnings.warn(
+        "tuik.datasets() is deprecated and will be removed in a future version; "
+        "use tuik.search() to list datasets and tuik.get(id) to download them.",
+        FutureWarning,
+        stacklevel=2,
+    )
     out: pd.DataFrame = _catalog().copy()
     return out
 
@@ -65,11 +73,18 @@ def dataset(
     or a province name/plate code (or a list of them). ``year`` filters years.
     Datasets that need extra filters are not supported by ``dataset()``.
 
-    For new code, tuik.search() and tuik.get() are recommended.
+    Deprecated: use :func:`tuik.get` with an id from :func:`tuik.search`; it covers
+    these tables and more, with tidy English column names and checks.
 
     Value columns are nullable: ``Int64`` for counts, ``Float64`` for rates and
     ratios, and ``string`` for text; missing values are ``<NA>``.
     """
+    warnings.warn(
+        "tuik.dataset() is deprecated and will be removed in a future version; "
+        "use tuik.get(id) with an id from tuik.search() (tidy columns, more tables).",
+        FutureWarning,
+        stacklevel=3,
+    )
     if not isinstance(name, str):
         raise TypeError(f"dataset name must be a str, not {type(name).__name__}")
     cat = _catalog()

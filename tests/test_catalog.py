@@ -1,6 +1,8 @@
 import pandas as pd
 import pytest
 
+pytestmark = pytest.mark.filterwarnings("ignore:tuik.dataset:FutureWarning")
+
 import tuik
 from tuik import _nip
 from tuik._http import BASE
@@ -145,3 +147,15 @@ def test_unsupported_with_function_points_to_it(fake_nip, name, function) -> Non
     assert f"tuik.{function}()" in str(exc.value)
     assert "extra filters" not in str(exc.value)
     assert fake_nip.calls == []
+
+
+@pytest.mark.filterwarnings("default")
+def test_datasets_warns_and_points_to_search() -> None:
+    with pytest.warns(FutureWarning, match=r"tuik\.datasets\(\) is deprecated.*tuik\.search\(\)"):
+        tuik.datasets()
+
+
+@pytest.mark.filterwarnings("default")
+def test_dataset_warns_and_points_to_get(fake_nip) -> None:  # type: ignore[no-untyped-def]
+    with pytest.warns(FutureWarning, match=r"tuik\.dataset\(\) is deprecated.*tuik\.get\(id\)"):
+        tuik.dataset("CanliDogum")
