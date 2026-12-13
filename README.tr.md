@@ -2,16 +2,23 @@
 
 Türkçe | [English](https://github.com/ardaggec17-byte/tuik/blob/main/README.md)
 
-TÜİK (Türkiye İstatistik Kurumu) nüfus, göç, doğum, ölüm, isim, aylık enflasyon ve işsizlik ile ilgili veriler için resmi olmayan Python istemcisi.
+Türkiye'nin resmî istatistikleri, tek satır Python ile düzenli pandas tabloları olarak. `tuik`; nüfus, göç, doğum, ölüm, evlenme, isim, eğitim, konut, enflasyon ve işsizlik verilerini TÜİK'ten (Türkiye İstatistik Kurumu) indirir, kontrol eder ve İngilizce sütun adlarıyla temiz bir `DataFrame` döndürür; analize ya da Excel, Stata, SPSS'e kaydetmeye hazır.
 
-> Bu proje resmî değildir. TÜİK (Türkiye İstatistik Kurumu) ile ilgisi veya bağlantısı yoktur; TÜİK tarafından desteklenmemekte ya da onaylanmamaktadır.
+```python
+import tuik
+
+tuik.search("nüfus")  # veri setini bul
+df = tuik.get("population", province="all", start=2020)  # indir
+```
+
+> Bu proje resmî değildir. TÜİK ile ilgisi veya bağlantısı yoktur; TÜİK tarafından desteklenmemekte ya da onaylanmamaktadır.
 
 [![PyPI](https://img.shields.io/pypi/v/tuik)](https://pypi.org/project/tuik/)
 [![Python versions](https://img.shields.io/pypi/pyversions/tuik)](https://pypi.org/project/tuik/)
 [![CI](https://github.com/ardaggec17-byte/tuik/actions/workflows/ci.yml/badge.svg)](https://github.com/ardaggec17-byte/tuik/actions/workflows/ci.yml)
 [![Live service check](https://github.com/ardaggec17-byte/tuik/actions/workflows/live.yml/badge.svg)](https://github.com/ardaggec17-byte/tuik/actions/workflows/live.yml)
 
-![Net göç veren ilk 10 il, 2008-2025](https://raw.githubusercontent.com/ardaggec17-byte/tuik/main/examples/net_migration.png)
+![İllere göre net iç göç hızı](https://raw.githubusercontent.com/ardaggec17-byte/tuik/main/examples/net_migration_map.png)
 
 ## Kurulum
 
@@ -19,7 +26,16 @@ TÜİK (Türkiye İstatistik Kurumu) nüfus, göç, doğum, ölüm, isim, aylık
 pip install tuik
 ```
 
-Python 3.10 veya üstü gerekir. Veri ilk kullanımda TÜİK'ten indirilir; pakete hiçbir TÜİK istatistiği gömülü değildir.
+Python 3.10 veya üstü gerekir. Pakete hiçbir TÜİK istatistiği gömülü değildir: veri, ilk istediğinizde TÜİK'ten indirilir ve bilgisayarınızda önbelleğe alınır.
+
+İsteğe bağlı ekler, yalnızca onları gerektiren özellikler için:
+
+| Ek | Kurulum | Ne için |
+|---|---|---|
+| `excel` | `pip install "tuik[excel]"` | `save="dosya.xlsx"` |
+| `spss` | `pip install "tuik[spss]"` | `save="dosya.sav"` (`.csv` ve `.dta` için ek paket gerekmez) |
+| `parquet` | `pip install "tuik[parquet]"` | `save="dosya.parquet"` |
+| `geo` | `pip install "tuik[geo]"` | `tuik.province_shapes()` (haritalar) |
 
 ## Hızlı başlangıç
 

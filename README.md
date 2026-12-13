@@ -2,16 +2,23 @@
 
 [Türkçe](https://github.com/ardaggec17-byte/tuik/blob/main/README.tr.md) | English
 
-Unofficial Python client for TÜİK (Turkish Statistical Institute) population, migration, births, deaths, names, monthly inflation and unemployment, and related data.
+Turkish official statistics as tidy pandas tables, in one line of Python. `tuik` downloads population, migration, births, deaths, marriages, names, education, housing, inflation and unemployment data from TÜİK (Turkish Statistical Institute), checks it, and returns a clean `DataFrame` with English column names, ready to analyse or save to Excel, Stata or SPSS.
 
-> This is an unofficial project. It is not affiliated with, endorsed by, or connected to TÜİK (Turkish Statistical Institute).
+```python
+import tuik
+
+tuik.search("nüfus")  # find a dataset
+df = tuik.get("population", province="all", start=2020)  # download it
+```
+
+> This is an unofficial project. It is not affiliated with, endorsed by, or connected to TÜİK.
 
 [![PyPI](https://img.shields.io/pypi/v/tuik)](https://pypi.org/project/tuik/)
 [![Python versions](https://img.shields.io/pypi/pyversions/tuik)](https://pypi.org/project/tuik/)
 [![CI](https://github.com/ardaggec17-byte/tuik/actions/workflows/ci.yml/badge.svg)](https://github.com/ardaggec17-byte/tuik/actions/workflows/ci.yml)
 [![Live service check](https://github.com/ardaggec17-byte/tuik/actions/workflows/live.yml/badge.svg)](https://github.com/ardaggec17-byte/tuik/actions/workflows/live.yml)
 
-![Top 10 provinces by net out-migration, 2008-2025](https://raw.githubusercontent.com/ardaggec17-byte/tuik/main/examples/net_migration.png)
+![Net internal migration rate by province](https://raw.githubusercontent.com/ardaggec17-byte/tuik/main/examples/net_migration_map.png)
 
 ## Install
 
@@ -19,7 +26,16 @@ Unofficial Python client for TÜİK (Turkish Statistical Institute) population, 
 pip install tuik
 ```
 
-Requires Python 3.10 or newer. Data is downloaded from TÜİK on first use; no TÜİK statistics are bundled with the package.
+Python 3.10 or newer. No TÜİK statistics are bundled: data is downloaded from TÜİK the first time you ask for it and cached on your computer.
+
+Optional extras, only for the features that need them:
+
+| Extra | Install | Needed for |
+|---|---|---|
+| `excel` | `pip install "tuik[excel]"` | `save="file.xlsx"` |
+| `spss` | `pip install "tuik[spss]"` | `save="file.sav"` (`.csv` and `.dta` need nothing extra) |
+| `parquet` | `pip install "tuik[parquet]"` | `save="file.parquet"` |
+| `geo` | `pip install "tuik[geo]"` | `tuik.province_shapes()` (maps) |
 
 ## Quick start
 
