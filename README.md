@@ -196,28 +196,29 @@ tuik.get("deaths", province=["Ankara", "İzmir"], start=2023)
 
 These four have no breakdown columns: one row per year and place. The charts are drawn by `examples/population_pyramid.py` and `examples/births_deaths.py`.
 
-## Usage
+### Migration
 
-### `tuik.migration()`
-
-Province-to-province internal migration, one row per origin/destination pair per year (2008 onwards).
+![Top 10 provinces by net out-migration](https://raw.githubusercontent.com/ardaggec17-byte/tuik/main/examples/net_migration.png)
 
 ```python
-import tuik
-
-tuik.migration(year=2024, origin="Adana").head()
+tuik.get("migration", origin="Adana", start=2024)
 ```
 
-```
-   year  origin_code origin  destination_code     destination  migrants
-0  2024            1  Adana                 2        Adıyaman       755
-1  2024            1  Adana                 3  Afyonkarahisar       252
-2  2024            1  Adana                 4            Ağrı       137
-3  2024            1  Adana                 5          Amasya       122
-4  2024            1  Adana                 6          Ankara      3684
-```
+| id | What you get | Breakdown columns | Years |
+|---|---|---|---|
+| `migration` | `migrants` between two provinces | `origin_code`, `origin`, `destination_code`, `destination` | 2008 – 2025 |
+| `migration_summary` | `inflow`, `outflow`, `net`, `net_migration_rate` (per 1,000) | — | 2008 – 2025, provinces too |
+| `migration_reasons` | `count` | `direction` (`in`, `out`), `reason` | 2018 – 2025, provinces too |
+| `migration_reasons_by_education` | `count` | `education`, `reason` | 2018 – 2024, Türkiye only |
+| `migration_reasons_by_age` | `total`, `male`, `female` | `age_group`, `reason` | 2018 – 2024, Türkiye only |
+| `international_migration` | `inflow`, `outflow`, each also by sex | — | 2016 – 2024, provinces too |
+| `international_migration_by_country` | `total`, `male`, `female` | `direction` (`in`, `out`), `citizenship` | 2016 – 2024, Türkiye only |
 
-Use `format="matrix"` with a single `year` for an 81 x 81 origin-by-destination matrix.
+- `migration` filters: `origin=` and `destination=` (names, plate codes or lists). `format="matrix"` with a single `year=` gives an 81 × 81 origin-by-destination table.
+- `reason` values: `total`, `job_transfer`, `new_job`, `education`, `family`, `better_housing`, `family_dependent`, `return`, `health_care`, `home_purchase`, `retirement`, `other`, `unknown`.
+- In `migration_summary` the Türkiye row has `inflow = outflow` and `net = 0`: inside Türkiye, everyone who leaves a province arrives in another one.
+
+## Usage
 
 ### `tuik.provinces()`
 

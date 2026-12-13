@@ -196,28 +196,29 @@ tuik.get("deaths", province=["Ankara", "İzmir"], start=2023)
 
 Bu dördünde kırılım sütunu yoktur: her yıl ve yer için bir satır. Grafikler `examples/population_pyramid.py` ve `examples/births_deaths.py` ile çizilir.
 
-## Kullanım
+### Göç
 
-### `tuik.migration()`
-
-İller arası göç: her yıl için her çıkış/varış il çifti başına bir satır (2008'den itibaren).
+![Net göç veren ilk 10 il](https://raw.githubusercontent.com/ardaggec17-byte/tuik/main/examples/net_migration.png)
 
 ```python
-import tuik
-
-tuik.migration(year=2024, origin="Adana").head()
+tuik.get("migration", origin="Adana", start=2024)
 ```
 
-```
-   year  origin_code origin  destination_code     destination  migrants
-0  2024            1  Adana                 2        Adıyaman       755
-1  2024            1  Adana                 3  Afyonkarahisar       252
-2  2024            1  Adana                 4            Ağrı       137
-3  2024            1  Adana                 5          Amasya       122
-4  2024            1  Adana                 6          Ankara      3684
-```
+| Kimlik | Ne verir | Kırılım sütunları | Yıllar |
+|---|---|---|---|
+| `migration` | iki il arasında göç edenler: `migrants` | `origin_code`, `origin`, `destination_code`, `destination` | 2008 – 2025 |
+| `migration_summary` | `inflow`, `outflow`, `net`, `net_migration_rate` (binde) | — | 2008 – 2025, iller de |
+| `migration_reasons` | `count` | `direction` (`in`, `out`), `reason` | 2018 – 2025, iller de |
+| `migration_reasons_by_education` | `count` | `education`, `reason` | 2018 – 2024, yalnızca Türkiye |
+| `migration_reasons_by_age` | `total`, `male`, `female` | `age_group`, `reason` | 2018 – 2024, yalnızca Türkiye |
+| `international_migration` | `inflow`, `outflow`, ikisi de cinsiyete göre | — | 2016 – 2024, iller de |
+| `international_migration_by_country` | `total`, `male`, `female` | `direction` (`in`, `out`), `citizenship` | 2016 – 2024, yalnızca Türkiye |
 
-Tek bir `year` ile birlikte `format="matrix"` kullanırsanız 81 x 81 çıkış-varış matrisi elde edersiniz.
+- `migration` filtreleri: `origin=` ve `destination=` (il adı, plaka kodu ya da liste). Tek bir `year=` ile `format="matrix"`, 81 × 81 bir çıkış-varış tablosu verir.
+- `reason` değerleri: `total`, `job_transfer`, `new_job`, `education`, `family`, `better_housing`, `family_dependent`, `return`, `health_care`, `home_purchase`, `retirement`, `other`, `unknown`.
+- `migration_summary`'de Türkiye satırında `inflow = outflow` ve `net = 0` olur: Türkiye içinde bir ilden ayrılan herkes başka bir ile varır.
+
+## Kullanım
 
 ### `tuik.provinces()`
 
