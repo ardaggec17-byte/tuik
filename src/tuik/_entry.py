@@ -76,8 +76,9 @@ def data_function(
                 except OSError as exc:
                     # keep the downloaded table; the usual cause is a file open in Excel
                     warnings.warn(
-                        f"Dosya yazılamadı ({type(exc).__name__}: {exc.strerror or exc}); "
-                        f"Excel'de açık olabilir. Tablo yine döndürüldü: {plan.path}",
+                        f"{plan.path} could not be written ({type(exc).__name__}: "
+                        f"{exc.strerror or exc}); it may be open in Excel. Close it and call "
+                        f"again with save=; the table is still returned.",
                         UserWarning,
                         stacklevel=2,
                     )

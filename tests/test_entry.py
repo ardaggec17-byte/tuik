@@ -117,6 +117,6 @@ def test_unwritable_file_still_returns_table(
         raise PermissionError(13, "Permission denied", str(plan.path))
 
     monkeypatch.setattr("tuik._save.write", locked)
-    with pytest.warns(UserWarning, match="yazılamadı"):
+    with pytest.warns(UserWarning, match="could not be written.*open in Excel"):
         df = annual(start=2020, save=tmp_path / "x.csv")
     assert df["year"].tolist() == [2020, 2021, 2022, 2023, 2024]

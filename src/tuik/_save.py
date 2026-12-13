@@ -108,6 +108,6 @@ def write(df: pd.DataFrame, plan: SavePlan) -> None:
         df.to_parquet(path, index=False)
     else:
         df.to_file(path, driver=_GEO_DRIVERS[ext])  # type: ignore[operator]
-    print(f"{'Üzerine yazıldı' if existed else 'Kaydedildi'}: {path}")
+    print(f"{'Overwritten' if existed else 'Saved'}: {path}")
     if source is not None and ext != ".xlsx":
-        print(f"Kaynak: {source[-1][1].splitlines()[0]}")
+        print(f"Source: {source[-1][1].splitlines()[0]}")

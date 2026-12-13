@@ -32,15 +32,15 @@ def test_ranking_exact_id_first() -> None:
 def test_typo_redirect_message(capsys: pytest.CaptureFixture[str]) -> None:
     tuik.search("isizlk")
     out = capsys.readouterr().out.splitlines()
-    assert out[0] == '"isizlk" için sonuç yok, en yakın eşleşme "işsizlik" gösteriliyor:'
+    assert out[0] == 'No results for "isizlk"; showing the closest match "işsizlik":'
     assert any('tuik.get("unemployment"' in line for line in out)
 
 
 def test_not_found_message(capsys: pytest.CaptureFixture[str]) -> None:
     assert tuik.search("zzqqxx") is None
     assert capsys.readouterr().out.strip() == (
-        '"zzqqxx" için sonuç bulunamadı. Aradığınız veri katalogda yoksa istek açabilirsiniz: '
-        "https://github.com/ardaggec17-byte/tuik/issues"
+        'No results for "zzqqxx". If the data you need is not in the catalog, you can ask '
+        "for it at https://github.com/ardaggec17-byte/tuik/issues"
     )
 
 
@@ -53,25 +53,27 @@ def test_not_found_as_frame_empty() -> None:
 def test_listing_format(capsys: pytest.CaptureFixture[str]) -> None:
     tuik.search("enflasyon")
     lines = capsys.readouterr().out.splitlines()
-    assert lines[0] == "1 sonuç:"
+    assert lines[0] == "1 result:"
     assert lines[1] == ""
-    assert lines[2] == "1. Aylık enflasyon (TÜFE) (aylık, Türkiye), 2005-01 – 2026-11"
+    assert lines[2] == (
+        "1. Monthly inflation (CPI) / Aylık enflasyon (TÜFE) (monthly, Türkiye), 2005-01 – 2026-11"
+    )
     assert lines[3] == '   tuik.get("inflation", start="2025-01", end="2026-11")'
 
 
 def test_timeless_and_both_levels(capsys: pytest.CaptureFixture[str]) -> None:
     tuik.search("plaka kodu")
     out = capsys.readouterr().out
-    assert "İl listesi (plaka kodu, ad) (zaman serisi değil, il düzeyi)\n" in out
+    assert "/ İl listesi (plaka kodu, ad) (not a time series, provinces)\n" in out
     tuik.search("boşanma")
-    assert "Boşanma (yıllık, Türkiye ve il düzeyi), 2001 – 2025" in capsys.readouterr().out
+    assert "/ Boşanma (annual, Türkiye and provinces), 2001 – 2025" in capsys.readouterr().out
 
 
 def test_empty_lists_all_topics(capsys: pytest.CaptureFixture[str]) -> None:
     tuik.search()
     out = capsys.readouterr().out
     for topic in reg.registry()["topic_tr"].unique():
-        assert f"## {topic}" in out
+        assert f"/ {topic}\n" in out
     for example in reg.registry()["example"]:
         assert example in out
 
@@ -85,7 +87,7 @@ def test_as_frame_returns_rows_and_prints_nothing(capsys: pytest.CaptureFixture[
 
 def test_default_returns_none(capsys: pytest.CaptureFixture[str]) -> None:
     assert tuik.search("göç") is None
-    assert "sonuç:" in capsys.readouterr().out
+    assert "results:" in capsys.readouterr().out
 
 
 def test_every_row_findable_by_own_title() -> None:
@@ -117,7 +119,9 @@ def test_everyday_phrasings_find_dataset(text: str, expected: str) -> None:
 
 def test_province_name_hint(capsys: pytest.CaptureFixture[str]) -> None:
     tuik.search("Ankara nüfusu")
-    assert 'province="Ankara"' in capsys.readouterr().out
+    out = capsys.readouterr().out
+    assert 'For Ankara only, add province="Ankara"' in out
+    assert 'tuik.get("population", province="Ankara")' in out
 
 
 def test_exact_queries_unchanged() -> None:

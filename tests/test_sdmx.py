@@ -327,3 +327,17 @@ def test_token_never_has_access_token_raises(rsps, clock) -> None:
     with pytest.raises(TuikConnectionError, match="access_token"):
         _client().fetch_data("DF_X")
     assert len(_data_gets(rsps)) == 0
+
+
+def test_404_message_explains_missing_dataflow(rsps, clock) -> None:
+    _token(rsps)
+    rsps.get(DATA_URL, status=404, body="")
+    with pytest.raises(TuikResponseError, match="version.*no data"):
+        _client().fetch_data("DF_X")
+
+
+def test_response_error_suggests_remedy(rsps, clock) -> None:
+    _token(rsps)
+    rsps.get(DATA_URL, status=418, body="")
+    with pytest.raises(TuikResponseError, match="pip install -U tuik"):
+        _client().fetch_data("DF_X")

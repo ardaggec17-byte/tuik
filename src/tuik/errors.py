@@ -10,6 +10,13 @@ __all__ = [
 ]
 
 
+ISSUES_HINT = (
+    "TÜİK may have changed this service or be briefly down. Try again later and update "
+    "with `pip install -U tuik` (a fix may already be out); if it keeps happening, open "
+    "an issue at https://github.com/ardaggec17-byte/tuik/issues"
+)
+
+
 class TuikError(Exception):
     """Base class for all errors raised by tuik."""
 

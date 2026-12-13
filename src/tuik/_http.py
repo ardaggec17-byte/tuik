@@ -9,7 +9,7 @@ import requests
 from tqdm import tqdm
 
 from tuik._version import __version__
-from tuik.errors import TuikConnectionError, TuikResponseError
+from tuik.errors import ISSUES_HINT, TuikConnectionError, TuikResponseError
 
 BASE = "https://nip.tuik.gov.tr"
 MIGRATION_PAGE = BASE + "/?value=IllerArasiGoc"
@@ -19,7 +19,7 @@ YEARS_URL = BASE + "/Home/GetYears"
 PAGE_SIZE = 10000
 TIMEOUT = (10, 180)
 USER_AGENT = f"tuik-python/{__version__} (+https://github.com/ardaggec17-byte/tuik)"
-_ISSUES = "TÜİK may have changed this service; please open an issue at https://github.com/ardaggec17-byte/tuik/issues"
+_ISSUES = ISSUES_HINT
 
 
 def _bad(url: str, problem: str) -> TuikResponseError:

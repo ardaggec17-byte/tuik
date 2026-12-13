@@ -13,11 +13,23 @@ from tuik.registry import registry
 
 ISSUES_URL = "https://github.com/ardaggec17-byte/tuik/issues"
 _COLUMNS = ["id", "title_tr", "frequency", "levels", "coverage", "example"]
-_FREQUENCY = {"annual": "yıllık", "monthly": "aylık", "": "zaman serisi değil"}
+_FREQUENCY = {"annual": "annual", "monthly": "monthly", "": "not a time series"}
 _LEVELS = {
     "country": "Türkiye",
-    "province": "il düzeyi",
-    "country;province": "Türkiye ve il düzeyi",
+    "province": "provinces",
+    "country;province": "Türkiye and provinces",
+}
+_TOPICS_EN = {
+    "Nüfus": "Population",
+    "Hanehalkı": "Households",
+    "Doğum, ölüm, evlenme, boşanma": "Births, deaths, marriages, divorces",
+    "Göç": "Migration",
+    "İsimler": "Names",
+    "Fiyatlar": "Prices",
+    "İşgücü": "Labour",
+    "Coğrafya": "Geography",
+    "Eğitim": "Education",
+    "Konut": "Housing",
 }
 _WORD = re.compile(r"\w+")
 # words that describe how, not what: they must not make a query come back empty
@@ -125,7 +137,8 @@ def _closest(text: str, table: pd.DataFrame) -> str | None:
 
 
 def _entry(i: int, row: pd.Series) -> str:
-    head = f"{i}. {row['title_tr']} ({_FREQUENCY[row['frequency']]}, {_LEVELS[row['levels']]})"
+    title = f"{row['title_en']} / {row['title_tr']}"
+    head = f"{i}. {title} ({_FREQUENCY[row['frequency']]}, {_LEVELS[row['levels']]})"
     if row["coverage"]:
         head += f", {row['coverage']}"
     return f"{head}\n   {row['example']}\n"
@@ -148,7 +161,7 @@ def search(text: str = "", *, as_frame: bool = False) -> pd.DataFrame | None:
     if not text.strip():
         found = table
         for topic in dict.fromkeys(table["topic_tr"]):
-            lines.append(f"## {topic}\n")
+            lines.append(f"## {_TOPICS_EN.get(topic, topic)} / {topic}\n")
             for i, (_, row) in enumerate(table[table["topic_tr"] == topic].iterrows(), 1):
                 lines.append(_entry(i, row))
     else:
@@ -163,22 +176,22 @@ def search(text: str = "", *, as_frame: bool = False) -> pd.DataFrame | None:
                     close = " ".join(fixed)
             if close is not None and not _rank(table, close).empty:
                 found = _rank(table, close)
-                lines.append(f'"{text}" için sonuç yok, en yakın eşleşme "{close}" gösteriliyor:')
+                lines.append(f'No results for "{text}"; showing the closest match "{close}":')
         if found.empty:
             found = _rank(table, text, partial=True)
         if found.empty:
             lines.append(
-                f'"{text}" için sonuç bulunamadı. Aradığınız veri katalogda yoksa '
-                f"istek açabilirsiniz: {ISSUES_URL}"
+                f'No results for "{text}". If the data you need is not in the catalog, '
+                f"you can ask for it at {ISSUES_URL}"
             )
         else:
-            lines.append(f"{len(found)} sonuç:\n")
+            lines.append(f"{len(found)} result{'' if len(found) == 1 else 's'}:\n")
             lines.extend(_entry(i, row) for i, (_, row) in enumerate(found.iterrows(), 1))
             _, province = _tokens(text)
             if province is not None:
                 lines.append(
-                    f'Yalnızca {province} için il düzeyindeki verilerde province="{province}" '
-                    f'ekleyin, ör. tuik.get("{found.iloc[0]["id"]}", province="{province}")'
+                    f'For {province} only, add province="{province}" to datasets with a '
+                    f'province level, e.g. tuik.get("{found.iloc[0]["id"]}", province="{province}")'
                 )
     if as_frame:
         out: pd.DataFrame = found[_COLUMNS].reset_index(drop=True)

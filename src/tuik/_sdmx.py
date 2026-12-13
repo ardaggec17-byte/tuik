@@ -18,7 +18,7 @@ import pandas as pd
 import requests
 
 from tuik._http import TIMEOUT, USER_AGENT
-from tuik.errors import TuikAuthError, TuikConnectionError, TuikResponseError
+from tuik.errors import ISSUES_HINT, TuikAuthError, TuikConnectionError, TuikResponseError
 
 TOKEN_URL = "https://giris.tuik.gov.tr/realms/web/protocol/openid-connect/token"
 DATA_BASE = "https://nsiws.tuik.gov.tr/rest/data"
@@ -27,7 +27,7 @@ KEY_ENV = "TUIK_API_KEY"
 MIN_INTERVAL = 12.5
 _RENEW_MARGIN = 30.0
 README_URL = "https://github.com/ardaggec17-byte/tuik#inflation-and-unemployment-v05"
-_ISSUES = "TÜİK may have changed this service; please open an issue at https://github.com/ardaggec17-byte/tuik/issues"
+_ISSUES = ISSUES_HINT
 
 MISSING_KEY_MESSAGE = f"""\
 inflation() and unemployment() need your own free TÜİK API key in the {KEY_ENV} environment variable.
@@ -192,6 +192,11 @@ class SdmxClient:
                 last = f"HTTP {resp.status_code}"
                 attempt += 1
                 continue
+            if resp.status_code == 404:
+                raise TuikResponseError(
+                    f"HTTP 404 from {url}: TÜİK has no such dataflow or version, or has "
+                    f"published no data for it. Check the dataflow id and version. {_ISSUES}"
+                )
             if resp.status_code >= 400:
                 raise TuikResponseError(f"HTTP {resp.status_code} from {url}. {_ISSUES}")
             return body

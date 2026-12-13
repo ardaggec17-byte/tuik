@@ -126,10 +126,10 @@ def test_saved_and_overwrite_messages(tmp_path: Path, capsys: pytest.CaptureFixt
     path = tmp_path / "a.csv"
     _save(_frame(), path)
     out = capsys.readouterr().out
-    assert f"Kaydedildi: {path.resolve()}" in out
-    assert "Kaynak: TÜİK – Test." in out
+    assert f"Saved: {path.resolve()}" in out
+    assert "Source: TÜİK – Test." in out
     _save(_frame(), path)
-    assert f"Üzerine yazıldı: {path.resolve()}" in capsys.readouterr().out
+    assert f"Overwritten: {path.resolve()}" in capsys.readouterr().out
 
 
 def test_relative_path_prints_absolute(
@@ -137,7 +137,7 @@ def test_relative_path_prints_absolute(
 ) -> None:
     monkeypatch.chdir(tmp_path)
     _save(_frame(), Path("rel.csv"))
-    assert f"Kaydedildi: {(tmp_path / 'rel.csv').resolve()}" in capsys.readouterr().out
+    assert f"Saved: {(tmp_path / 'rel.csv').resolve()}" in capsys.readouterr().out
 
 
 def test_frame_without_source_still_saves(
@@ -147,7 +147,7 @@ def test_frame_without_source_still_saves(
     df.attrs = {}
     _save(df, tmp_path / "a.csv")
     out = capsys.readouterr().out
-    assert "Kaydedildi" in out
+    assert "Saved" in out
     assert "Kaynak" not in out
 
 
