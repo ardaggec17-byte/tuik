@@ -2,7 +2,7 @@
 
 [Türkçe](https://github.com/ardaggec17-byte/tuik/blob/main/README.tr.md) | English
 
-Turkish official statistics as tidy pandas tables, in one line of Python. `tuik` downloads population, migration, births, deaths, marriages, names, education, housing, inflation and unemployment data from TÜİK (Turkish Statistical Institute), checks it, and returns a clean `DataFrame` with English column names, ready to analyse or save to Excel, Stata or SPSS.
+Turkish official statistics as tidy pandas tables, in one line of Python. `tuik` downloads population, migration, births, deaths, marriages, names, education, housing, inflation and unemployment data from TÜİK (Turkish Statistical Institute), plus any of the 539 tables of its SDMX service, checks it, and returns a clean `DataFrame` with English column names, ready to analyse or save to Excel, Stata or SPSS.
 
 ```python
 import tuik
@@ -11,7 +11,7 @@ tuik.search("nüfus")  # find a dataset
 df = tuik.get("population", province="all", start=2020)  # download it
 ```
 
-**Contents:** [Install](#install) · [Quick start](#quick-start) · [Datasets](#datasets) · [Options](#options-for-every-dataset) · [Datasets by topic](#datasets-by-topic) · [API key](#api-key) · [Tips](#tips) · [Citing](#citing)
+**Contents:** [Install](#install) · [Quick start](#quick-start) · [Datasets](#datasets) · [Options](#options-for-every-dataset) · [Datasets by topic](#datasets-by-topic) · [SDMX tables](#sdmx-tables) · [API key](#api-key) · [Tips](#tips) · [Citing](#citing)
 
 > This is an unofficial project. It is not affiliated with, endorsed by, or connected to TÜİK.
 
@@ -281,9 +281,32 @@ tuik.province_shapes().merge(tuik.get("migration_summary", province="all", start
 - The boundary file is downloaded from TÜİK's geographic portal (cip.tuik.gov.tr) on first use and cached; it is not bundled. Only today's 81 provinces have boundaries.
 - Province arguments everywhere also accept common short and old names: Afyon, Antep, Urfa, Maraş, K.Maraş, İçel and Elaziz.
 
+## SDMX tables
+
+Beyond the datasets above, `tuik` reaches all 539 tables of TÜİK's SDMX service (prices, labour, national accounts, industry, trade, agriculture, traffic, environment and more). Their ids start with `DF_`; `search()` lists them after the catalog datasets, and they need a free [API key](#api-key).
+
+```python
+tuik.search("trafik kaza")  # ids such as DF_TRAFIK_KAZA_HAFTANIN_GUNLERI_OLU_YARALI_V1
+df = tuik.get("DF_TRAFIK_KAZA_HAFTANIN_GUNLERI_OLU_YARALI_V1", start=2025)
+```
+
+| period | kaza_olum_durum | gun | trafik_kaza_gosterge | is_total | value |
+|---|---|---|---|---|---|
+| 2025 | Kaza Yerinde | Pazartesi | Ölü Sayısı | False | 360 |
+| 2025 | Kaza Yerinde | Salı | Ölü Sayısı | False | 319 |
+| … | | | | | |
+| 2025 | Kaza Yerinde | Toplam | Ölü Sayısı | True | 2541 |
+
+- One row per observation: `period` (as TÜİK publishes it: `2025`, `2025-03`, `2025-Q1`), `date` (first day of the period), then a label column and a `_code` column for every breakdown, `is_total`, `value` and `status`.
+- Column names come from TÜİK's Turkish concept names (`gun` = day, `cinsiyet` = sex); labels stay in Turkish as published.
+- `is_total` is `True` for a row that sums other rows of the table (a "Toplam" category, a parent code such as an age group with its sub-groups, or Türkiye next to its regions). `df[~df["is_total"]]` keeps only the most detailed rows, so nothing is counted twice.
+- Breakdowns with a single value in the whole table are not columns; they are in `df.attrs["constant"]`.
+- `start`, `end`, `save` and `refresh` work as for every dataset (`start="2024-04"`, not `"2024-Q2"`). The table is cached for 7 days.
+- Nothing is bundled or hosted: each table is downloaded from TÜİK with your own key. A few tables are over 100 MB and take a few minutes; a warning says so first. Ten tables listed by TÜİK have no data yet; `search()` marks them and `get()` says so without downloading.
+
 ## API key
 
-`inflation` and `unemployment` come from TÜİK's official SDMX web service, which needs a free personal API key. Every other dataset works without one.
+`inflation`, `unemployment` and the `DF_` tables come from TÜİK's official SDMX web service, which needs a free personal API key. Every other dataset works without one.
 
 1. Create an account at [veriportali.tuik.gov.tr](https://veriportali.tuik.gov.tr) and sign in.
 2. On the "Kullanıcı Bilgileri" (user details) page, verify your phone by SMS and generate an API key. Without a Turkish phone number, write to info@tuik.gov.tr to request access.

@@ -3,6 +3,17 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+- `tuik.get("DF_…")` and `tuik.sdmx_table(id)`: any of the 539 tables of TÜİK's SDMX service as a tidy long table (`period`, `date`, a Turkish label and a `_code` column per breakdown, `is_total`, `value`, `status`), with `start`/`end`/`save`/`refresh` like every dataset. Needs `TUIK_API_KEY`; cached for 7 days as compressed CSV; nothing is bundled or hosted.
+- `is_total` marks rows that are totals of other rows (`_T` codes, parent codes whose children are present, Türkiye next to its regions), so `df[~df["is_total"]]` keeps only the most detailed rows.
+- `tuik.search()` also lists matching SDMX tables after the catalog datasets, and the empty search lists the SDMX topics with their table counts; `as_frame=True` gains a `source` column (`"catalog"` or `"sdmx"`).
+- `scripts/build_sdmx_catalog.py` rebuilds the bundled SDMX table list (`sdmx_catalog.csv`, metadata only).
+
+### Changed
+- The missing-key message names the SDMX tables too, and key-related messages link to the README's "API key" section.
+
 ## [0.6.0] - 2026-12-13
 
 ### Added

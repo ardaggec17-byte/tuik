@@ -2,7 +2,7 @@
 
 Türkçe | [English](https://github.com/ardaggec17-byte/tuik/blob/main/README.md)
 
-Türkiye'nin resmî istatistikleri, tek satır Python ile düzenli pandas tabloları olarak. `tuik`; nüfus, göç, doğum, ölüm, evlenme, isim, eğitim, konut, enflasyon ve işsizlik verilerini TÜİK'ten (Türkiye İstatistik Kurumu) indirir, kontrol eder ve İngilizce sütun adlarıyla temiz bir `DataFrame` döndürür; analize ya da Excel, Stata, SPSS'e kaydetmeye hazır.
+Türkiye'nin resmî istatistikleri, tek satır Python ile düzenli pandas tabloları olarak. `tuik`; nüfus, göç, doğum, ölüm, evlenme, isim, eğitim, konut, enflasyon ve işsizlik verilerini, ayrıca SDMX servisindeki 539 tablodan herhangi birini TÜİK'ten (Türkiye İstatistik Kurumu) indirir, kontrol eder ve İngilizce sütun adlarıyla temiz bir `DataFrame` döndürür; analize ya da Excel, Stata, SPSS'e kaydetmeye hazır.
 
 ```python
 import tuik
@@ -11,7 +11,7 @@ tuik.search("nüfus")  # veri setini bul
 df = tuik.get("population", province="all", start=2020)  # indir
 ```
 
-**İçindekiler:** [Kurulum](#kurulum) · [Hızlı başlangıç](#hızlı-başlangıç) · [Veri setleri](#veri-setleri) · [Ortak argümanlar](#bütün-veri-setlerinde-ortak-argümanlar) · [Konulara göre](#konulara-göre-veri-setleri) · [API anahtarı](#api-anahtarı) · [Kullanım notları](#kullanım-notları) · [Atıf](#atıf)
+**İçindekiler:** [Kurulum](#kurulum) · [Hızlı başlangıç](#hızlı-başlangıç) · [Veri setleri](#veri-setleri) · [Ortak argümanlar](#bütün-veri-setlerinde-ortak-argümanlar) · [Konulara göre](#konulara-göre-veri-setleri) · [SDMX tabloları](#sdmx-tabloları) · [API anahtarı](#api-anahtarı) · [Kullanım notları](#kullanım-notları) · [Atıf](#atıf)
 
 > Bu proje resmî değildir. TÜİK ile ilgisi veya bağlantısı yoktur; TÜİK tarafından desteklenmemekte ya da onaylanmamaktadır.
 
@@ -281,9 +281,32 @@ tuik.province_shapes().merge(tuik.get("migration_summary", province="all", start
 - Sınır dosyası ilk kullanımda TÜİK'in coğrafi portalından (cip.tuik.gov.tr) indirilir ve önbelleğe alınır; pakete gömülü değildir. Yalnızca bugünkü 81 ilin sınırları vardır.
 - İl argümanları her yerde yaygın kısa ve eski adları da tanır: Afyon, Antep, Urfa, Maraş, K.Maraş, İçel ve Elaziz.
 
+## SDMX tabloları
+
+Yukarıdaki veri setlerinin ötesinde `tuik`, TÜİK'in SDMX servisindeki 539 tablonun hepsine ulaşır (fiyatlar, işgücü, ulusal hesaplar, sanayi, dış ticaret, tarım, trafik, çevre ve daha fazlası). Kimlikleri `DF_` ile başlar; `search()` bunları katalog veri setlerinden sonra listeler ve ücretsiz bir [API anahtarı](#api-anahtarı) gerekir.
+
+```python
+tuik.search("trafik kaza")  # DF_TRAFIK_KAZA_HAFTANIN_GUNLERI_OLU_YARALI_V1 gibi kimlikler
+df = tuik.get("DF_TRAFIK_KAZA_HAFTANIN_GUNLERI_OLU_YARALI_V1", start=2025)
+```
+
+| period | kaza_olum_durum | gun | trafik_kaza_gosterge | is_total | value |
+|---|---|---|---|---|---|
+| 2025 | Kaza Yerinde | Pazartesi | Ölü Sayısı | False | 360 |
+| 2025 | Kaza Yerinde | Salı | Ölü Sayısı | False | 319 |
+| … | | | | | |
+| 2025 | Kaza Yerinde | Toplam | Ölü Sayısı | True | 2541 |
+
+- Gözlem başına bir satır: `period` (TÜİK'in yayımladığı gibi: `2025`, `2025-03`, `2025-Q1`), `date` (dönemin ilk günü), sonra her kırılım için bir etiket ve bir `_code` sütunu, `is_total`, `value` ve `status`.
+- Sütun adları TÜİK'in Türkçe kavram adlarından gelir (`gun`, `cinsiyet`); etiketler yayımlandığı gibi Türkçe kalır.
+- `is_total`, tablodaki başka satırların toplamı olan satırda `True` olur ("Toplam" kategorisi, alt grupları da bulunan bir yaş grubu gibi üst kodlar ya da bölgelerinin yanında Türkiye). `df[~df["is_total"]]` yalnızca en ayrıntılı satırları bırakır; hiçbir şey iki kez sayılmaz.
+- Bütün tabloda tek değeri olan kırılımlar sütun olmaz; `df.attrs["constant"]` içindedir.
+- `start`, `end`, `save` ve `refresh` her veri setindeki gibi çalışır (`"2024-Q2"` değil, `start="2024-04"`). Tablo 7 gün önbellekte tutulur.
+- Pakette ya da bir sunucuda hiçbir veri tutulmaz: her tablo sizin anahtarınızla TÜİK'ten indirilir. Birkaç tablo 100 MB'ı aşar ve birkaç dakika sürer; önce bir uyarı bunu söyler. TÜİK'in listelediği on tabloda henüz veri yok; `search()` bunları işaretler, `get()` indirmeden bunu söyler.
+
 ## API anahtarı
 
-`inflation` ve `unemployment` TÜİK'in resmî SDMX web servisinden gelir; bu servis ücretsiz, kişisel bir API anahtarı ister. Diğer bütün veri setleri anahtarsız çalışır.
+`inflation`, `unemployment` ve `DF_` tabloları TÜİK'in resmî SDMX web servisinden gelir; bu servis ücretsiz, kişisel bir API anahtarı ister. Diğer bütün veri setleri anahtarsız çalışır.
 
 1. [veriportali.tuik.gov.tr](https://veriportali.tuik.gov.tr) adresinde hesap açın ve giriş yapın.
 2. "Kullanıcı Bilgileri" sayfasında telefonunuzu SMS ile doğrulayın ve API anahtarı üretin. Türk telefon numaranız yoksa erişim için info@tuik.gov.tr adresine yazın.

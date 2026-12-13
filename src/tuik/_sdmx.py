@@ -28,7 +28,7 @@ STRUCT_ACCEPT = "application/vnd.sdmx.structure+xml;version=2.1"
 KEY_ENV = "TUIK_API_KEY"
 MIN_INTERVAL = 12.5
 _RENEW_MARGIN = 30.0
-README_URL = "https://github.com/ardaggec17-byte/tuik#inflation-and-unemployment-v05"
+README_URL = "https://github.com/ardaggec17-byte/tuik#api-key"
 _ISSUES = ISSUES_HINT
 
 MISSING_KEY_MESSAGE = f"""\
