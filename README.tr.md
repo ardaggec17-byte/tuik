@@ -39,25 +39,54 @@ Python 3.10 veya üstü gerekir. Pakete hiçbir TÜİK istatistiği gömülü de
 
 ## Hızlı başlangıç
 
-```bash
-pip install "tuik[excel]"  # save="....xlsx" için gerekli; .csv için ek paket gerekmez
-```
+Üç adım: veri setini bul, indir, kaydet.
+
+**1. Bul.** Türkçe ya da İngilizce arayın; büyük-küçük harf ve Türkçe karakter fark etmez ("egitim" de "eğitim"i bulur):
 
 ```python
 import tuik
 
-tuik.search("eğitim durumu")  # veriyi ve çalıştırılacak kodu bulur
-df = tuik.get("education", start=2015, end=2025, save="egitim.xlsx")
+tuik.search("eğitim")
 ```
 
-- `tuik.search()` Türkçe ya da İngilizce kelimeyle arar. Büyük-küçük harf ve Türkçe karakter fark etmez ("egitim" de "eğitim"i bulur). "il", "verileri" gibi kelimeler ya da il adları aramayı bozmaz ("Ankara nüfusu" `population`ı bulur ve `province="Ankara"` önerir). Yanlış yazımda en yakın eşleşmeyi gösterir ve bunu belirtir. Paketin mesajları İngilizcedir; veri seti adları İngilizce ve Türkçe gösterilir. Metin verilmezse bütün veri setlerini konuya göre listeler; `as_frame=True` listeyi tablo olarak döndürür.
-- `tuik.get()`, `search()`'ün gösterdiği kimliği ve veri setinin kendi fonksiyonunun argümanlarını alır. Bilinmeyen bir kimlik önerilerle birlikte hata verir; tahmin yapılmaz.
-- `start` / `end`: bir yıl (`2015` ya da `"2015"`); aylık verilerde ayrıca bir ay (`"2024-07"`) ya da bir tarih (`df["date"].max()`, `datetime.date.today()`). İki uç da dahildir.
-- `province`: `"all"`, il adı (`"Adana"`), plaka kodu ya da bunların listesi.
-- `save`: `.csv`, `.xlsx`, `.dta` (Stata), `.sav` (SPSS) ya da `.parquet`. Tablo yine döndürülür ve dosyanın tam yolu ekrana yazılır.
-  - CSV varsayılan olarak Türkçe Excel için yazılır: `;` ayraç, virgüllü ondalık. `,` ayraç ve noktalı ondalık için `csv_format="international"` kullanın.
-  - `.xlsx` dosyasına TÜİK kaynağı, erişim tarihi ve atıf metniyle ikinci bir `Kaynak` sayfası eklenir.
-  - Bu biçimler ek paket ister: `pip install "tuik[excel]"`, `"tuik[spss]"` ya da `"tuik[parquet]"`. Ek paket yoksa hata, indirme başlamadan verilir.
+```text
+2 results:
+
+1. Educational attainment / Eğitim durumu (6 ve üstü yaş) (annual, Türkiye and provinces), 2008 – 2025
+   tuik.get("education", start=2021, end=2025)
+
+2. Reasons for migration by education / Eğitim durumuna göre göç etme nedenleri (annual, Türkiye), 2018 – 2024
+   tuik.get("migration_reasons_by_education", start=2020, end=2024)
+```
+
+Her sonucun sonunda kopyalayıp çalıştırabileceğiniz bir kod satırı vardır. Metin vermeden `tuik.search()` bütün veri setlerini konulara göre listeler.
+
+**2. İndir.** `tuik.get()`, arama sonucundaki kimliği alır:
+
+```python
+df = tuik.get("education", start=2020, end=2024)
+```
+
+| year | level | province | education | total | male | female | male_pct | female_pct |
+|---|---|---|---|---|---|---|---|---|
+| 2020 | country | Türkiye | total | 74910574 | 37472720 | 37437854 | | |
+| 2020 | country | Türkiye | illiterate | 1914783 | 262501 | 1652282 | 0.7 | 4.5 |
+| 2020 | country | Türkiye | literate_no_school | 7638845 | 3251226 | 4387619 | 8.8 | 11.8 |
+| … | | | | | | | | |
+
+Her yıl ve kategori için bir satır, İngilizce sütun adları, sayılar sayı olarak. Bütün iller için `province="all"` ekleyin.
+
+**3. Kaydet.** Herhangi bir çağrıya `save=` ekleyin; dosya türü uzantıdan anlaşılır:
+
+```python
+df = tuik.get("education", start=2020, end=2024, save="egitim.xlsx")
+```
+
+```text
+Saved: C:\Users\siz\egitim.xlsx
+```
+
+Tablo yine döndürülür. Excel dosyasına ikinci bir sayfa, `Kaynak`, eklenir: TÜİK kaynağı, indirme tarihi ve atıf bilgisi. Diğer biçimlerde kaynak, dosya yolunun altına yazılır.
 
 ## Veri setleri
 

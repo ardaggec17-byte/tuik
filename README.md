@@ -39,25 +39,54 @@ Optional extras, only for the features that need them:
 
 ## Quick start
 
-```bash
-pip install "tuik[excel]"  # needed for save="....xlsx"; .csv needs nothing extra
-```
+Three steps: find a dataset, download it, save it.
+
+**1. Find it.** Search in Turkish or English; case and Turkish letters do not matter ("egitim" finds "eğitim"):
 
 ```python
 import tuik
 
-tuik.search("education")  # find a dataset and a line of code to run
-df = tuik.get("education", start=2015, end=2025, save="education.xlsx")
+tuik.search("eğitim")
 ```
 
-- `tuik.search()` takes Turkish or English words, in any case and with or without Turkish characters ("egitim" finds "eğitim"). Words such as "il", "verileri" or a province name do not get in the way ("Ankara nüfusu" finds `population` and suggests `province="Ankara"`). For a typo it shows the closest match and says so. Messages are in English; dataset titles are shown in English and Turkish. `tuik.search()` with no text lists every dataset by topic; `as_frame=True` returns the list as a table.
-- `tuik.get()` takes the id that `search()` shows and the same arguments as the dataset's own function. An unknown id raises an error with suggestions; nothing is guessed.
-- `start` / `end`: a year (`2015` or `"2015"`), or for monthly data also a month (`"2024-07"`) or a date (`df["date"].max()`, `datetime.date.today()`). Both ends are included.
-- `province`: `"all"`, a name (`"Adana"`), a plate code or a list.
-- `save`: `.csv`, `.xlsx`, `.dta` (Stata), `.sav` (SPSS) or `.parquet`. The table is still returned, and the full path is printed.
-  - CSV is written for Turkish Excel by default: `;` separator, decimal comma. Use `csv_format="international"` for `,` and a decimal point.
-  - `.xlsx` gets a second sheet, `Kaynak`, with the TÜİK source, retrieval date and citation.
-  - These formats need an extra package: `pip install "tuik[excel]"`, `"tuik[spss]"` or `"tuik[parquet]"`. A missing extra raises an error before anything is downloaded.
+```text
+2 results:
+
+1. Educational attainment / Eğitim durumu (6 ve üstü yaş) (annual, Türkiye and provinces), 2008 – 2025
+   tuik.get("education", start=2021, end=2025)
+
+2. Reasons for migration by education / Eğitim durumuna göre göç etme nedenleri (annual, Türkiye), 2018 – 2024
+   tuik.get("migration_reasons_by_education", start=2020, end=2024)
+```
+
+Every result ends with a line of code you can copy. `tuik.search()` with no text lists every dataset by topic.
+
+**2. Download it.** `tuik.get()` takes the id from the search result:
+
+```python
+df = tuik.get("education", start=2020, end=2024)
+```
+
+| year | level | province | education | total | male | female | male_pct | female_pct |
+|---|---|---|---|---|---|---|---|---|
+| 2020 | country | Türkiye | total | 74910574 | 37472720 | 37437854 | | |
+| 2020 | country | Türkiye | illiterate | 1914783 | 262501 | 1652282 | 0.7 | 4.5 |
+| 2020 | country | Türkiye | literate_no_school | 7638845 | 3251226 | 4387619 | 8.8 | 11.8 |
+| … | | | | | | | | |
+
+One row per year and category, English column names, numbers as numbers. Add `province="all"` for every province.
+
+**3. Save it.** Add `save=` to any call; the file type follows the extension:
+
+```python
+df = tuik.get("education", start=2020, end=2024, save="education.xlsx")
+```
+
+```text
+Saved: C:\Users\you\education.xlsx
+```
+
+The table is still returned. The Excel file gets a second sheet, `Kaynak`, with the TÜİK source, the download date and a citation; for other formats the source is printed under the path.
 
 ## Datasets
 
