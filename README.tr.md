@@ -128,6 +128,20 @@ Aşağıdaki her veri seti `tuik.get("<kimlik>")` ile çalışır. Tablo, paketi
 | `buildings` | Bina özellikleri (inşa yılı, kat sayısı) | yıllık | Türkiye, il | 2021 |
 <!-- catalog:end -->
 
+## Bütün veri setlerinde ortak argümanlar
+
+`tuik.get("<kimlik>", ...)` ile de, fonksiyonu doğrudan çağırarak da (`tuik.population(...)`) her veri seti aynı birkaç argümanı alır.
+
+| Argüman | Ne yapar | Örnek |
+|---|---|---|
+| `start`, `end` | İki tarih arasındaki satırları tutar, iki uç da dahil. Yıllık veride bir yıl (`2015` ya da `"2015"`); aylık veride ayrıca bir ay (`"2024-07"`) ya da bir tarih (`df["date"].max()`, `datetime.date.today()`). | `start=2015, end=2024` |
+| `province` | İl düzeyi olan veri setlerinde. Verilmezse Türkiye gelir; `"all"` bütün illeri verir; il adı, plaka kodu ya da bir liste bazılarını seçer. Türkçe karakter ve büyük-küçük harf fark etmez. | `province="all"`, `province=["Adana", 34]` |
+| `save` | Tabloyu ayrıca bir dosyaya yazar; uzantı türü belirler: `.csv`, `.xlsx`, `.dta` (Stata), `.sav` (SPSS), `.parquet`. Tablo yine döndürülür. | `save="veri.xlsx"` |
+| `csv_format` | `.csv` için: `"excel"` (varsayılan; `;` ayraç ve virgüllü ondalık, Türkçe Excel'de doğru açılır) ya da `"international"` (`,` ayraç ve noktalı ondalık). | `csv_format="international"` |
+| `refresh` | Önbellekteki kopya yerine yeniden indirir. | `refresh=True` |
+
+Argümanlar indirme başlamadan kontrol edilir: yanlış yazılmış bir il, yıllık veride bir ay ya da `.xlsx` için eksik bir ek paket hemen hata verir. Bazı veri setlerinin kendi filtreleri de vardır; isimlerde `sex=`, göçte `origin=`/`destination=` gibi. Bunlar aşağıda her konunun altında anlatılır.
+
 ## Kullanım
 
 ### `tuik.migration()`

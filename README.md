@@ -128,6 +128,20 @@ Every dataset below works with `tuik.get("<id>")`. The table is generated from t
 | `buildings` | Buildings: construction year, floors | annual | Türkiye, provinces | 2021 |
 <!-- catalog:end -->
 
+## Options for every dataset
+
+Every dataset accepts the same few arguments, whether you call `tuik.get("<id>", ...)` or the function directly (`tuik.population(...)`).
+
+| Argument | What it does | Example |
+|---|---|---|
+| `start`, `end` | Keep rows between two dates, both ends included. A year (`2015` or `"2015"`) for annual data; for monthly data also a month (`"2024-07"`) or a date (`df["date"].max()`, `datetime.date.today()`). | `start=2015, end=2024` |
+| `province` | Datasets with a province level. Without it you get Türkiye; `"all"` gives every province; a name, a plate code or a list picks some. Turkish letters and case do not matter. | `province="all"`, `province=["Adana", 34]` |
+| `save` | Also write the table to a file; the extension picks the type: `.csv`, `.xlsx`, `.dta` (Stata), `.sav` (SPSS), `.parquet`. The table is still returned. | `save="data.xlsx"` |
+| `csv_format` | For `.csv`: `"excel"` (default; `;` separator and decimal comma, opens correctly in Turkish Excel) or `"international"` (`,` and a decimal point). | `csv_format="international"` |
+| `refresh` | Download again instead of using the cached copy. | `refresh=True` |
+
+Arguments are checked before anything is downloaded: a misspelled province, a month on annual data or a missing extra for `.xlsx` raises an error at once. Some datasets have their own filters as well, such as `sex=` for names or `origin=`/`destination=` for migration; they are listed under each topic below.
+
 ## Usage
 
 ### `tuik.migration()`
