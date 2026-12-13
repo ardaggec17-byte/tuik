@@ -291,15 +291,12 @@ def parse_any(xml: str, url: str) -> list[tuple[dict[str, str], list[Obs]]]:
         key_el = series.find(_GENERIC + "SeriesKey")
         key = {} if key_el is None else {v.get("id", ""): v.get("value", "") for v in key_el}
         obs: list[Obs] = []
-        seen: set[str] = set()
+        seen: dict[str, int] = {}
         for o in series.iter(_GENERIC + "Obs"):
             dim = o.find(_GENERIC + "ObsDimension")
             period = None if dim is None else dim.get("value")
             if period is None or not _ANY_PERIOD.fullmatch(period):
                 raise _bad(url, f"TIME_PERIOD {period!r} is not a known period in series {key}")
-            if period in seen:
-                raise _bad(url, f"period {period} appears twice in series {key}")
-            seen.add(period)
             value_el = o.find(_GENERIC + "ObsValue")
             text = None if value_el is None else value_el.get("value")
             value = math.nan if text is None or text.strip() in _ANY_MISSING else _number(text, url)
@@ -307,7 +304,19 @@ def parse_any(xml: str, url: str) -> list[tuple[dict[str, str], list[Obs]]]:
             attrs = (
                 {} if attrs_el is None else {v.get("id", ""): v.get("value", "") for v in attrs_el}
             )
-            obs.append((period, value, attrs))
+            if period not in seen:
+                seen[period] = len(obs)
+                obs.append((period, value, attrs))
+                continue
+            # TÜİK sometimes sends a period twice: a confidential observation
+            # without a value and the published one. Keep the one with a value.
+            i = seen[period]
+            old = obs[i][1]
+            if math.isnan(value) or value == old:
+                continue
+            if not math.isnan(old):
+                raise _bad(url, f"period {period} appears twice in series {key}")
+            obs[i] = (period, value, attrs)
         out.append((key, obs))
     if not out:
         raise _bad(url, "SDMX response contains no series")

@@ -91,6 +91,29 @@ def test_bad_period_and_value_raise() -> None:
         parse_any(HEAD + _series(_obs("2024", "abc")) + TAIL, URL)
 
 
-def test_duplicate_period_in_series_raises() -> None:
+def test_duplicate_period_with_two_values_raises() -> None:
     with pytest.raises(TuikResponseError, match="twice"):
-        parse_any(HEAD + _series(_obs("2024"), _obs("2024")) + TAIL, URL)
+        parse_any(HEAD + _series(_obs("2024", "1"), _obs("2024", "2")) + TAIL, URL)
+
+
+def test_duplicate_period_keeps_the_observation_with_a_value() -> None:
+    # DF_UHTI_* tables: a confidential observation without a value, then the value.
+    conf = '<generic:Value id="CONF_STATUS" value="{}" />'
+    xml = _series(
+        _obs("2023", "5"),
+        _obs("2024", None, conf.format("C")),
+        _obs("2024", "29.4", conf.format("F")),
+        _obs("2025", "7", conf.format("F")),
+        _obs("2025", "NaN", conf.format("C")),
+    )
+    ((_, obs),) = parse_any(HEAD + xml + TAIL, URL)
+    assert obs == [
+        ("2023", 5.0, {}),
+        ("2024", 29.4, {"CONF_STATUS": "F"}),
+        ("2025", 7.0, {"CONF_STATUS": "F"}),
+    ]
+
+
+def test_duplicate_period_with_equal_values_is_kept_once() -> None:
+    ((_, obs),) = parse_any(HEAD + _series(_obs("2024"), _obs("2024")) + TAIL, URL)
+    assert obs == [("2024", 1.0, {})]
