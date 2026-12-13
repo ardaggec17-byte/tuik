@@ -13,6 +13,7 @@ from typing import Any
 import pandas as pd
 
 from tuik._fetch import collects_stale
+from tuik._sdmx_catalog import flow
 from tuik._text import tr_fold
 
 _REGISTRY: pd.DataFrame | None = None
@@ -69,13 +70,28 @@ def get(name: str, /, **kwargs: Any) -> pd.DataFrame:
     arguments go to the dataset's own function, e.g. ``start``/``end`` (date range),
     ``province``, ``save="file.xlsx"`` and filters such as ``sex="female"``.
     """
+    if isinstance(name, str) and name.strip().upper().startswith("DF_"):
+        # one of TÜİK's SDMX tables (see tuik.search()); never a catalog id
+        from tuik import sdmx_tables
+
+        dataflow = str(flow(name)["id"])
+        if "province" in kwargs:
+            raise ValueError(f"{dataflow!r} has no province level")
+        _check_kwargs(sdmx_tables.sdmx_table, kwargs, dataflow)
+        sdmx: pd.DataFrame = sdmx_tables.sdmx_table(dataflow, **kwargs)
+        return sdmx
     row = _row(name)
     if "province" in kwargs and "province" not in str(row["levels"]).split(";"):
         raise ValueError(f"{row['id']!r} has no province level")
     func = resolve(name)
-    params = inspect.signature(func).parameters
-    if not any(p.kind is inspect.Parameter.VAR_KEYWORD for p in params.values()):
-        for key in kwargs:
-            if key not in params:
-                raise TypeError(f"unexpected argument {key!r} for dataset {row['id']!r}")
+    _check_kwargs(func, kwargs, str(row["id"]))
     return func(**kwargs)
+
+
+def _check_kwargs(func: Callable[..., pd.DataFrame], kwargs: dict[str, Any], name: str) -> None:
+    params = inspect.signature(func).parameters
+    if any(p.kind is inspect.Parameter.VAR_KEYWORD for p in params.values()):
+        return
+    for key in kwargs:
+        if key not in params or params[key].kind is inspect.Parameter.POSITIONAL_ONLY:
+            raise TypeError(f"unexpected argument {key!r} for dataset {name!r}")

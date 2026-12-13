@@ -81,7 +81,15 @@ def test_empty_lists_all_topics(capsys: pytest.CaptureFixture[str]) -> None:
 def test_as_frame_returns_rows_and_prints_nothing(capsys: pytest.CaptureFixture[str]) -> None:
     out = tuik.search("göç", as_frame=True)
     assert out is not None
-    assert list(out.columns) == ["id", "title_tr", "frequency", "levels", "coverage", "example"]
+    assert list(out.columns) == [
+        "id",
+        "title_tr",
+        "frequency",
+        "levels",
+        "coverage",
+        "example",
+        "source",
+    ]
     assert capsys.readouterr().out == ""
 
 
@@ -149,4 +157,73 @@ def test_synonyms_and_rare_words_rank_first(text: str, expected: str) -> None:
 
 def test_typo_fallback_keeps_first_letter() -> None:
     # "wages" is not in the catalog; it must not be "corrected" to "ages"
-    assert _ids("wages") == []
+    assert [i for i in _ids("wages") if not i.startswith("DF_")] == []
+
+
+def test_as_frame_has_source_column() -> None:
+    out = tuik.search("göç", as_frame=True)
+    assert out is not None
+    assert out.columns[-1] == "source"
+    assert set(out["source"]) == {"catalog", "sdmx"}
+    sources = list(out["source"])
+    assert sources == sorted(sources)  # catalog rows first
+
+
+def test_search_finds_sdmx() -> None:
+    out = tuik.search("üretici fiyat", as_frame=True)
+    assert out is not None
+    sdmx = out[out["source"] == "sdmx"]
+    assert any(i.startswith("DF_UFE") for i in sdmx["id"])
+    assert sdmx["example"].iloc[0] == f'tuik.get("{sdmx["id"].iloc[0]}")'
+
+
+def test_search_sdmx_line_format(capsys: pytest.CaptureFixture[str]) -> None:
+    tuik.search("kuluçkahane")
+    out = capsys.readouterr().out
+    assert (
+        "1. DF_KUMES_HAYVANCILIK_KULUCKAHANE — Total Installed Capacity of Incubators / "
+        "Kuluçkahane Gelişim Makinelerinin Toplam Kurulu Kapasitesi "
+        "(annual, SDMX, needs TUIK_API_KEY)\n"
+        '   tuik.get("DF_KUMES_HAYVANCILIK_KULUCKAHANE")'
+    ) in out
+    assert "SDMX table" in out
+
+
+def test_search_sdmx_no_data_marked(capsys: pytest.CaptureFixture[str]) -> None:
+    tuik.search("DF_KBS")
+    assert "DF_KBS — " in (out := capsys.readouterr().out)
+    assert "(no data published)" in out
+
+
+def test_search_caps_sdmx_hits(capsys: pytest.CaptureFixture[str]) -> None:
+    frame = tuik.search("fiyat", as_frame=True)
+    assert frame is not None
+    n = int((frame["source"] == "sdmx").sum())
+    assert n > 10
+    tuik.search("fiyat")
+    out = capsys.readouterr().out
+    assert (
+        sum(
+            line.startswith(("1", "2", "3", "4", "5", "6", "7", "8", "9")) and " — " in line
+            for line in out.splitlines()
+        )
+        == 10
+    )
+    assert f"… and {n - 10} more; use as_frame=True" in out
+
+
+def test_empty_search_lists_sdmx_topics(capsys: pytest.CaptureFixture[str]) -> None:
+    tuik.search()
+    out = capsys.readouterr().out
+    assert "## SDMX tables (need TUIK_API_KEY)" in out
+    assert "Tüketici Fiyat Endeksi (TÜFE): " in out
+    frame = tuik.search(as_frame=True)
+    assert frame is not None
+    assert (frame["source"] == "sdmx").sum() == 539
+
+
+def test_sdmx_only_results_no_not_found(capsys: pytest.CaptureFixture[str]) -> None:
+    tuik.search("kümes hayvancılığı")
+    out = capsys.readouterr().out
+    assert "No results" not in out
+    assert "DF_KUMES_HAYVANCILIK" in out

@@ -115,3 +115,29 @@ def test_get_matches_shortcut(fake_population: Any) -> None:
     b = tuik.population(province="all", start=2020)
     pd.testing.assert_frame_equal(a, b)
     assert a.attrs["source"] == b.attrs["source"]
+
+
+def test_get_routes_df_ids(monkeypatch: pytest.MonkeyPatch) -> None:
+    from tuik import sdmx_tables
+
+    seen: list[tuple[str, dict[str, Any]]] = []
+
+    def fake(dataflow: str, **kw: Any) -> pd.DataFrame:
+        seen.append((dataflow, kw))
+        return pd.DataFrame()
+
+    monkeypatch.setattr(sdmx_tables, "sdmx_table", fake)
+    tuik.get("df_kumes_hayvancilik_kuluckahane", start=2020, save="x.csv")
+    assert seen == [("DF_KUMES_HAYVANCILIK_KULUCKAHANE", {"start": 2020, "save": "x.csv"})]
+
+
+def test_get_df_unknown_suggests() -> None:
+    with pytest.raises(ValueError, match="Did you mean: DF_KUMES_HAYVANCILIK_KULUCKAHANE"):
+        tuik.get("DF_KUMES_HAYVANCILIK_KULUCKAHAN")
+
+
+def test_get_df_rejects_province_and_bad_kwarg() -> None:
+    with pytest.raises(ValueError, match="no province level"):
+        tuik.get("DF_KUMES_HAYVANCILIK_KULUCKAHANE", province="Ankara")
+    with pytest.raises(TypeError, match="unexpected argument 'year'"):
+        tuik.get("DF_KUMES_HAYVANCILIK_KULUCKAHANE", year=2020)
