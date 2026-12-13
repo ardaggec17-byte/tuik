@@ -4,9 +4,23 @@
 
 Install with `pip install tuik` (Python >= 3.10). No API key or account is needed, except for `tuik.inflation()` and `tuik.unemployment()` (see below). Data is downloaded from TÜİK when you call a function and cached on disk for 7 days. No TÜİK statistics are bundled in the package. When you publish results, cite TÜİK as the source; `tuik.cite(df)` produces the citation text.
 
+## Start here: search and get
+
+```python
+import tuik
+
+tuik.search("eğitim durumu")  # prints matching dataset ids with a ready-to-run line of code
+df = tuik.get("education", start=2015, end=2024, save="egitim.xlsx")
+```
+
+- `tuik.search(text="", *, as_frame=False)`: searches the catalog in Turkish or English; case and Turkish letters are ignored ("issizlik" finds "işsizlik") and a misspelled word is redirected to the closest one. With no text it lists every dataset by topic. It prints and returns None; `as_frame=True` returns a DataFrame (`id, title_tr, frequency, levels, coverage, example`) instead.
+- `tuik.get(id, /, **kwargs)`: downloads the dataset with that id. The id must be one `search()` shows; an unknown id raises `ValueError` and nothing is downloaded or guessed. Keyword arguments go to the dataset's own function (for example `province`, `year`, `sex`).
+- Every data function (and therefore `get`) also takes keyword-only `start` and `end` (a year such as `2015`, or `"YYYY-MM"` for monthly data; both ends included), `save` (a path ending in `.csv`, `.xlsx`, `.dta`, `.sav` or `.parquet`; the table is still returned and the full path is printed) and `csv_format` (`"excel"`, the default: `;` separator and decimal comma for Turkish Excel; or `"international"`). Bad arguments raise before anything is downloaded. `.xlsx` files get a second sheet, `Kaynak`, with the source and citation. `.xlsx`, `.sav` and `.parquet` need `pip install "tuik[excel]"`, `"tuik[spss]"` or `"tuik[parquet]"`.
+- Catalog ids: population, population_by_age, population_indicators, age_dependency, marital_status, households, foreign_population, births, deaths, marriages, divorces, migration, migration_summary, migration_reasons, international_migration, baby_names, common_names, common_surnames, inflation, unemployment, provinces, province_shapes, education, place_of_birth, citizenship, foreign_born_population, international_migration_by_country, migration_reasons_by_education, migration_reasons_by_age, household_size, dwellings, dwelling_facilities, buildings.
+
 ## Public API (complete list)
 
-These are the only data functions. Do not invent others (for example `get_data` or `get_migration`).
+These are the only data functions. Do not invent others (for example `get_data` or `get_migration`). The tables listed under "Reached with tuik.get()" have no top-level function of their own except `tuik.education()`.
 
 - `tuik.migration(year=None, origin=None, destination=None, format="long", refresh=False)`: directed province-to-province migration from 2008 onward. Long-format columns are `year, origin_code, origin, destination_code, destination, migrants`. `format="matrix"` needs a single year and returns an 81×81 DataFrame (rows are origin, columns are destination).
 - `tuik.population(province=None, year=None, refresh=False)`: total, male and female population. `province=None` returns the Türkiye total from 1927. `province="all"` returns every province. A name, a plate code, or a list of either returns those provinces. Columns are `year, level, province_code, province, total, male, female`.
@@ -44,9 +58,21 @@ Monthly economy series (need the user's own free TÜİK API key in the `TUIK_API
 - `tuik.unemployment(refresh=False)`: monthly labour force indicators (age 15+, both sexes) from 2005-01. Columns are `date, unemployment_rate, unemployment_rate_sa, employment_rate, employment_rate_sa, participation_rate, participation_rate_sa` (percent; `_sa` = seasonally adjusted) and `labour_force, employed, unemployed` (thousand persons).
 - Join them with `tuik.inflation().merge(tuik.unemployment(), on="date")`. The CPI base changed to 2025=100 in January 2026 (earlier months are TÜİK's chained back-series); the Labour Force Survey methodology changed in 2021.
 
+Reached with `tuik.get("<id>", ...)` (all start with `year, level, province_code, province`; `province` and `year` behave like `tuik.population()` where a province level exists):
+
+- `education` (also `tuik.education(province=None, year=None, refresh=False)`): population aged 6+ by educational attainment and sex, 2008-2025, Türkiye and provinces. Columns `education` (total, illiterate, literate_no_school, primary_school, primary_education, lower_secondary, upper_secondary, higher_education, masters_or_higher, unknown), `total, male, female, male_pct, female_pct`.
+- `place_of_birth`: population by province of birth, 2014-2025, Türkiye and provinces. Columns `birth_province_code` (empty for abroad and unknown), `birth_place`, `total, male, female`.
+- `citizenship`: foreign population by country of citizenship, 2012-2025, Türkiye and provinces. Columns `country_code, country, total`. Province tables group small countries under "Diğer Ülkeler".
+- `foreign_born_population`: population born abroad, Türkiye only, 2014-2025. Columns `country_of_birth, total, male, female`.
+- `international_migration_by_country`: immigration and emigration by citizenship, Türkiye only, 2016-2024. Long format: `direction` ("in"/"out"), `citizenship` ("Türkiye" for Turkish citizens), `total, male, female`.
+- `migration_reasons_by_education`: internal migrants by education and reason, Türkiye only, 2018-2024. Long format: `education, reason, count` (reason codes as in `migration_reasons`).
+- `migration_reasons_by_age`: internal migrants by age group and reason, Türkiye only, 2018-2024. Long format: `age_group, reason, total, male, female`.
+- `household_size`: households by size, 2012-2025, Türkiye and provinces. Columns `size_1` ... `size_9`, `size_10_plus`.
+- `dwellings`, `dwelling_facilities`, `buildings`: 2021 building and dwelling survey (weighted estimates), Türkiye and provinces. `dwellings`: `households`, tenure, rooms, heating and fuel columns (for example `tenure_owner`, `rooms_3`, `heating_central`, `fuel_natural_gas`). `dwelling_facilities`: long format `facility` (piped_water, toilet, bathroom), `total, inside, outside, none`. `buildings`: `households`, `built_*` construction periods, `floors_*` and `mean_floors`.
+
 Catalog, citation, cache and errors:
 
-- `tuik.datasets()`: catalog of the 50 TÜİK portal datasets (`name, title_tr, topic, function, supported, page`). `tuik.dataset(name, province=None, year=None, refresh=False)`: any of the 27 supported datasets with TÜİK's original Turkish column headers; other names raise `ValueError`.
+- `tuik.datasets()` (older catalog; prefer `tuik.search()` and `tuik.get()` in new code): catalog of the 50 TÜİK portal datasets (`name, title_tr, topic, function, supported, page`). `tuik.dataset(name, province=None, year=None, refresh=False)`: any of the 27 supported datasets with TÜİK's original Turkish column headers; other names raise `ValueError`.
 - `tuik.cite(df=None)`: citation text for the package, and for TÜİK as the source of `df` when a DataFrame is passed.
 - `tuik.clear_cache()`: deletes the on-disk cache.
 - Exceptions: `tuik.TuikError` (base), `tuik.TuikConnectionError`, `tuik.TuikResponseError`, `tuik.ProvinceNotFoundError`, `tuik.TuikAuthError` (missing or rejected API key). Warning: `tuik.TuikDataWarning` (numeric inconsistency in TÜİK's own data; the data is returned unchanged).
@@ -56,7 +82,7 @@ Catalog, citation, cache and errors:
 - Province arguments accept Turkish names in any case and with or without Turkish characters ("İstanbul", "istanbul", "ISTANBUL", "Istanbul"), the aliases Afyon, Antep, Urfa, Maraş, K.Maraş, İçel and Elaziz, and plate codes (34, "34", "06").
 - `year` accepts an int, a list or a range. Before 2007 only census years exist (1927, 1935, …, 1990, 2000); years TÜİK does not publish are skipped. If none of the requested years exist, a `ValueError` lists the available ones.
 - Historical provinces: 62 in 1927, 73 in 1990, 81 since 2000. Old names are mapped to current provinces (for example İçel → Mersin). Abolished units have an empty `province_code`.
-- Results are pandas DataFrames; the package writes no files. Save with `df.to_csv("x.csv", index=False, encoding="utf-8-sig")`, `df.to_excel(...)` (needs openpyxl) or `df.to_parquet(...)`.
+- Results are pandas DataFrames; the package writes a file only when you pass `save=`. You can also save yourself with `df.to_csv("x.csv", index=False, encoding="utf-8-sig")`, `df.to_excel(...)` (needs openpyxl) or `df.to_parquet(...)`.
 - Set `refresh=True` to bypass the cache. The cache location can be changed with the `TUIK_CACHE_DIR` environment variable. Set `TUIK_PROGRESS=0` to hide progress bars.
 
 ## Example
@@ -64,6 +90,9 @@ Catalog, citation, cache and errors:
 ```python
 import tuik
 
+tuik.search("göç")                                        # find datasets about migration
+edu = tuik.get("education", province="all", start=2020)  # all provinces, 2020 onward
+tuik.get("inflation", start="2024-01", save="enflasyon.xlsx")
 flows = tuik.migration(year=2024, destination="Ankara")  # who moved to Ankara in 2024
 matrix = tuik.migration(year=2024, format="matrix")      # 81x81 origin-destination matrix
 pop = tuik.population(province="all", year=2025)         # all provinces, 2025

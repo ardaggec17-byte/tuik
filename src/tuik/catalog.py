@@ -44,6 +44,8 @@ def datasets() -> pd.DataFrame:
     Columns: ``name`` (TÜİK name, e.g. ``"CanliDogum"``), ``title_tr`` (Turkish
     title), ``topic``, ``function`` (named ``tuik`` function that wraps it, else
     ``<NA>``), ``supported`` (whether :func:`dataset` can fetch it) and ``page``.
+
+    For new code, tuik.search() and tuik.get() are recommended.
     """
     out: pd.DataFrame = _catalog().copy()
     return out
@@ -62,6 +64,8 @@ def dataset(
     ignored). ``province`` is ``None`` for Türkiye, ``"all"`` for every province,
     or a province name/plate code (or a list of them). ``year`` filters years.
     Datasets that need extra filters are not supported by ``dataset()``.
+
+    For new code, tuik.search() and tuik.get() are recommended.
 
     Value columns are nullable: ``Int64`` for counts, ``Float64`` for rates and
     ratios, and ``string`` for text; missing values are ``<NA>``.

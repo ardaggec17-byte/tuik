@@ -3,6 +3,19 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+- `tuik.search(text)`: searches the catalog in Turkish or English (case and Turkish letters ignored, typos redirected to the closest word) and prints a ready-to-run line of code for each match. `tuik.search()` lists every dataset by topic; `as_frame=True` returns a table instead of printing.
+- `tuik.get(id, **kwargs)`: downloads any catalog dataset by the id that `search()` shows, with the same arguments as the dataset's own function. Unknown ids raise `ValueError` with suggestions; nothing is guessed.
+- Every data function takes keyword-only `start` and `end` (a year, or `"YYYY-MM"` for monthly data; both ends included), `save` (`.csv`, `.xlsx`, `.dta`, `.sav`, `.parquet`) and `csv_format` (`"excel"`: `;` and decimal comma, the default; or `"international"`). Arguments are validated before anything is downloaded. `.xlsx` files get a `Kaynak` sheet with the TÜİK source, retrieval date and citation.
+- Optional extras for the new formats: `tuik[excel]`, `tuik[spss]`, `tuik[parquet]`.
+- `tuik.education()` and eleven more population-portal tables, reached with `tuik.get()`: `education`, `place_of_birth`, `citizenship`, `foreign_born_population`, `international_migration_by_country`, `migration_reasons_by_education`, `migration_reasons_by_age`, `household_size`, `dwellings`, `dwelling_facilities` and `buildings` (2021 survey tables). Each has its own checks (parts against totals, provinces against Türkiye, percentages in 0–100).
+- README "Quick start" and a "Datasets" table generated from the catalog (EN and TR), plus notes for Spyder and Jupyter users.
+
+### Changed
+- `datasets()` and `dataset()` stay as they are; their docstrings now recommend `tuik.search()` and `tuik.get()` for new code.
+
 ## [0.5.0] - 2026-12-06
 
 ### Added
