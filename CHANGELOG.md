@@ -3,7 +3,7 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [0.7.1] - 2026-12-13
 
 ### Added
 - SDMX tables are checked when downloaded: a `TuikDataWarning` names each total that differs from the sum of its parts (allowing for rounding and subtracting contra accounts marked "(-)"). Only series whose parts add up in most periods are judged, so index, rate and share tables that are not sums stay silent. Of the 529 tables with data, three show such differences in TÜİK's own figures.
