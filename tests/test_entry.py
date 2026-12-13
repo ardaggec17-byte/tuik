@@ -107,3 +107,16 @@ def test_cite_after_range(fake_population: Any) -> None:
 def test_monthly_range_on_inflation_signature() -> None:
     params = inspect.signature(tuik.inflation).parameters
     assert list(params) == ["refresh", "start", "end", "save", "csv_format"]
+
+
+def test_unwritable_file_still_returns_table(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # e.g. the .xlsx is still open in Excel on Windows: PermissionError [Errno 13]
+    def locked(df: pd.DataFrame, plan: Any) -> None:
+        raise PermissionError(13, "Permission denied", str(plan.path))
+
+    monkeypatch.setattr("tuik._save.write", locked)
+    with pytest.warns(UserWarning, match="yazılamadı"):
+        df = annual(start=2020, save=tmp_path / "x.csv")
+    assert df["year"].tolist() == [2020, 2021, 2022, 2023, 2024]

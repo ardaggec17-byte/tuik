@@ -10,7 +10,7 @@ All notable changes to this project are documented here. The format follows
 - `tuik.get(id, **kwargs)`: downloads any catalog dataset by the id that `search()` shows, with the same arguments as the dataset's own function. Unknown ids raise `ValueError` with suggestions; nothing is guessed.
 - Every data function takes keyword-only `start` and `end` (a year, or `"YYYY-MM"` for monthly data; both ends included), `save` (`.csv`, `.xlsx`, `.dta`, `.sav`, `.parquet`) and `csv_format` (`"excel"`: `;` and decimal comma, the default; or `"international"`). Arguments are validated before anything is downloaded. `.xlsx` files get a `Kaynak` sheet with the TÜİK source, retrieval date and citation.
 - Optional extras for the new formats: `tuik[excel]`, `tuik[spss]`, `tuik[parquet]`.
-- `tuik.education()` and eleven more population-portal tables, reached with `tuik.get()`: `education`, `place_of_birth`, `citizenship`, `foreign_born_population`, `international_migration_by_country`, `migration_reasons_by_education`, `migration_reasons_by_age`, `household_size`, `dwellings`, `dwelling_facilities` and `buildings` (2021 survey tables). Each has its own checks (parts against totals, provinces against Türkiye, percentages in 0–100).
+- Eleven more population-portal tables, reached with `tuik.get()` (`education` also as `tuik.education()`): `education`, `place_of_birth`, `citizenship`, `foreign_born_population`, `international_migration_by_country`, `migration_reasons_by_education`, `migration_reasons_by_age`, `household_size`, `dwellings`, `dwelling_facilities` and `buildings` (2021 survey tables). Each has its own checks (parts against totals, provinces against Türkiye, percentages in 0–100).
 - README "Quick start" and a "Datasets" table generated from the catalog (EN and TR), plus notes for Spyder and Jupyter users.
 
 ### Changed
@@ -18,6 +18,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 - When TÜİK's token service keeps answering HTTP 5xx, the error now suggests checking `TUIK_API_KEY`: TÜİK answers an invalid or expired key with HTTP 500 rather than 401.
+- Saving a table whose rows are named by its index (the `migration(format="matrix")` origin rows) writes that index as the first column instead of dropping it.
+- If the file cannot be written (for example it is open in Excel), a warning is shown and the downloaded table is still returned.
+- `search()` finds everyday phrasings: suffixes ("nüfusu"), filler words ("il", "verileri", "by") and province names no longer make a query come back empty, a misspelling is corrected word by word, and a province name adds a `province=` hint.
 - A token response without `access_token` is retried like other temporary failures instead of failing at once.
 - The SDMX client takes the dataflow version (`version=`, default `"1.0"`); some TÜİK dataflows are at 1.1 or 1.2 and returned HTTP 404 with a fixed 1.0. `inflation()` and `unemployment()` were not affected.
 

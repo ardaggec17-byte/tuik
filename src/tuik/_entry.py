@@ -5,6 +5,7 @@ from __future__ import annotations
 import functools
 import inspect
 import os
+import warnings
 from collections.abc import Callable
 from typing import Any, TypeVar, cast
 
@@ -69,7 +70,16 @@ def data_function(
             if ranged and frequency is not None:
                 df = _range.apply_range(df, lo, hi, frequency, coverage)
             if plan is not None:
-                _save.write(df, plan)
+                try:
+                    _save.write(df, plan)
+                except OSError as exc:
+                    # keep the downloaded table; the usual cause is a file open in Excel
+                    warnings.warn(
+                        f"Dosya yazılamadı ({type(exc).__name__}: {exc.strerror or exc}); "
+                        f"Excel'de açık olabilir. Tablo yine döndürüldü: {plan.path}",
+                        UserWarning,
+                        stacklevel=2,
+                    )
             return df
 
         extra = [

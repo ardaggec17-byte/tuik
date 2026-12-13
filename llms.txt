@@ -10,7 +10,7 @@ Install with `pip install tuik` (Python >= 3.10). No API key or account is neede
 import tuik
 
 tuik.search("eğitim durumu")  # prints matching dataset ids with a ready-to-run line of code
-df = tuik.get("education", start=2015, end=2024, save="egitim.xlsx")
+df = tuik.get("education", start=2015, end=2024, save="egitim.xlsx")  # .xlsx needs pip install "tuik[excel]"
 ```
 
 - `tuik.search(text="", *, as_frame=False)`: searches the catalog in Turkish or English; case and Turkish letters are ignored ("issizlik" finds "işsizlik") and a misspelled word is redirected to the closest one. With no text it lists every dataset by topic. It prints and returns None; `as_frame=True` returns a DataFrame (`id, title_tr, frequency, levels, coverage, example`) instead.

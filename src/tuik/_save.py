@@ -79,6 +79,12 @@ def _legacy_dtypes(df: pd.DataFrame) -> pd.DataFrame:
 
 def write(df: pd.DataFrame, plan: SavePlan) -> None:
     """Write ``df`` as ``plan`` says and report the absolute path on screen."""
+    if any(name is not None for name in df.index.names):
+        # a named index carries data (e.g. the origin rows of a migration matrix)
+        attrs = df.attrs
+        df = df.reset_index()
+        df.columns.name = None
+        df.attrs = attrs
     existed = plan.path.exists()
     plan.path.parent.mkdir(parents=True, exist_ok=True)
     ext, path = plan.ext, plan.path

@@ -23,6 +23,10 @@ Python 3.10 veya üstü gerekir. Veri ilk kullanımda TÜİK'ten indirilir; pake
 
 ## Hızlı başlangıç
 
+```bash
+pip install "tuik[excel]"  # save="....xlsx" için gerekli; .csv için ek paket gerekmez
+```
+
 ```python
 import tuik
 

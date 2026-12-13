@@ -23,6 +23,10 @@ Requires Python 3.10 or newer. Data is downloaded from TÜİK on first use; no T
 
 ## Quick start
 
+```bash
+pip install "tuik[excel]"  # needed for save="....xlsx"; .csv needs nothing extra
+```
+
 ```python
 import tuik
 

@@ -8,6 +8,7 @@ import re
 import pandas as pd
 
 from tuik._text import tr_fold
+from tuik.provinces import _TABLE as _PROVINCE_TABLE
 from tuik.registry import registry
 
 ISSUES_URL = "https://github.com/ardaggec17-byte/tuik/issues"
@@ -19,15 +20,75 @@ _LEVELS = {
     "country;province": "Türkiye ve il düzeyi",
 }
 _WORD = re.compile(r"\w+")
+# words that describe how, not what: they must not make a query come back empty
+_FILLER = frozenset(
+    tr_fold(w)
+    for w in [
+        "il",
+        "iller",
+        "ile",
+        "illere",
+        "ilçe",
+        "bazında",
+        "bazlı",
+        "düzeyi",
+        "düzeyinde",
+        "veri",
+        "verileri",
+        "verisi",
+        "istatistik",
+        "istatistikleri",
+        "istatistiği",
+        "türkiye",
+        "tüik",
+        "göre",
+        "için",
+        "ve",
+        "yıllık",
+        "by",
+        "of",
+        "the",
+        "and",
+        "in",
+        "for",
+        "per",
+        "data",
+        "statistics",
+        "province",
+        "provinces",
+        "provincial",
+    ]
+)
+_PROVINCES: dict[str, str] = {tr_fold(n): n for n in _PROVINCE_TABLE["name"]}
+
+
+def _tokens(text: str) -> tuple[list[str], str | None]:
+    """Query words without filler words and province names, plus the province found."""
+    words = _WORD.findall(tr_fold(text))
+    province = next((_PROVINCES[w] for w in words if w in _PROVINCES), None)
+    kept = [w for w in words if w not in _FILLER and w not in _PROVINCES]
+    return (kept or words), province
+
+
+def _hit(token: str, hay: str) -> bool:
+    """Substring match, or a shared stem of 4+ letters ("nufusu" finds "nufus")."""
+    if token in hay:
+        return True
+    if len(token) < 4:
+        return False
+    return any(
+        len(w) >= 4 and (token.startswith(w) or w.startswith(token)) for w in _WORD.findall(hay)
+    )
 
 
 def _keywords(row: pd.Series) -> list[str]:
     return [k for k in str(row["keywords"]).split(";") if k]
 
 
-def _rank(table: pd.DataFrame, text: str) -> pd.DataFrame:
-    query = tr_fold(text)
-    tokens = _WORD.findall(query)
+def _rank(table: pd.DataFrame, text: str, partial: bool = False) -> pd.DataFrame:
+    """Rows matching every word (best first); with ``partial``, rows matching any word."""
+    query = tr_fold(text).strip()
+    tokens, _ = _tokens(text)
     scores: list[int] = []
     for _, row in table.iterrows():
         whole = {tr_fold(row["id"]), tr_fold(row["id"].replace("_", " "))}
@@ -37,12 +98,15 @@ def _rank(table: pd.DataFrame, text: str) -> pd.DataFrame:
         hay = " ".join(
             [tr_fold(row["id"].replace("_", " ")), titles, *map(tr_fold, _keywords(row))]
         )
+        hits = sum(_hit(t, hay) for t in tokens)
         if query in whole:
             scores.append(0)
-        elif all(t in titles for t in tokens):
+        elif all(_hit(t, titles) for t in tokens):
             scores.append(1)
-        elif all(t in hay for t in tokens):
+        elif hits == len(tokens):
             scores.append(2)
+        elif partial and hits:
+            scores.append(3 + len(tokens) - hits)
         else:
             scores.append(-1)
     out = table.assign(_score=scores, _order=range(len(table)))
@@ -91,9 +155,17 @@ def search(text: str = "", *, as_frame: bool = False) -> pd.DataFrame | None:
         found = _rank(table, text)
         if found.empty:
             close = _closest(text, table)
-            if close is not None:
+            if close is None:
+                # typo fallback word by word: "nufus artis hizi" -> closest catalog words
+                words, _ = _tokens(text)
+                fixed = [_closest(w, table) or w for w in words]
+                if fixed != words:
+                    close = " ".join(fixed)
+            if close is not None and not _rank(table, close).empty:
                 found = _rank(table, close)
                 lines.append(f'"{text}" için sonuç yok, en yakın eşleşme "{close}" gösteriliyor:')
+        if found.empty:
+            found = _rank(table, text, partial=True)
         if found.empty:
             lines.append(
                 f'"{text}" için sonuç bulunamadı. Aradığınız veri katalogda yoksa '
@@ -102,6 +174,12 @@ def search(text: str = "", *, as_frame: bool = False) -> pd.DataFrame | None:
         else:
             lines.append(f"{len(found)} sonuç:\n")
             lines.extend(_entry(i, row) for i, (_, row) in enumerate(found.iterrows(), 1))
+            _, province = _tokens(text)
+            if province is not None:
+                lines.append(
+                    f'Yalnızca {province} için il düzeyindeki verilerde province="{province}" '
+                    f'ekleyin, ör. tuik.get("{found.iloc[0]["id"]}", province="{province}")'
+                )
     if as_frame:
         out: pd.DataFrame = found[_COLUMNS].reset_index(drop=True)
         return out

@@ -149,3 +149,28 @@ def test_frame_without_source_still_saves(
     out = capsys.readouterr().out
     assert "Kaydedildi" in out
     assert "Kaynak" not in out
+
+
+def test_named_index_is_written_as_column(tmp_path: Path) -> None:
+    # migration(format="matrix") names rows by origin in the index; saving must keep them
+    m = pd.DataFrame({"Adana": [0, 7], "Ankara": [5, 0]}, index=pd.Index(["Adana", "Ankara"]))
+    m.index.name = "origin"
+    m.columns.name = "destination"
+    for ext in (".csv", ".xlsx", ".dta", ".sav", ".parquet"):
+        path = tmp_path / f"m{ext}"
+        _save(m, path, csv_format="international")
+        back = {
+            ".csv": lambda p: pd.read_csv(p),
+            ".xlsx": lambda p: pd.read_excel(p, sheet_name="Veri"),
+            ".dta": lambda p: pd.read_stata(p),
+            ".sav": lambda p: pd.read_spss(p),
+            ".parquet": lambda p: pd.read_parquet(p),
+        }[ext](path)
+        assert list(back.columns) == ["origin", "Adana", "Ankara"], ext
+        assert list(back["origin"]) == ["Adana", "Ankara"], ext
+
+
+def test_default_index_not_written(tmp_path: Path) -> None:
+    path = tmp_path / "x.csv"
+    _save(_frame(), path, csv_format="international")
+    assert pd.read_csv(path).columns[0] == "year"

@@ -96,3 +96,30 @@ def test_every_row_findable_by_own_title() -> None:
 def test_bad_type() -> None:
     with pytest.raises(TypeError):
         tuik.search(5)  # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("il nüfusu", "population"),
+        ("Ankara nüfusu", "population"),
+        ("kadın nüfusu", "population"),
+        ("il bazında nüfus", "population"),
+        ("enflasyon verileri", "inflation"),
+        ("population by province", "population"),
+    ],
+)
+def test_everyday_phrasings_find_dataset(text: str, expected: str) -> None:
+    # suffixes ("nüfusu"), filler words ("il", "verileri", "by") and province names
+    # must not make a query come back empty
+    assert expected in _ids(text)[:3]
+
+
+def test_province_name_hint(capsys: pytest.CaptureFixture[str]) -> None:
+    tuik.search("Ankara nüfusu")
+    assert 'province="Ankara"' in capsys.readouterr().out
+
+
+def test_exact_queries_unchanged() -> None:
+    assert _ids("net göç")[0] == "migration_summary"
+    assert _ids("population")[0] == "population"
