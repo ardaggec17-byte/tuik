@@ -151,7 +151,8 @@ Each topic lists its datasets with the columns they return. Every table starts w
 ![Population pyramid of Türkiye, latest year vs 2007](https://raw.githubusercontent.com/ardaggec17-byte/tuik/main/examples/population_pyramid.png)
 
 ```python
-ages = tuik.get("population_by_age", start=2025)  # the chart above: examples/population_pyramid.py
+# the chart above: examples/population_pyramid.py
+ages = tuik.get("population_by_age", start=2025)
 tuik.get("population", province="all", start=2020)  # every province, 2020 onward
 ```
 

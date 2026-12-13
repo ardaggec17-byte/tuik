@@ -151,7 +151,8 @@ Her konu, veri setlerini döndürdükleri sütunlarla birlikte listeler. Her tab
 ![Türkiye nüfus piramidi, son yıl ve 2007](https://raw.githubusercontent.com/ardaggec17-byte/tuik/main/examples/population_pyramid.png)
 
 ```python
-ages = tuik.get("population_by_age", start=2025)  # yukarıdaki grafik: examples/population_pyramid.py
+# yukarıdaki grafik: examples/population_pyramid.py
+ages = tuik.get("population_by_age", start=2025)
 tuik.get("population", province="all", start=2020)  # bütün iller, 2020'den bugüne
 ```
 
