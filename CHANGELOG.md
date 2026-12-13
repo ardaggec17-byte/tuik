@@ -3,7 +3,7 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [0.7.0] - 2026-12-13
 
 ### Added
 - `tuik.get("DF_…")` and `tuik.sdmx_table(id)`: any of the 539 tables of TÜİK's SDMX service as a tidy long table (`period`, `date`, a Turkish label and a `_code` column per breakdown, `is_total`, `value`, `status`), with `start`/`end`/`save`/`refresh` like every dataset. Needs `TUIK_API_KEY`; cached for 7 days as compressed CSV; nothing is bundled or hosted.
