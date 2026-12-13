@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from collections import Counter
 
 import numpy as np
 import pandas as pd
@@ -10,10 +11,14 @@ import pandas as pd
 from tuik._sdmx import Obs
 from tuik._sdmx_struct import Dimension, Structure
 from tuik._text import tr_fold
+from tuik._warn import warn
+from tuik.errors import TuikDataWarning
 
 _RESERVED = {"period", "date", "is_total", "value", "status"}
 _NON_ALNUM = re.compile(r"[^a-z0-9]+")
 _QUARTER_MONTH = {"Q1": 1, "Q2": 4, "Q3": 7, "Q4": 10, "S1": 1, "S2": 7}
+_MAX_LISTED = 5
+_MAX_DECIMALS = 6
 
 
 def _period_date(period: str) -> pd.Timestamp | None:
@@ -102,3 +107,103 @@ def tidy(series: list[tuple[dict[str, str], list[Obs]]], struct: Structure) -> p
     df = df.sort_values(sort_by, kind="stable", na_position="last").reset_index(drop=True)
     df.attrs["constant"] = constant
     return df
+
+
+def _decimals(values: pd.Series) -> pd.Series:
+    """Decimal places each value was rounded to; ``_MAX_DECIMALS + 1`` if more."""
+    out = pd.Series(_MAX_DECIMALS + 1, index=values.index, dtype="int64")
+    for d in range(_MAX_DECIMALS, -1, -1):
+        rounded = (values - values.round(d)).abs() <= 1e-9 * values.abs().clip(lower=1)
+        out = out.mask(rounded, d)
+    return out
+
+
+def _nearest_total(
+    code: str, parents: dict[str, str], present: set[str], root: str | None
+) -> str | None:
+    """The closest ancestor of ``code`` that is in the table, else ``root``."""
+    seen: set[str] = set()
+    parent = parents.get(code)
+    while parent and parent not in seen:
+        if parent in present:
+            return parent
+        seen.add(parent)
+        parent = parents.get(parent)
+    return root
+
+
+def _total_mismatches(df: pd.DataFrame, dim: Dimension, name: str) -> list[str]:
+    col = f"{name}_code"
+    present = set(df[col].unique())
+    root = "_T" if "_T" in present else None
+    if root is None and dim.id == "REF_AREA" and "TR" in present:
+        root = "TR"
+    part_of = {c: _nearest_total(c, dim.parents, present, root) for c in present if c != root}
+    totals = {p for p in part_of.values() if p is not None}
+    part_of = {c: p for c, p in part_of.items() if p is not None}
+    if not totals:
+        return []
+    others = [c for c in df.columns if c.endswith("_code") and c != col]
+    keys = [*others, "period", "_total"]
+    parts = df.loc[df[col].isin(part_of), [*others, "period", col, "value"]]
+    parts = parts.assign(_total=parts[col].map(part_of), _decimals=_decimals(parts["value"]))
+    sums = parts.groupby(keys, dropna=False).agg(
+        parts_sum=("value", "sum"),
+        parts_n=("value", "size"),
+        parts_valued=("value", "count"),
+        parts_decimals=("_decimals", "max"),
+    )
+    tot = df.loc[df[col].isin(totals), [*others, "period", col, "value", name]]
+    tot = tot.rename(columns={col: "_total"}).set_index(keys)
+    j = sums.join(tot, how="inner").reset_index()
+    family = [*others, "_total"]
+    # Only periods with every part of the series present and published (two or
+    # more), and a published total.
+    full = j.groupby(family, dropna=False)["parts_n"].transform("max")
+    j = j[(j.parts_n >= 2) & (j.parts_n == full) & (j.parts_valued == j.parts_n)]
+    j = j[j["value"].notna()]
+    if j.empty:
+        return []
+    diff = (j.parts_sum - j["value"]).abs()
+    # Published figures are rounded: allow half a unit of the last published
+    # decimal per part (none for unrounded values), or 0.1%.
+    decimals = np.maximum(j.parts_decimals, _decimals(j["value"]))
+    unit = np.where(decimals <= _MAX_DECIMALS, 10.0**-decimals, 0.0)
+    tolerance = np.maximum(0.5 * j.parts_n * unit, 0.001 * j["value"].abs())
+    j = j.assign(ok=diff <= tolerance, evidence=(diff <= tolerance) & (j["value"] != 0))
+    # A series of totals is additive when its parts add up, with non-zero totals,
+    # in at least two periods and 90% of all; index and rate tables stay silent.
+    stats = j.groupby(family, dropna=False).agg(
+        evidence=("evidence", "sum"), ok=("ok", "sum"), n=("ok", "size")
+    )
+    additive = stats[(stats.evidence >= 2) & (stats.ok >= 0.9 * stats.n)].index
+    bad = j[~j.ok & j.set_index(family).index.isin(additive)]
+    return [f"{p} {label}" for p, label in zip(bad["period"], bad[name])]
+
+
+def check_totals(df: pd.DataFrame, struct: Structure) -> list[str]:
+    """Warn where a total row differs from the sum of its parts.
+
+    Each dimension with totals (``_T``, a parent code, or Türkiye next to its
+    regions) is checked within every combination of the other dimensions; only
+    series whose parts add up in most periods are judged, so index and rate
+    tables are left alone. Returns the ``"<period> <total label>"`` found.
+    """
+    found: list[str] = []
+    for dim, name in zip(struct.dimensions, _column_names(list(struct.dimensions))):
+        if f"{name}_code" not in df.columns:
+            continue
+        bad = _total_mismatches(df, dim, name)
+        if bad:
+            counts = Counter(bad)
+            entries = [f"{k} ({n} series)" if n > 1 else k for k, n in counts.items()]
+            listed = ", ".join(entries[:_MAX_LISTED])
+            if len(entries) > _MAX_LISTED:
+                listed += f" and {len(entries) - _MAX_LISTED} more"
+            warn(
+                f"TÜİK source data inconsistency (total differs from the sum of its parts, "
+                f"{name}): {listed}",
+                TuikDataWarning,
+            )
+            found.extend(bad)
+    return found

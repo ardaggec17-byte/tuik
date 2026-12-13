@@ -301,6 +301,7 @@ df = tuik.get("DF_TRAFIK_KAZA_HAFTANIN_GUNLERI_OLU_YARALI_V1", start=2025)
 - Sütun adları TÜİK'in Türkçe kavram adlarından gelir (`gun`, `cinsiyet`); etiketler yayımlandığı gibi Türkçe kalır.
 - `is_total`, tablodaki başka satırların toplamı olan satırda `True` olur ("Toplam" kategorisi, alt grupları da bulunan bir yaş grubu gibi üst kodlar ya da bölgelerinin yanında Türkiye). `df[~df["is_total"]]` yalnızca en ayrıntılı satırları bırakır; hiçbir şey iki kez sayılmaz.
 - Bütün tabloda tek değeri olan kırılımlar sütun olmaz; `df.attrs["constant"]` içindedir.
+- Her tablo indirilirken kontrol edilir: TÜİK'in kendi rakamlarında bir toplam parçalarının toplamından farklıysa `TuikDataWarning` bunu söyler (endeks ve oran tabloları kontrol edilmez).
 - `start`, `end`, `save` ve `refresh` her veri setindeki gibi çalışır (`"2024-Q2"` değil, `start="2024-04"`). Tablo 7 gün önbellekte tutulur.
 - Pakette ya da bir sunucuda hiçbir veri tutulmaz: her tablo sizin anahtarınızla TÜİK'ten indirilir. Birkaç tablo 100 MB'ı aşar ve birkaç dakika sürer; önce bir uyarı bunu söyler. TÜİK'in listelediği on tabloda henüz veri yok; `search()` bunları işaretler, `get()` indirmeden bunu söyler.
 

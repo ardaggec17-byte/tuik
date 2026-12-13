@@ -227,3 +227,17 @@ def test_stale_cache_used_when_structure_unreachable(
     with pytest.warns(UserWarning, match="using cached data from"):
         again = tuik.sdmx_table(FLOW, refresh=False)
     pd.testing.assert_frame_equal(df, again)
+
+
+def test_totals_checked_on_download_only(fake: FakeSdmx, monkeypatch: pytest.MonkeyPatch) -> None:
+    calls: list[int] = []
+    monkeypatch.setattr(sdmx_tables, "check_totals", lambda df, struct: calls.append(len(df)) or [])
+    tuik.sdmx_table(FLOW)
+    tuik.sdmx_table(FLOW)  # from the cache: not checked again
+    assert calls == [45]
+
+
+def test_fixture_table_has_consistent_totals(fake: FakeSdmx) -> None:
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", tuik.TuikDataWarning)
+        tuik.sdmx_table(FLOW)

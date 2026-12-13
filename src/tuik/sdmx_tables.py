@@ -11,7 +11,7 @@ from tuik._entry import data_function
 from tuik._fetch import collects_stale
 from tuik._sdmx_catalog import flow
 from tuik._sdmx_struct import structure
-from tuik._sdmx_tidy import tidy
+from tuik._sdmx_tidy import check_totals, tidy
 from tuik._version import __version__
 from tuik._warn import warn
 from tuik.errors import TuikConnectionError
@@ -60,6 +60,7 @@ def sdmx_table(dataflow: str, *, refresh: bool = False) -> pd.DataFrame:
         _fetch.note_stale(key, cached[1])
         return _finish(cached[0], row, url, cached[1])
     df = tidy(_sdmx.parse_any(xml, url), struct)
+    check_totals(df, struct)
     retrieved_at = datetime.now(timezone.utc)
     try:
         _cache.write_frame(key, df, retrieved_at)

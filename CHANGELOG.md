@@ -3,6 +3,14 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+- SDMX tables are checked when downloaded: a `TuikDataWarning` names each total that differs from the sum of its parts (allowing for rounding). Only series whose parts add up in most periods are judged, so index, rate and share tables that are not sums stay silent. Of the 529 tables with data, four show such differences in TÜİK's own figures.
+
+### Fixed
+- `tuik.get()` failed on `DF_UHTI_COGRAFI_C`, `DF_UHTI_HIZMET_COGRAFI_C`, `DF_UHTI_HIZMET_EKONOMIK_C` and `DF_UHTI_HIZMET_TURU_C`, where TÜİK sends some periods twice (a confidential observation without a value next to the published one). The published value is kept.
+
 ## [0.7.0] - 2026-12-13
 
 ### Added
