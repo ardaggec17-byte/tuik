@@ -127,3 +127,26 @@ def test_province_name_hint(capsys: pytest.CaptureFixture[str]) -> None:
 def test_exact_queries_unchanged() -> None:
     assert _ids("net göç")[0] == "migration_summary"
     assert _ids("population")[0] == "population"
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("fiyat artışı", "inflation"),
+        ("çalışan sayısı", "unemployment"),
+        ("işsiz sayısı", "unemployment"),
+        ("boşanma oranı", "divorces"),
+        ("mülteci", "citizenship"),
+        ("Suriyeli", "citizenship"),
+        ("refugees", "citizenship"),
+        ("yaşlı nüfus", "age_dependency"),
+    ],
+)
+def test_synonyms_and_rare_words_rank_first(text: str, expected: str) -> None:
+    # a word that only one dataset has ("yaşlı", "işsiz") outranks a common one ("nüfus")
+    assert _ids(text)[0] == expected
+
+
+def test_typo_fallback_keeps_first_letter() -> None:
+    # "wages" is not in the catalog; it must not be "corrected" to "ages"
+    assert _ids("wages") == []

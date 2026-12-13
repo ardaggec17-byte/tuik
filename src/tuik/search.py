@@ -97,33 +97,44 @@ def _keywords(row: pd.Series) -> list[str]:
     return [k for k in str(row["keywords"]).split(";") if k]
 
 
+def _hay(row: pd.Series) -> tuple[set[str], str, str]:
+    """Exact phrases, titles and all searchable text of one catalog row, folded."""
+    whole = {tr_fold(row["id"]), tr_fold(row["id"].replace("_", " "))}
+    whole |= {tr_fold(row["title_tr"]), tr_fold(row["title_en"])}
+    whole |= {tr_fold(k) for k in _keywords(row)}
+    titles = tr_fold(f"{row['title_tr']} {row['title_en']}")
+    hay = " ".join([tr_fold(row["id"].replace("_", " ")), titles, *map(tr_fold, _keywords(row))])
+    return whole, titles, hay
+
+
 def _rank(table: pd.DataFrame, text: str, partial: bool = False) -> pd.DataFrame:
-    """Rows matching every word (best first); with ``partial``, rows matching any word."""
+    """Rows matching every word (best first); with ``partial``, rows matching any word.
+
+    Within a tier, rows matching rarer words come first: "yaşlı" (one dataset) counts
+    for more than "nüfus" (many datasets).
+    """
     query = tr_fold(text).strip()
     tokens, _ = _tokens(text)
-    scores: list[int] = []
-    for _, row in table.iterrows():
-        whole = {tr_fold(row["id"]), tr_fold(row["id"].replace("_", " "))}
-        whole |= {tr_fold(row["title_tr"]), tr_fold(row["title_en"])}
-        whole |= {tr_fold(k) for k in _keywords(row)}
-        titles = tr_fold(f"{row['title_tr']} {row['title_en']}")
-        hay = " ".join(
-            [tr_fold(row["id"].replace("_", " ")), titles, *map(tr_fold, _keywords(row))]
-        )
-        hits = sum(_hit(t, hay) for t in tokens)
+    rows = [_hay(row) for _, row in table.iterrows()]
+    spread = {t: sum(_hit(t, hay) for _, _, hay in rows) or 1 for t in tokens}
+    tiers: list[int] = []
+    weights: list[float] = []
+    for whole, titles, hay in rows:
+        matched = [t for t in tokens if _hit(t, hay)]
+        weights.append(-sum(1 / spread[t] for t in matched))
         if query in whole:
-            scores.append(0)
+            tiers.append(0)
         elif all(_hit(t, titles) for t in tokens):
-            scores.append(1)
-        elif hits == len(tokens):
-            scores.append(2)
-        elif partial and hits:
-            scores.append(3 + len(tokens) - hits)
+            tiers.append(1)
+        elif len(matched) == len(tokens):
+            tiers.append(2)
+        elif partial and matched:
+            tiers.append(3)
         else:
-            scores.append(-1)
-    out = table.assign(_score=scores, _order=range(len(table)))
-    out = out[out["_score"] >= 0].sort_values(["_score", "_order"])
-    ranked: pd.DataFrame = out.drop(columns=["_score", "_order"])
+            tiers.append(-1)
+    out = table.assign(_tier=tiers, _weight=weights, _order=range(len(table)))
+    out = out[out["_tier"] >= 0].sort_values(["_tier", "_weight", "_order"])
+    ranked: pd.DataFrame = out.drop(columns=["_tier", "_weight", "_order"])
     return ranked
 
 
@@ -132,7 +143,10 @@ def _closest(text: str, table: pd.DataFrame) -> str | None:
     for _, row in table.iterrows():
         for phrase in [row["id"], *_keywords(row), *str(row["title_tr"]).split()]:
             vocab.setdefault(tr_fold(phrase), phrase)
-    match = difflib.get_close_matches(tr_fold(text), list(vocab), n=1, cutoff=0.75)
+    folded = tr_fold(text)
+    # a typo rarely changes the first letter; without this "wages" becomes "ages"
+    same_start = [w for w in vocab if w[:1] == folded[:1]]
+    match = difflib.get_close_matches(folded, same_start, n=1, cutoff=0.75)
     return vocab[match[0]] if match else None
 
 
