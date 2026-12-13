@@ -266,6 +266,54 @@ def parse_generic(xml: str, url: str) -> list[ParsedSeries]:
     return out
 
 
+_ANY_PERIOD = re.compile(r"\d{4}(-(0[1-9]|1[0-2]|Q[1-4]|S[12]|W\d{2}))?")
+_ANY_MISSING = ("", "NaN", "-")
+
+Obs = tuple[str, float, dict[str, str]]
+
+
+def parse_any(xml: str, url: str) -> list[tuple[dict[str, str], list[Obs]]]:
+    """Parse an SDMX-ML 2.1 Generic data message with any period form.
+
+    Returns ``(series key, [(period as published, value, observation attributes)])``;
+    missing values (``NaN``, empty, ``-`` or no ``ObsValue``) become ``nan``.
+    """
+    if "<!DOCTYPE" in xml[:4096] or "<!ENTITY" in xml:
+        raise _bad(url, "SDMX response contains a DOCTYPE or ENTITY declaration")
+    try:
+        root = ET.fromstring(xml)
+    except ET.ParseError as exc:
+        raise _bad(url, f"SDMX response is not well-formed XML ({exc})") from None
+    if root.tag != _MESSAGE + "GenericData":
+        raise _bad(url, f"expected an SDMX-ML 2.1 GenericData message, got <{root.tag}>")
+    out: list[tuple[dict[str, str], list[Obs]]] = []
+    for series in root.iter(_GENERIC + "Series"):
+        key_el = series.find(_GENERIC + "SeriesKey")
+        key = {} if key_el is None else {v.get("id", ""): v.get("value", "") for v in key_el}
+        obs: list[Obs] = []
+        seen: set[str] = set()
+        for o in series.iter(_GENERIC + "Obs"):
+            dim = o.find(_GENERIC + "ObsDimension")
+            period = None if dim is None else dim.get("value")
+            if period is None or not _ANY_PERIOD.fullmatch(period):
+                raise _bad(url, f"TIME_PERIOD {period!r} is not a known period in series {key}")
+            if period in seen:
+                raise _bad(url, f"period {period} appears twice in series {key}")
+            seen.add(period)
+            value_el = o.find(_GENERIC + "ObsValue")
+            text = None if value_el is None else value_el.get("value")
+            value = math.nan if text is None or text.strip() in _ANY_MISSING else _number(text, url)
+            attrs_el = o.find(_GENERIC + "Attributes")
+            attrs = (
+                {} if attrs_el is None else {v.get("id", ""): v.get("value", "") for v in attrs_el}
+            )
+            obs.append((period, value, attrs))
+        out.append((key, obs))
+    if not out:
+        raise _bad(url, "SDMX response contains no series")
+    return out
+
+
 def _number(text: str | None, url: str) -> float:
     if text is None or text.strip() in _MISSING:
         return math.nan
