@@ -3,7 +3,7 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [0.6.0] - 2026-12-13
 
 ### Added
 - `tuik.search(text)`: searches the catalog in Turkish or English (case and Turkish letters ignored, typos redirected to the closest word) and prints a ready-to-run line of code for each match. `tuik.search()` lists every dataset by topic; `as_frame=True` returns a table instead of printing.
