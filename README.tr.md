@@ -11,6 +11,8 @@ tuik.search("nüfus")  # veri setini bul
 df = tuik.get("population", province="all", start=2020)  # indir
 ```
 
+**İçindekiler:** [Kurulum](#kurulum) · [Hızlı başlangıç](#hızlı-başlangıç) · [Veri setleri](#veri-setleri) · [Ortak argümanlar](#bütün-veri-setlerinde-ortak-argümanlar) · [Konulara göre](#konulara-göre-veri-setleri) · [API anahtarı](#api-anahtarı) · [Kullanım notları](#kullanım-notları) · [Atıf](#atıf)
+
 > Bu proje resmî değildir. TÜİK ile ilgisi veya bağlantısı yoktur; TÜİK tarafından desteklenmemekte ya da onaylanmamaktadır.
 
 [![PyPI](https://img.shields.io/pypi/v/tuik)](https://pypi.org/project/tuik/)
@@ -218,243 +220,70 @@ tuik.get("migration", origin="Adana", start=2024)
 - `reason` değerleri: `total`, `job_transfer`, `new_job`, `education`, `family`, `better_housing`, `family_dependent`, `return`, `health_care`, `home_purchase`, `retirement`, `other`, `unknown`.
 - `migration_summary`'de Türkiye satırında `inflow = outflow` ve `net = 0` olur: Türkiye içinde bir ilden ayrılan herkes başka bir ile varır.
 
-## Kullanım
-
-### `tuik.provinces()`
-
-81 ilin statik referans listesi (plaka kodu, ad, TÜİK'in büyük harfli yazımı, İBBS kodları). Diğer fonksiyonlarda il argümanı olarak ad (büyük/küçük harf ve Türkçe karakter duyarsız) veya plaka kodu verilebilir.
+### İsimler
 
 ```python
-tuik.provinces().head()
+tuik.get("baby_names", sex="female", start=2024)
 ```
 
+| Kimlik | Ne verir | Kırılım sütunları | Yıllar |
+|---|---|---|---|
+| `baby_names` | yeni doğanlara en çok verilen isimler: `rank`, `name`, `count` | `sex` | 2018 – 2025, iller de |
+| `common_names` | bütün nüfusta en yaygın isimler: `rank`, `name`, `count` | `sex` | 2018 – 2025, iller de |
+| `common_surnames` | en yaygın soyadları: `rank`, `surname`, `count` | — | 2018 – 2025, iller de |
+
+- `sex=`: `"male"` ya da `"female"` (`"erkek"` ve `"kadın"` da olur); verilmezse ikisi de gelir.
+- TÜİK her yer, yıl ve cinsiyet için yalnızca ilk 30 sırayı yayımlar. Sayısı eşit isimler aynı sırayı paylaşır; bu yüzden bir grupta 30'dan birkaç fazla ya da eksik satır olabilir.
+- `name_upper` / `surname_upper`, TÜİK'in büyük harfli yazımıdır; başka kaynaklarla birleştirmede işe yarar.
+- İlk çağrı her yıl ve cinsiyet için ayrı bir tablo indirir (aralarında yaklaşık bir saniye); sonraki çağrılar önbellekten okur.
+
+### Fiyatlar ve işgücü
+
+Bu ikisi ücretsiz bir TÜİK API anahtarı ister; bkz. [API anahtarı](#api-anahtarı).
+
+```python
+tuik.get("inflation", start="2025-01")
 ```
-   code            name      name_upper nuts1 nuts2  nuts3
-0     1           Adana           ADANA   TR6  TR62  TR621
-1     2        Adıyaman        ADIYAMAN   TRC  TRC1  TRC12
-2     3  Afyonkarahisar  AFYONKARAHİSAR   TR3  TR33  TR332
-3     4            Ağrı            AĞRI   TRA  TRA2  TRA21
-4     5          Amasya          AMASYA   TR8  TR83  TR834
-```
 
-Yukarıdaki grafiği de içeren tam örnek [`examples/internal_migration.ipynb`](https://github.com/ardaggec17-byte/tuik/blob/main/examples/internal_migration.ipynb) dosyasındadır (matplotlib için `pip install "tuik[examples]"`).
-
-## Diğer veri setleri (v0.2)
-
-On iki fonksiyon daha, TÜİK Nüfus İstatistikleri Portalı'ndan temiz DataFrame'ler döndürür. Hepsinin imzası `tuik.<fonksiyon>(province=None, year=None, refresh=False)` biçimindedir, `province` ve `year` için `population()` gibi davranır ve `year, level, province_code, province` sütunlarıyla başlar. Sayımlar nullable `Int64`; oranlar, yaşlar ve ortalamalar `Float64` olur. Değerler TÜİK'in yayımladığı gibidir (yuvarlanmaz). Aşağıdaki yıl aralıkları, aksi belirtilmedikçe hem Türkiye hem iller için geçerlidir; yeni yıllar TÜİK yayımladıkça gelir.
-
-| Fonksiyon | Ana sütunlar | Yıllar |
+| Kimlik | Ne verir | Yıllar |
 |---|---|---|
-| `births()` | `births`, `crude_birth_rate`, `total_fertility_rate` | 2009-2025 |
-| `deaths()` | `deaths`, `crude_death_rate`, `infant_deaths`, `infant_mortality_rate`, `under5_deaths`, `under5_mortality_rate` | 2009-2025 |
-| `marriages()` | `marriages`, `crude_marriage_rate`, `mean_age_first_marriage_male`, `mean_age_first_marriage_female` | 2010-2025 |
-| `divorces()` | `divorces`, `crude_divorce_rate` | 2001-2025 |
-| `migration_summary()` | `inflow`, `outflow`, `net`, `net_migration_rate` | 2008-2025 |
-| `international_migration()` | `inflow`, `inflow_male`, `inflow_female`, `outflow`, `outflow_male`, `outflow_female` | 2016-2024 |
-| `migration_reasons()` | uzun: `direction` (`in`/`out`), `reason`, `count` | 2018-2025 |
-| `population_indicators()` | `growth_rate`, `density`, `median_age`, `median_age_male`, `median_age_female` | Türkiye 1935-2025; iller: `density` 1935-, `median_age*` 1985-, `growth_rate` 2008- |
-| `age_dependency()` | `total`, `age_0_14`, `age_15_64`, `age_65_plus` (ve `male_*`/`female_*`), `share_*`, bağımlılık oranları | 1935-2025 (illerde 1940 yok) |
-| `households()` | `households`, `mean_household_size`, `one_person`, `nuclear_family_plus_others`, `single_nuclear_family`, `multi_person_no_nuclear` | 2008-2025 (`households` 2012-, hanehalkı tipleri 2014-, `mean_household_size` 2008-) |
-| `marital_status()` | uzun: `status`, `sex`, `count` | Türkiye 1935-2025; iller 2008-2025 |
-| `foreign_population()` | `total`, `male`, `female` | 2008-2025 |
+| `inflation` | aylık `date`, `cpi` (tüketici fiyat endeksi, 2025=100), `monthly_change`, `ytd_change`, `annual_change`, `annual_avg_change` (yüzde, yayımlandığı gibi) | 2005-01'den bugüne, yalnızca Türkiye |
+| `unemployment` | aylık `date`, `unemployment_rate`, `employment_rate`, `participation_rate` (yüzde, 15+ yaş), hepsinin mevsimsellikten arındırılmışı da (`_sa`), ve `labour_force`, `employed`, `unemployed` (bin kişi) | 2005-01'den bugüne, yalnızca Türkiye |
+
+- İkisinde de `date` sütunu var; tek bir `merge(on="date")` ile birleşirler.
+- TÜİK, TÜFE'yi Ocak 2026'da 2025=100 tabanına taşıdı; önceki aylar TÜİK'in zincirlenmiş geriye dönük serisidir. Hanehalkı İşgücü Araştırması'nın yöntemi 2021'de değişti; 2021 öncesiyle karşılaştırırken dikkatli olun. İki not da `df.attrs["notes"]` içindedir.
+
+### Eğitim ve konut
 
 ```python
-tuik.deaths(province=["Ankara", "İzmir"], year=2023)
+tuik.get("education", province="all", start=2024)
 ```
 
-```
-   year     level  province_code province  deaths  crude_death_rate  infant_deaths  infant_mortality_rate  under5_deaths  under5_mortality_rate
-0  2023  province              6   Ankara   29856               5.1            463                    8.5            566                   10.3
-1  2023  province             35    İzmir   30842               6.9            317                    8.1            384                    9.8
-```
+| Kimlik | Ne verir | Kırılım sütunları | Yıllar |
+|---|---|---|---|
+| `education` | `total`, `male`, `female` ve her cinsiyetin kendi toplamı içindeki payı (`male_pct`, `female_pct`), 6 ve üstü yaş | `education` (`total`, `illiterate`, `literate_no_school`, `primary_school`, `primary_education`, `lower_secondary`, `upper_secondary`, `higher_education`, `masters_or_higher`, `unknown`) | 2008 – 2025, iller de |
+| `dwellings` | mülkiyet durumuna (`tenure_owner`, `tenure_tenant`, …), oda sayısına, ısınma türüne ve yakıta göre hane sayıları; `mean_rooms`, `rooms_per_person` | — | 2021 sayımı, iller de |
+| `dwelling_facilities` | olanağı konutun `inside` (içinde), `outside` (dışında) olan ya da hiç olmayan (`none`) haneler ve `total` | `facility` (`piped_water`, `toilet`, `bathroom`) | 2021 sayımı, iller de |
+| `buildings` | binanın yapım yılına (`built_1980_or_earlier`, …) ve kat sayısına (`floors_1` … `floors_6_or_more`) göre hane sayıları, `mean_floors` | — | 2021 sayımı, iller de |
+
+### Haritalar ve iller
 
 ```python
-tuik.births(year=2023)  # Türkiye
-tuik.marriages(year=2023)
-tuik.divorces(year=2023)
-tuik.international_migration(province="İstanbul", year=2024)
-tuik.population_indicators(year=2024)
-tuik.age_dependency(year=2024)
-tuik.households(year=2024)
-tuik.foreign_population(year=2024)
+tuik.province_shapes().merge(tuik.get("migration_summary", province="all", start=2025))
 ```
 
-`migration_reasons()` ve `marital_status()` uzun tablolardır:
-
-```python
-tuik.migration_reasons(province="Ankara", year=2024).head()
-```
-
-```
-   year     level  province_code province direction        reason   count
-0  2024  province              6   Ankara        in         total  202402
-1  2024  province              6   Ankara        in  job_transfer   24074
-2  2024  province              6   Ankara        in       new_job   19217
-3  2024  province              6   Ankara        in     education   32839
-4  2024  province              6   Ankara        in        family   11609
-```
-
-**`migration_summary()` ve Türkiye satırı.** İller için `inflow` (gelen), `outflow` (giden) ve `net` verir. TÜİK, Türkiye için yalnızca tek bir "toplam iç göç" değeri yayımlar; ülke içi göçte gidenler ile gelenler aynı kişiler olduğundan Türkiye satırlarında `inflow = outflow = toplam`, `net = 0` ve `net_migration_rate = 0.0` olur.
-
-```python
-tuik.migration_summary(province=["Ankara", "İstanbul"], year=2024)
-```
-
-```
-   year     level  province_code  province  inflow  outflow    net  net_migration_rate
-0  2024  province              6    Ankara  202402   150373  52029                 8.9
-1  2024  province             34  İstanbul  395485   369453  26032                 1.6
-```
-
-**İl takma adları.** Yaygın kısa ve eski adlar tanınır: Afyon, Antep, Urfa, Maraş, K.Maraş, İçel ve Elaziz (resmî adlara ve plaka kodlarına ek olarak).
-
-### `tuik.datasets()` ve `tuik.dataset()` (kullanımdan kalkıyor)
-
-> 0.6.0'dan itibaren `FutureWarning` verir ve ileriki bir sürümde kaldırılacak. Veri setlerini listelemek için `tuik.search()`, indirmek için `tuik.get(id)` kullanın.
-
-`datasets()` portalın 50 veri setlik kataloğunu listeler (`name`, `title_tr`, `topic`, `function`, `supported`, `page`). `dataset()` desteklenen 27 veri setinden istediğinizi TÜİK'in özgün Türkçe sütun başlıklarıyla döndürür.
-
-```python
-tuik.datasets().head(3)
-```
-
-```
-            name                 title_tr   topic function  supported   page
-0     CanliDogum       Canlı Doğum Sayısı  births   births       True  Dogum
-1  KabaDogumHizi          Kaba Doğum Hızı  births   births       True  Dogum
-2   ToplamDoHizi  Toplam Doğurganlık Hızı  births   births       True  Dogum
-```
-
-```python
-tuik.dataset("CanliDogum", year=2023)
-```
-
-```
-   year    level  province_code province  Canlı Dogum Sayısı
-0  2023  country           <NA>  Türkiye              963075
-```
-
-Desteklenmeyen veri setleri (ek filtre gerektirenler) `ValueError` fırlatır; bilinmeyen adlarda yakın bir öneri sunulur. `dataset()` için bir veri setinin Türkiye ve il tabloları farklı sütunlara sahip olabilir (örneğin `UlkeIciGoc`).
-
-## İsimler (v0.3)
-
-Üç fonksiyon, TÜİK'in isim istatistiklerini Türkiye ve iller için 2018'den itibaren döndürür:
-
-| Fonksiyon | Ne döndürür |
+| Kimlik | Ne verir |
 |---|---|
-| `baby_names(sex=None, province=None, year=None, refresh=False)` | Yeni doğan bebeklere en çok verilen isimler |
-| `common_names(sex=None, province=None, year=None, refresh=False)` | Tüm nüfusta en çok kullanılan isimler |
-| `common_surnames(province=None, year=None, refresh=False)` | En yaygın soyadları |
+| `provinces` | 81 il: `code` (plaka kodu), `name`, `name_upper` (TÜİK yazımı), `nuts1`, `nuts2`, `nuts3` |
+| `province_shapes` | il sınırları, geopandas `GeoDataFrame` olarak: `province_code`, `province`, `nuts1`–`nuts3`, `geometry` (WGS 84). `pip install "tuik[geo]"` gerekir. |
 
-`province` ve `year`, `population()` ile aynı şekilde çalışır (`year=None` mevcut bütün yılları döndürür). `sex` için `None` (ikisi), `"male"` ya da `"female"` verilir (`"erkek"` ve `"kadın"` da kabul edilir). Sütunlar `year, level, province_code, province, sex, rank, name, count, name_upper` şeklindedir; `common_surnames()` içinde `sex` yoktur, `surname` ve `surname_upper` kullanılır. `year=None` ile her yıl (ve her cinsiyet) için ayrı bir tablo, aralarında yaklaşık 1 sn bırakılarak indirilir; bu yüzden ilk çağrı biraz sürer, sonraki çağrılar önbellekten okunur.
+- `province_shapes()`, il düzeyindeki her tabloyla aynı `province_code` ve `province` sütunlarını taşır; harita tek bir `merge` uzaklıktadır. Ardından `.plot("net_migration_rate")` haritayı çizer (sayfanın başındaki harita: [`examples/net_migration_map.py`](https://github.com/ardaggec17-byte/tuik/blob/main/examples/net_migration_map.py)). `.explore()` notebook'ta etkileşimli harita verir (`pip install folium mapclassify` gerekir).
+- Sınır dosyası ilk kullanımda TÜİK'in coğrafi portalından (cip.tuik.gov.tr) indirilir ve önbelleğe alınır; pakete gömülü değildir. Yalnızca bugünkü 81 ilin sınırları vardır.
+- İl argümanları her yerde yaygın kısa ve eski adları da tanır: Afyon, Antep, Urfa, Maraş, K.Maraş, İçel ve Elaziz.
 
-```python
-tuik.baby_names(sex="female", year=2024).head(3)
-```
+## API anahtarı
 
-```
-   year    level  province_code province     sex  rank    name  count name_upper
-0  2024  country           <NA>  Türkiye  female     1   Defne   7447      DEFNE
-1  2024  country           <NA>  Türkiye  female     2    Asel   7337       ASEL
-2  2024  country           <NA>  Türkiye  female     3  Zeynep   6523     ZEYNEP
-```
-
-```python
-tuik.common_names(sex="male", year=2024).head(3)
-```
-
-```
-   year    level  province_code province   sex  rank     name    count name_upper
-0  2024  country           <NA>  Türkiye  male     1   Mehmet  1285141     MEHMET
-1  2024  country           <NA>  Türkiye  male     2  Mustafa  1066554    MUSTAFA
-2  2024  country           <NA>  Türkiye  male     3    Ahmet   863817      AHMET
-```
-
-```python
-tuik.common_surnames(year=2024).head(3)
-```
-
-```
-   year    level  province_code province  rank surname    count surname_upper
-0  2024  country           <NA>  Türkiye     1  Yılmaz  1174516        YILMAZ
-1  2024  country           <NA>  Türkiye     2    Kaya   894360          KAYA
-2  2024  country           <NA>  Türkiye     3   Demir   871107         DEMİR
-```
-
-Türkiye'de 2024'te bebeklere en çok verilen 5 isim:
-
-| Sıra | Erkek | Sayı | Kız | Sayı |
-|---|---|---|---|---|
-| 1 | Alparslan | 8070 | Defne | 7447 |
-| 2 | Göktuğ | 5674 | Asel | 7337 |
-| 3 | Yusuf | 4870 | Zeynep | 6523 |
-| 4 | Metehan | 4756 | Asya | 5029 |
-| 5 | Ömer Asaf | 4237 | Gökçe | 4754 |
-
-Notlar:
-
-- TÜİK her yer, yıl ve cinsiyet için yalnızca ilk 30 sırayı yayımlar.
-- Sayısı eşit olan isimler aynı sırayı paylaşır; bu yüzden bir grupta 30'dan fazla satır olabilir (eşitlikten sonra sıra atlandığında daha az da olabilir).
-- Veri 2018'den itibaren vardır.
-- `name` ve `surname`, TÜİK'in büyük harfli yazımının Türkçe kurallarla başlık düzenine çevrilmiş hâlidir ("İLAYDA", "İlayda" olur); `name_upper` ve `surname_upper` TÜİK'in özgün yazımını korur.
-
-## Haritalar (v0.4)
-
-`tuik.province_shapes()`, 81 ilin sınırlarını geopandas `GeoDataFrame` olarak verir. İçindeki `province_code` ve `province` sütunları diğer bütün il tablolarındakiyle aynıdır, yani harita tek bir `merge` uzaklığındadır. İsteğe bağlı harita eklentisi gerekir:
-
-```bash
-pip install "tuik[geo]"
-```
-
-```python
-import tuik
-
-net = tuik.migration_summary(province="all", year=2025)
-m = tuik.province_shapes().merge(net, on=["province_code", "province"])
-m.plot("net_migration_rate", cmap="RdBu", legend=True)  # resim (matplotlib)
-m.explore("net_migration_rate")  # notebook'ta etkileşimli harita
-```
-
-![İllere göre net iç göç hızı, 2025](https://raw.githubusercontent.com/ardaggec17-byte/tuik/main/examples/net_migration_map.png)
-
-Bu grafiğin tam kodu: [`examples/net_migration_map.py`](examples/net_migration_map.py).
-
-- Sütunlar: `province_code` (Int64), `province`, `nuts1`, `nuts2`, `nuts3`, `geometry`. Her il bir satır, koordinatlar WGS 84 (EPSG:4326).
-- Birleştirmeyi `province_code` ve `province` sütunlarının ikisiyle yapın; böylece pandas `province_x` / `province_y` oluşturmaz.
-- `.explore()` için ayrıca `pip install folium mapclassify` gerekir.
-- Sınır dosyası TÜİK Coğrafi İstatistik Portalı'ndan (cip.tuik.gov.tr) gelir. İlk kullanımda indirilir ve diğer veriler gibi önbelleğe alınır; pakete gömülü değildir. İl adları ve NUTS kodları `tuik.provinces()` tablosundan alınır.
-- Yalnızca bugünkü 81 ilin sınırı vardır. Tarihî illerin (örneğin 1927 nüfus tablolarındakiler) `province_code` değeri yoktur, birleştirmede düşerler.
-- Diğer bütün tablolarda olduğu gibi harita verisinde de kaynak olarak TÜİK'i gösterin (`tuik.cite(df)`).
-
-## Enflasyon ve işsizlik (v0.5)
-
-`tuik.inflation()` ve `tuik.unemployment()`, Ocak 2005'ten itibaren aylık ulusal serileri verir: her ay bir satır ve bir `date` sütunu. Böylece iki tablo tek bir `merge` ile birleşir:
-
-```python
-import tuik
-
-df = tuik.inflation().merge(tuik.unemployment(), on="date")
-df[["date", "annual_change", "unemployment_rate_sa"]].tail()
-```
-
-4 Aralık 2026 tarihli çıktı (birleştirme iki tabloda da bulunan ayları tutar):
-
-```
-          date  annual_change  unemployment_rate_sa
-257 2026-06-01          32.11                   7.7
-258 2026-07-01          31.75                   8.2
-259 2026-08-01          31.51                   7.8
-260 2026-09-01          29.73                   8.4
-261 2026-10-01          29.77                   8.3
-```
-
-- `inflation()` sütunları: `date`, `cpi` (tüketici fiyat endeksi, 2025=100), `monthly_change` (aylık), `ytd_change` (önceki yılın Aralık ayına göre), `annual_change` (yıllık), `annual_avg_change` (on iki aylık ortalamalara göre). Değişimler yüzde cinsinden, yayımlandığı gibidir.
-- `unemployment()` sütunları: `date`, `unemployment_rate` (işsizlik oranı), `employment_rate` (istihdam oranı), `participation_rate` (işgücüne katılım oranı). Oranlar yüzde cinsinden, 15 yaş ve üstü, iki cinsiyetin toplamıdır; her birinin mevsimsellikten arındırılmış hâli de vardır (`_sa`). Ayrıca `labour_force` (işgücü), `employed` (istihdam) ve `unemployed` (işsiz) bin kişi cinsinden, mevsimsellikten arındırılmamış olarak gelir.
-- TÜİK, Ocak 2026'da TÜFE'nin baz yılını 2025=100 olarak değiştirdi. Önceki aylar TÜİK'in geriye doğru zincirlediği seridir; değişim oranları yayımlandığı gibidir. TÜİK, 2021'de Hanehalkı İşgücü Araştırması'nın yöntemini değiştirdi; 2021 öncesiyle sonrasını karşılaştırmadan önce TÜİK'in metaverisine bakın. İki not da `df.attrs["notes"]` içindedir.
-
-### TÜİK API anahtarınız
-
-Bu iki fonksiyon TÜİK'in resmî SDMX web servisini kullanır ve ücretsiz, kişisel bir API anahtarı gerektirir. Paketin diğer bütün fonksiyonları anahtarsız çalışır.
+`inflation` ve `unemployment` TÜİK'in resmî SDMX web servisinden gelir; bu servis ücretsiz, kişisel bir API anahtarı ister. Diğer bütün veri setleri anahtarsız çalışır.
 
 1. [veriportali.tuik.gov.tr](https://veriportali.tuik.gov.tr) adresinde hesap açın ve giriş yapın.
 2. "Kullanıcı Bilgileri" sayfasında telefonunuzu SMS ile doğrulayın ve API anahtarı üretin. Türk telefon numaranız yoksa erişim için info@tuik.gov.tr adresine yazın.
@@ -479,59 +308,49 @@ os.environ["TUIK_API_KEY"] = "<anahtarınız>"
 
 Anahtarınızı paylaştığınız kodlara ya da notebook'lara asla yapıştırmayın. Anahtar yoksa fonksiyonlar bu adımları anlatan bir `tuik.TuikAuthError` verir. Anahtar yalnızca veri indirmek gerektiğinde okunur: son 7 günde indirilen tablo önbellekten gelir. Anahtar çalışmayı bırakırsa önbellekteki eski kopya bir uyarıyla döndürülür. Servis yavaştır ve istekler arasında beklenmesini ister; bu yüzden ilk indirme bir dakikayı bulabilir.
 
-## Sonuçları kaydetme
+## Kullanım notları
 
-Her veri fonksiyonuna ya da `tuik.get()`'e `save=` verin (bkz. [Hızlı başlangıç](#hızlı-başlangıç)):
+**Spyder ve Jupyter**
 
-```python
-df = tuik.population(province="all", start=2020, end=2024, save="nufus.xlsx")
-```
+- Spyder'da bir dosyayı çalıştırmak (F5) yalnızca ekrana yazdırılanı gösterir: `print(df)` kullanın ya da tabloyu Variable Explorer'da açın.
+- `%pip install` Spyder konsolunda çalışmaz. Spyder'ın kullandığı Python ile bir terminalden kurun: `python -m pip install -U tuik`.
+- `AttributeError: module 'tuik' has no attribute ...` hatası eski bir sürüm kurulu demektir: `pip install -U tuik` çalıştırıp çekirdeği yeniden başlatın.
 
-Döndürülen tabloyu pandas ile de kaydedebilirsiniz, örneğin `df.to_csv("nufus.csv", index=False, encoding="utf-8-sig")`.
+**Önbellek**
 
-Diskteki önbellek (aşağıya bakın) paketin kendi indirme önbelleğidir, sizin veriniz değildir; ona güvenmeyin ve düzenlemeyin.
+- İndirilenler bilgisayarınızda 7 gün saklanır (Windows'ta `%LOCALAPPDATA%\tuik\Cache` altında). İkinci çağrı anında gelir ve internetsiz çalışır.
+- `refresh=True` yeniden indirir; `tuik.clear_cache()` önbelleği siler; `TUIK_CACHE_DIR` yerini değiştirir.
+- TÜİK'e ulaşılamazsa ve eski bir kopya varsa, o kopya bir uyarıyla döndürülür.
+- Büyük indirmeler (`migration` gibi) ilerleme çubuğu gösterir; `TUIK_PROGRESS=0` kapatır.
 
-## Spyder ve Jupyter
+**Bir sayının kaynağı**
 
-- Spyder'da dosyayı çalıştırınca (F5) yalnızca `print` edilenler görünür. `print(df)` yazın ya da tabloyu Variable Explorer'da açın.
-- `%pip install` Spyder konsolunda çalışmaz. Spyder'ın kullandığı Python ile sistem terminalinden kurun: `python -m pip install -U tuik`.
-- `AttributeError: module 'tuik' has no attribute ...` hatası eski bir sürüm kurulu demektir: `pip install -U tuik` çalıştırıp çekirdeği (kernel) yeniden başlatın.
-
-## Önbellek
-
-İndirilen yanıtlar diskte saklanır (`platformdirs` kullanıcı önbellek dizini; Windows'ta örneğin `%LOCALAPPDATA%\tuik\Cache`) ve 7 gün boyunca yeniden kullanılır.
-
-- `refresh=True` önbelleği yok sayar ve yeniden indirir.
-- `tuik.clear_cache()` tüm önbellek dosyalarını siler.
-- `TUIK_CACHE_DIR` ortam değişkeni önbellek konumunu değiştirir.
-- Göç verisinin indirilmesi yaklaşık 1-2 dakika sürer ve ilerleme çubuğu gösterir; kapatmak için `TUIK_PROGRESS=0` kullanın.
-- TÜİK'e ulaşılamazsa ve süresi dolmuş bir önbellek varsa, eski veri uyarıyla birlikte döndürülür.
-
-Her sonuç, kaynak bilgisini `df.attrs` içinde taşır (`source`, `source_url`, `retrieved_at`, `tuik_version`).
+Her tablo kaynağını `df.attrs` içinde taşır (`source`, `source_url`, `retrieved_at`, `tuik_version`). pandas `merge` ve `concat` bunları düşürür; bu yüzden `tuik.cite(df)`'i birleştirilmiş tabloya değil, `tuik`'in döndürdüğü tabloya uygulayın.
 
 ## Veri notları
 
-- 2007'den önce yalnızca sayım yılları vardır (1927, 1935, 1940, ..., 1990, 2000); 2007'den itibaren veri yıllıktır. Eksik yıllar doldurulmaz.
-- İl yapısı tarihîdir: 1927'de 62, 1990'da 73, 2000'den itibaren 81 il. Eski adlar bugünkü illerle eşlenir (örneğin İçel, Mersin olur); kaldırılmış birimler TÜİK'teki adıyla ve boş `province_code` ile tutulur.
-- Kaynağın kendisi bazı yerlerde tutarsızdır (örneğin 1960 Amasya rakamları). Paket bu verileri düzeltmez ya da gizlemez; beklenmeyen tutarsızlıklarda `TuikDataWarning` uyarısı verir, bilinen istisnalar kodda listelenir. TÜİK yanıtlarında yapısal bir değişiklik olursa `TuikResponseError` fırlatılır.
-- Veri, kullanım anında TÜİK'in nüfus portalından indirilir; pakete TÜİK istatistiği gömülü değildir.
-- pandas `merge` ve `concat` işlemleri `df.attrs` bilgisini siler; bu yüzden `tuik.cite(df)` fonksiyonunu birleştirilmiş tabloya değil, `tuik`'in döndürdüğü tabloya uygulayın.
-- Hatalar ve uyarılar: `TuikError` (temel sınıf), `TuikConnectionError`, `TuikResponseError`, `ProvinceNotFoundError` ve `TuikDataWarning` doğrudan `tuik` paketinden içe aktarılabilir, örneğin `from tuik import TuikResponseError`.
+- 2007'den önce yalnızca sayım yılları vardır (1927, 1935, 1940, …, 1990, 2000); 2007'den itibaren veri yıllıktır. Eksik yıllar doldurulmaz.
+- İller tarihseldir: 1927'de 62, 1990'da 73, 2000'den itibaren 81. Eski adlar bugünkü illere eşlenir (İçel → Mersin); kaldırılmış birimler TÜİK'teki adıyla, boş `province_code` ile kalır.
+- TÜİK'in kendi rakamları birkaç yerde tutarsızdır (örneğin 1960 Amasya). `tuik` bunları düzeltmez ya da gizlemez; bir kontrol tutmazsa `TuikDataWarning` ile uyarır. TÜİK servisindeki bir değişiklik `TuikResponseError` verir.
+- Hata ve uyarı türleri `tuik`'ten içe aktarılabilir: `TuikError` (temel), `TuikConnectionError`, `TuikResponseError`, `TuikAuthError`, `ProvinceNotFoundError`, `TuikDataWarning`.
 
 ## Atıf
 
-**Verinin kaynağı olarak her zaman TÜİK'i belirtin.** TÜİK'in [yasal uyarısı](https://www.tuik.gov.tr/Kurumsal/Yasal_Uyari), yayımlanan verilerin kaynak gösterilmesi koşuluyla izin gerekmeksizin yeniden kullanılmasına olanak tanır. Sonuçlarınızı yayımlarken TÜİK'i kaynak gösterin (örneğin `tuik.cite(df)` ile). Bu paketi de belirtmeniz memnuniyetle karşılanır.
+**Verinin kaynağı olarak TÜİK'i mutlaka belirtin.** TÜİK'in [yasal uyarısı](https://www.tuik.gov.tr/Kurumsal/Yasal_Uyari), kaynak gösterilmek şartıyla yayımlanan verilerin izin almadan kullanılmasına olanak tanır. Bu pakete de atıf yapmanız memnuniyetle karşılanır.
 
 ```python
-tuik.cite()  # paket için atıf metni üretir
-tuik.cite(df)  # ayrıca bir sonucun TÜİK kaynağını ve erişim tarihini belirtir
+tuik.cite(df)  # bir sonucun TÜİK kaynağı ve indirme tarihi, ayrıca paket
 ```
 
 Ayrıca bkz. [`CITATION.cff`](https://github.com/ardaggec17-byte/tuik/blob/main/CITATION.cff).
 
+## Eski fonksiyonlar
+
+`tuik.datasets()` ve `tuik.dataset()` 0.6.0'dan beri kullanımdan kalkıyor: `FutureWarning` verirler ve ileriki bir sürümde kaldırılacaklar. Veri setlerini listelemek için `tuik.search()`, indirmek için `tuik.get(id)` kullanın. O zamana kadar `dataset(ad)`, portal tablolarını TÜİK'in özgün Türkçe sütun başlıklarıyla döndürmeye devam eder.
+
 ## Ayrıca bakınız
 
-TÜİK'in genel kataloğuna erişim için [pytuik](https://pypi.org/project/pytuik/) paketine bakın.
+TÜİK'in genel kataloğu için [pytuik](https://pypi.org/project/pytuik/).
 
 ## Lisans
 
