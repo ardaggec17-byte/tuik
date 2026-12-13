@@ -34,9 +34,9 @@ tuik.search("education")  # find a dataset and a line of code to run
 df = tuik.get("education", start=2015, end=2025, save="education.xlsx")
 ```
 
-- `tuik.search()` takes Turkish or English words, in any case and with or without Turkish characters ("egitim" finds "eğitim"). For a typo it shows the closest match and says so. `tuik.search()` with no text lists every dataset by topic; `as_frame=True` returns the list as a table.
+- `tuik.search()` takes Turkish or English words, in any case and with or without Turkish characters ("egitim" finds "eğitim"). Words such as "il", "verileri" or a province name do not get in the way ("Ankara nüfusu" finds `population` and suggests `province="Ankara"`). For a typo it shows the closest match and says so. Messages are in English; dataset titles are shown in English and Turkish. `tuik.search()` with no text lists every dataset by topic; `as_frame=True` returns the list as a table.
 - `tuik.get()` takes the id that `search()` shows and the same arguments as the dataset's own function. An unknown id raises an error with suggestions; nothing is guessed.
-- `start` / `end`: a year (`2015`), or a month for monthly data (`"2024-07"`). Both ends are included.
+- `start` / `end`: a year (`2015` or `"2015"`), or for monthly data also a month (`"2024-07"`) or a date (`df["date"].max()`, `datetime.date.today()`). Both ends are included.
 - `province`: `"all"`, a name (`"Adana"`), a plate code or a list.
 - `save`: `.csv`, `.xlsx`, `.dta` (Stata), `.sav` (SPSS) or `.parquet`. The table is still returned, and the full path is printed.
   - CSV is written for Turkish Excel by default: `;` separator, decimal comma. Use `csv_format="international"` for `,` and a decimal point.
@@ -241,7 +241,9 @@ tuik.migration_summary(province=["Ankara", "İstanbul"], year=2024)
 
 **Province aliases.** Common short and old names are accepted: Afyon, Antep, Urfa, Maraş, K.Maraş, İçel and Elaziz (in addition to the official names and plate codes).
 
-### `tuik.datasets()` and `tuik.dataset()`
+### `tuik.datasets()` and `tuik.dataset()` (deprecated)
+
+> Deprecated in 0.6.0: they show a `FutureWarning` and will be removed in a future version. Use `tuik.search()` to list datasets and `tuik.get(id)` to download them.
 
 `datasets()` lists the 50 datasets of the portal's catalog (`name`, `title_tr`, `topic`, `function`, `supported`, `page`). `dataset()` returns any of the 27 supported ones with TÜİK's original Turkish column headers.
 

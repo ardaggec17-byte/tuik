@@ -34,9 +34,9 @@ tuik.search("eğitim durumu")  # veriyi ve çalıştırılacak kodu bulur
 df = tuik.get("education", start=2015, end=2025, save="egitim.xlsx")
 ```
 
-- `tuik.search()` Türkçe ya da İngilizce kelimeyle arar. Büyük-küçük harf ve Türkçe karakter fark etmez ("egitim" de "eğitim"i bulur). Yanlış yazımda en yakın eşleşmeyi gösterir ve bunu belirtir. Metin verilmezse bütün veri setlerini konuya göre listeler; `as_frame=True` listeyi tablo olarak döndürür.
+- `tuik.search()` Türkçe ya da İngilizce kelimeyle arar. Büyük-küçük harf ve Türkçe karakter fark etmez ("egitim" de "eğitim"i bulur). "il", "verileri" gibi kelimeler ya da il adları aramayı bozmaz ("Ankara nüfusu" `population`ı bulur ve `province="Ankara"` önerir). Yanlış yazımda en yakın eşleşmeyi gösterir ve bunu belirtir. Paketin mesajları İngilizcedir; veri seti adları İngilizce ve Türkçe gösterilir. Metin verilmezse bütün veri setlerini konuya göre listeler; `as_frame=True` listeyi tablo olarak döndürür.
 - `tuik.get()`, `search()`'ün gösterdiği kimliği ve veri setinin kendi fonksiyonunun argümanlarını alır. Bilinmeyen bir kimlik önerilerle birlikte hata verir; tahmin yapılmaz.
-- `start` / `end`: bir yıl (`2015`) ya da aylık verilerde bir ay (`"2024-07"`). İki uç da dahildir.
+- `start` / `end`: bir yıl (`2015` ya da `"2015"`); aylık verilerde ayrıca bir ay (`"2024-07"`) ya da bir tarih (`df["date"].max()`, `datetime.date.today()`). İki uç da dahildir.
 - `province`: `"all"`, il adı (`"Adana"`), plaka kodu ya da bunların listesi.
 - `save`: `.csv`, `.xlsx`, `.dta` (Stata), `.sav` (SPSS) ya da `.parquet`. Tablo yine döndürülür ve dosyanın tam yolu ekrana yazılır.
   - CSV varsayılan olarak Türkçe Excel için yazılır: `;` ayraç, virgüllü ondalık. `,` ayraç ve noktalı ondalık için `csv_format="international"` kullanın.
@@ -241,7 +241,9 @@ tuik.migration_summary(province=["Ankara", "İstanbul"], year=2024)
 
 **İl takma adları.** Yaygın kısa ve eski adlar tanınır: Afyon, Antep, Urfa, Maraş, K.Maraş, İçel ve Elaziz (resmî adlara ve plaka kodlarına ek olarak).
 
-### `tuik.datasets()` ve `tuik.dataset()`
+### `tuik.datasets()` ve `tuik.dataset()` (kullanımdan kalkıyor)
+
+> 0.6.0'dan itibaren `FutureWarning` verir ve ileriki bir sürümde kaldırılacak. Veri setlerini listelemek için `tuik.search()`, indirmek için `tuik.get(id)` kullanın.
 
 `datasets()` portalın 50 veri setlik kataloğunu listeler (`name`, `title_tr`, `topic`, `function`, `supported`, `page`). `dataset()` desteklenen 27 veri setinden istediğinizi TÜİK'in özgün Türkçe sütun başlıklarıyla döndürür.
 

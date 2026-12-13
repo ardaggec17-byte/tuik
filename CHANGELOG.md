@@ -14,7 +14,13 @@ All notable changes to this project are documented here. The format follows
 - README "Quick start" and a "Datasets" table generated from the catalog (EN and TR), plus notes for Spyder and Jupyter users.
 
 ### Changed
-- `datasets()` and `dataset()` stay as they are; their docstrings now recommend `tuik.search()` and `tuik.get()` for new code.
+- All messages (errors, warnings, `search()` output and the save messages) are in English. `search()` shows dataset titles in English and Turkish.
+- `start`/`end` also accept a year as text (`"2020"`) and, for monthly data, a date (`datetime.date`, `datetime.datetime` or `pd.Timestamp`, e.g. `df["date"].max()`).
+- `search()` ranks results that match rarer words first ("yaşlı nüfus" finds `age_dependency`), knows more synonyms (mülteci, Suriyeli, çalışan, işsiz, fiyat artışı, refugees), and corrects a typo only to a word with the same first letter.
+- Response errors explain what to do (try later, `pip install -U tuik`, then open an issue); an SDMX HTTP 404 says the dataflow or version may not exist or have no data.
+
+### Deprecated
+- `datasets()` and `dataset()` emit a `FutureWarning` and will be removed in a future version; use `tuik.search()` and `tuik.get()`.
 
 ### Fixed
 - When TÜİK's token service keeps answering HTTP 5xx, the error now suggests checking `TUIK_API_KEY`: TÜİK answers an invalid or expired key with HTTP 500 rather than 401.
