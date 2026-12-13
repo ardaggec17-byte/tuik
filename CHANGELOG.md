@@ -16,6 +16,11 @@ All notable changes to this project are documented here. The format follows
 ### Changed
 - `datasets()` and `dataset()` stay as they are; their docstrings now recommend `tuik.search()` and `tuik.get()` for new code.
 
+### Fixed
+- When TÜİK's token service keeps answering HTTP 5xx, the error now suggests checking `TUIK_API_KEY`: TÜİK answers an invalid or expired key with HTTP 500 rather than 401.
+- A token response without `access_token` is retried like other temporary failures instead of failing at once.
+- The SDMX client takes the dataflow version (`version=`, default `"1.0"`); some TÜİK dataflows are at 1.1 or 1.2 and returned HTTP 404 with a fixed 1.0. `inflation()` and `unemployment()` were not affected.
+
 ## [0.5.0] - 2026-12-06
 
 ### Added

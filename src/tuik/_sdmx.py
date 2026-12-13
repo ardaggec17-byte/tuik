@@ -129,14 +129,17 @@ class SdmxClient:
             token = doc.get("access_token") if isinstance(doc, dict) else None
             expires = doc.get("expires_in", 300) if isinstance(doc, dict) else None
             if not isinstance(token, str) or not token or not isinstance(expires, (int, float)):
-                raise TuikResponseError(
-                    f"Token response lacks 'access_token' ({TOKEN_URL}). {_ISSUES}"
-                )
+                failure = "token response without 'access_token'"
+                continue
             self._token = token
             self._expires = time.monotonic() + float(expires)
             return
+        hint = ""
+        if failure.startswith("HTTP 5"):
+            # TÜİK answers an invalid or expired key with HTTP 500, not 401
+            hint = f" If this persists, check that the key in {KEY_ENV} is valid."
         raise TuikConnectionError(
-            f"Could not reach {TOKEN_URL} after {self._retries} attempts: {failure}"
+            f"Could not reach {TOKEN_URL} after {self._retries} attempts: {failure}.{hint}"
         )
 
     def _bearer(self) -> str:
@@ -145,13 +148,17 @@ class SdmxClient:
         assert self._token is not None
         return self._token
 
-    def fetch_data(self, dataflow: str, key: str = "all") -> str:
-        """Return the SDMX-ML 2.1 Generic XML for ``dataflow`` and series ``key``."""
-        with self._lock:
-            return self._fetch_data(dataflow, key)
+    def fetch_data(self, dataflow: str, key: str = "all", version: str = "1.0") -> str:
+        """Return the SDMX-ML 2.1 Generic XML for ``dataflow`` and series ``key``.
 
-    def _fetch_data(self, dataflow: str, key: str) -> str:
-        url = f"{DATA_BASE}/TR,{dataflow},1.0/{key}"
+        ``version`` is the dataflow's version; most TÜİK dataflows are 1.0, some are
+        1.1 or 1.2, and a wrong version gets HTTP 404.
+        """
+        with self._lock:
+            return self._fetch_data(dataflow, key, version)
+
+    def _fetch_data(self, dataflow: str, key: str, version: str = "1.0") -> str:
+        url = f"{DATA_BASE}/TR,{dataflow},{version}/{key}"
         renewed = False
         last = ""
         attempt = 0

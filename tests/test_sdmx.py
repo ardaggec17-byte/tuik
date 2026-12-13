@@ -296,3 +296,34 @@ def test_parallel_calls_are_serialized(monkeypatch) -> None:
             t.join()
     assert len(starts) == 2
     assert abs(starts[1] - starts[0]) >= 0.3
+
+
+def test_version_in_url(rsps, clock) -> None:
+    # 50 TÜİK dataflows are at 1.1 or 1.2; a hardcoded 1.0 gets HTTP 404 for them
+    _token(rsps)
+    rsps.get(f"{DATA_BASE}/TR,DF_X,1.2/all", body="<xml/>")
+    _client().fetch_data("DF_X", version="1.2")
+    assert _data_gets(rsps)[0].request.url.endswith("/TR,DF_X,1.2/all")
+
+
+def test_token_5xx_message_suggests_checking_key(rsps, clock) -> None:
+    # TÜİK answers an invalid key with HTTP 500 instead of 401
+    for _ in range(5):
+        rsps.post(TOKEN_URL, status=500, json={"error": "unknown_error"})
+    with pytest.raises(TuikConnectionError, match="TUIK_API_KEY"):
+        _client().fetch_data("DF_X")
+
+
+def test_token_without_access_token_retried(rsps, clock) -> None:
+    rsps.post(TOKEN_URL, status=200, json={"token_type": "Bearer"})
+    _token(rsps)
+    rsps.get(DATA_URL, body="<xml/>")
+    assert _client().fetch_data("DF_X") == "<xml/>"
+
+
+def test_token_never_has_access_token_raises(rsps, clock) -> None:
+    for _ in range(5):
+        rsps.post(TOKEN_URL, status=200, json={"token_type": "Bearer"})
+    with pytest.raises(TuikConnectionError, match="access_token"):
+        _client().fetch_data("DF_X")
+    assert len(_data_gets(rsps)) == 0
