@@ -145,10 +145,16 @@ def _total_mismatches(df: pd.DataFrame, dim: Dimension, name: str) -> list[str]:
         return []
     others = [c for c in df.columns if c.endswith("_code") and c != col]
     keys = [*others, "period", "_total"]
-    parts = df.loc[df[col].isin(part_of), [*others, "period", col, "value"]]
-    parts = parts.assign(_total=parts[col].map(part_of), _decimals=_decimals(parts["value"]))
+    parts = df.loc[df[col].isin(part_of), [*others, "period", col, name, "value"]]
+    # Contra accounts ("Reeskontu (-)") are published positive and subtracted.
+    minus = parts[name].astype(str).str.rstrip().str.endswith("(-)")
+    parts = parts.assign(
+        _total=parts[col].map(part_of),
+        _decimals=_decimals(parts["value"]),
+        _signed=parts["value"].where(~minus, -parts["value"]),
+    )
     sums = parts.groupby(keys, dropna=False).agg(
-        parts_sum=("value", "sum"),
+        parts_sum=("_signed", "sum"),
         parts_n=("value", "size"),
         parts_valued=("value", "count"),
         parts_decimals=("_decimals", "max"),

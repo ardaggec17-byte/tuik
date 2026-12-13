@@ -193,3 +193,26 @@ def test_rounding_tolerance_follows_the_published_decimals() -> None:
     with warnings.catch_warnings():
         warnings.simplefilter("error", TuikDataWarning)
         assert _check(_table(values, sector), sector) == []
+
+
+def test_parts_marked_minus_are_subtracted() -> None:
+    # Balance sheets publish contra accounts such as "Reeskontu (-)" as positive
+    # figures that the total subtracts.
+    item = Dimension(
+        "HESAP",
+        "Bilanço Hesap",
+        {
+            "B": "B-Ticari Borçlar",
+            "B1": "1-Satıcılar",
+            "B2": "2-Borç Senetleri",
+            "B3": "3-Borç Senetleri Reeskontu (-)",
+        },
+        {"B1": "B", "B2": "B", "B3": "B"},
+    )
+    values = {"B": [1000.0] * 10, "B1": [700.0] * 10, "B2": [350.0] * 10, "B3": [50.0] * 10}
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", TuikDataWarning)
+        assert _check(_table(values, item), item) == []
+    values["B"][9] = 1100.0  # as if the contra account were added: an error
+    with pytest.warns(TuikDataWarning, match="2024 B-Ticari Borçlar"):
+        assert _check(_table(values, item), item) == ["2024 B-Ticari Borçlar"]
