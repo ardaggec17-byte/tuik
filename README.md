@@ -142,6 +142,33 @@ Every dataset accepts the same few arguments, whether you call `tuik.get("<id>",
 
 Arguments are checked before anything is downloaded: a misspelled province, a month on annual data or a missing extra for `.xlsx` raises an error at once. Some datasets have their own filters as well, such as `sex=` for names or `origin=`/`destination=` for migration; they are listed under each topic below.
 
+## Datasets by topic
+
+Each topic lists its datasets with the columns they return. Every table starts with `year`; tables with a province level also have `level` (`"country"` or `"province"`), `province_code` (plate code) and `province`. Counts are whole numbers and rates are decimals, exactly as TÜİK publishes them (never rounded).
+
+### Population
+
+![Population pyramid of Türkiye, latest year vs 2007](https://raw.githubusercontent.com/ardaggec17-byte/tuik/main/examples/population_pyramid.png)
+
+```python
+ages = tuik.get("population_by_age", start=2025)  # the chart above: examples/population_pyramid.py
+tuik.get("population", province="all", start=2020)  # every province, 2020 onward
+```
+
+| id | What you get | Breakdown columns | Years |
+|---|---|---|---|
+| `population` | `total`, `male`, `female` | — | 1927 – 2025, provinces too |
+| `population_by_age` | `total`, `male`, `female` per five-year age group | `age_group` (`"0-4"` … `"85+"`), `age_min` | 1935 – 2025, Türkiye only |
+| `population_indicators` | `growth_rate`, `density`, `median_age`, `median_age_male`, `median_age_female` | — | 1935 – 2025, provinces too (some columns start later) |
+| `age_dependency` | counts by broad age group (`age_0_14`, `age_15_64`, `age_65_plus`, also by sex), their shares, and the total, child and old-age dependency ratios | — | 1935 – 2025, provinces too |
+| `marital_status` | `count` | `status` (`total`, `never_married`, `married`, `divorced`, `widowed`, `unknown`), `sex` (`total`, `male`, `female`) | 1935 – 2025, provinces from 2008 |
+| `foreign_population` | `total`, `male`, `female` (foreign citizens living in Türkiye) | — | 2008 – 2025, provinces too |
+| `citizenship` | `total` | `country_code`, `country` (citizenship) | 2012 – 2025, provinces too |
+| `place_of_birth` | `total`, `male`, `female` | `birth_province_code`, `birth_place` (a province, `"Yurt dışı"` or `"Bilinmeyen"`) | 2014 – 2025, provinces too |
+| `foreign_born_population` | `total`, `male`, `female` | `country_of_birth` | 2014 – 2025, Türkiye only |
+
+Tables with a breakdown column are long: one row per category, with a `total` row where TÜİK publishes one. Filter with pandas, for example `df[df["sex"] == "female"]`.
+
 ## Usage
 
 ### `tuik.migration()`
@@ -164,53 +191,6 @@ tuik.migration(year=2024, origin="Adana").head()
 ```
 
 Use `format="matrix"` with a single `year` for an 81 x 81 origin-by-destination matrix.
-
-### `tuik.population()`
-
-Total, male and female population. By default only the Türkiye total; `province="all"` returns all provinces, or pass names / plate codes.
-
-```python
-tuik.population().head()
-```
-
-```
-   year    level  province_code province     total      male    female
-0  1927  country           <NA>  Türkiye  13648270   6563879   7084391
-1  1935  country           <NA>  Türkiye  16158018   7936770   8221248
-2  1940  country           <NA>  Türkiye  17820950   8898912   8922038
-3  1945  country           <NA>  Türkiye  18790174   9446580   9343594
-4  1950  country           <NA>  Türkiye  20947188  10527085  10420103
-```
-
-```python
-tuik.population(province="all", year=2024).head()
-```
-
-```
-   year     level  province_code        province    total     male   female
-0  2024  province              1           Adana  2280484  1140836  1139648
-1  2024  province              2        Adıyaman   611037   309540   301497
-2  2024  province              3  Afyonkarahisar   750193   375263   374930
-3  2024  province              4            Ağrı   499801   258828   240973
-4  2024  province              5          Amasya   342378   171766   170612
-```
-
-### `tuik.population_by_age()`
-
-Population of Türkiye by five-year age group.
-
-```python
-tuik.population_by_age(year=2024).head()
-```
-
-```
-   year age_group  age_min    total     male   female
-0  2024       0-4        0  5082386  2606763  2475623
-1  2024       5-9        5  6385085  3274360  3110725
-2  2024     10-14       10  6459094  3314979  3144115
-3  2024     15-19       15  6428530  3298654  3129876
-4  2024     20-24       20  6334629  3235130  3099499
-```
 
 ### `tuik.provinces()`
 
