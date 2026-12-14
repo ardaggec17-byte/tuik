@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import warnings
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -13,7 +14,8 @@ import responses
 import tuik
 from tuik import _cache, _sdmx, sdmx_tables
 from tuik._sdmx import DATA_BASE, KEY_ENV, MISSING_KEY_MESSAGE, TOKEN_URL, SdmxClient
-from tuik._sdmx_struct import STRUCT_BASE
+from tuik._sdmx_filter import series_key
+from tuik._sdmx_struct import STRUCT_BASE, parse_structure
 from tuik.errors import TuikAuthError, TuikConnectionError
 
 FIX = Path(__file__).parent / "fixtures"
@@ -231,7 +233,9 @@ def test_stale_cache_used_when_structure_unreachable(
 
 def test_totals_checked_on_download_only(fake: FakeSdmx, monkeypatch: pytest.MonkeyPatch) -> None:
     calls: list[int] = []
-    monkeypatch.setattr(sdmx_tables, "check_totals", lambda df, struct: calls.append(len(df)) or [])
+    monkeypatch.setattr(
+        sdmx_tables, "check_totals", lambda df, struct, **kw: calls.append(len(df)) or []
+    )
     tuik.sdmx_table(FLOW)
     tuik.sdmx_table(FLOW)  # from the cache: not checked again
     assert calls == [45]
@@ -241,3 +245,155 @@ def test_fixture_table_has_consistent_totals(fake: FakeSdmx) -> None:
     with warnings.catch_warnings():
         warnings.simplefilter("error", tuik.TuikDataWarning)
         tuik.sdmx_table(FLOW)
+
+
+# --- filters= and lang= on the wastewater table ----------------------------------
+
+ATIKSU = "DF_SU_ATIKSU_ALICI_ORTAM_BELEDIYE_SEBEKE_V1"
+REG = FIX / "sdmx_regression"
+_SERIES = re.compile(r"<generic:Series>.*?</generic:Series>", re.DOTALL)
+_KEY_VALUE = re.compile(r'<generic:Value id="([^"]+)" value="([^"]*)"')
+
+
+class AtiksuFake:
+    """Answers like TÜİK: a series key returns only the matching series."""
+
+    def __init__(self) -> None:
+        self.data_calls: list[tuple[str, str, str]] = []
+        self.constraint_calls = 0
+        self.missing = False
+
+    def fetch_data(self, dataflow: str, key: str = "all", version: str = "1.0") -> str:
+        self.data_calls.append((dataflow, key, version))
+        xml = (REG / "atiksu.data.xml").read_text(encoding="utf-8")
+        if key == "all":
+            return xml
+        if self.missing:
+            raise _sdmx.NotFound("HTTP 404 from u")
+        struct = parse_structure((REG / "atiksu.dsd.xml").read_text(encoding="utf-8"), "u")
+        wanted = {d.id: set(p.split("+")) for d, p in zip(struct.dimensions, key.split("."))}
+
+        def keep(m: re.Match[str]) -> str:
+            head = m.group(0).split("</generic:SeriesKey>")[0]
+            ok = all(v in wanted.get(k, {v}) for k, v in _KEY_VALUE.findall(head))
+            return m.group(0) if ok else ""
+
+        return _SERIES.sub(keep, xml)
+
+    def fetch_structure(self, dsd: str, version: str) -> str:
+        return (REG / "atiksu.dsd.xml").read_text(encoding="utf-8")
+
+    def fetch_constraint(self, dataflow: str, version: str) -> str:
+        self.constraint_calls += 1
+        return (FIX / "sdmx_constraint" / "atiksu.xml").read_text(encoding="utf-8")
+
+
+@pytest.fixture
+def atiksu(tmp_cache: Path, monkeypatch: pytest.MonkeyPatch) -> AtiksuFake:
+    f = AtiksuFake()
+    monkeypatch.setattr(_sdmx, "_CLIENT", f)
+    return f
+
+
+SEA_PERCENT = {"alici_ortam": "Deniz", "olcu_birimi": "Yüzde"}
+
+
+def test_filtered_download_sends_key(atiksu: AtiksuFake) -> None:
+    df = tuik.sdmx_table(ATIKSU, filters=SEA_PERCENT)
+    struct = parse_structure((REG / "atiksu.dsd.xml").read_text(encoding="utf-8"), "u")
+    used = sdmx_tables.available(ATIKSU, "1.0")[0]
+    chosen = {"ALICI_ORTAM": ["1"], "UNIT_MEASURE": ["PT"]}
+    assert atiksu.data_calls == [(ATIKSU, series_key(struct, used, chosen), "1.0")]
+    assert "alici_ortam" not in df.columns and "olcu_birimi" not in df.columns
+    assert df.attrs["constant"]["alici_ortam"] == "Deniz"
+    assert df.attrs["filters"] == chosen
+    row = df[(df["period"] == "2002") & (df["aritma_durumu_code"] == "_T")]
+    assert list(row["value"]) == [74.8]
+
+
+def test_filter_server_and_local_paths_agree(
+    atiksu: AtiksuFake, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    filters = {"alici_ortam": ["Deniz", "Akarsu"], "aritma_durumu": "Arıtılan"}
+    server = tuik.sdmx_table(ATIKSU, filters=filters)
+    _cache.clear()
+    monkeypatch.setattr(sdmx_tables, "MAX_URL", 0)
+    with pytest.warns(UserWarning, match="whole table"):
+        local = tuik.sdmx_table(ATIKSU, filters=filters)
+    assert atiksu.data_calls[-1][1] == "all"
+    pd.testing.assert_frame_equal(server, local)
+    skip = {"source_url", "retrieved_at"}  # what was asked of TÜİK, and when
+    assert {k: v for k, v in server.attrs.items() if k not in skip} == {
+        k: v for k, v in local.attrs.items() if k not in skip
+    }
+    assert local.attrs["source_url"].endswith("/all")
+
+
+def test_filtered_uses_fresh_full_cache_without_request(atiksu: AtiksuFake) -> None:
+    full = tuik.sdmx_table(ATIKSU)
+    sea = tuik.sdmx_table(ATIKSU, filters={"alici_ortam": "Deniz"})
+    assert len(atiksu.data_calls) == 1
+    assert set(sea["aritma_durumu_code"]) == {"_T", "1", "2"}
+    assert len(sea) == (full["alici_ortam_code"] == "1").sum()
+
+
+def test_empty_filter_is_unfiltered(atiksu: AtiksuFake) -> None:
+    a = tuik.sdmx_table(ATIKSU, filters={})
+    b = tuik.sdmx_table(ATIKSU, filters=None)
+    c = tuik.sdmx_table(ATIKSU)
+    assert atiksu.constraint_calls == 0
+    assert atiksu.data_calls == [(ATIKSU, "all", "1.0")]
+    assert "filters" not in a.attrs
+    pd.testing.assert_frame_equal(a, b)
+    pd.testing.assert_frame_equal(a, c)
+
+
+def test_unknown_filter_makes_no_data_request(atiksu: AtiksuFake) -> None:
+    with pytest.raises(ValueError, match="Deniz"):
+        tuik.sdmx_table(ATIKSU, filters={"alici_ortam": "Denizz"})
+    with pytest.raises(ValueError, match="no column"):
+        tuik.sdmx_table(ATIKSU, filters={"renk": "mavi"})
+    assert atiksu.data_calls == []
+
+
+def test_no_observation_for_combination_warns_and_returns_empty(atiksu: AtiksuFake) -> None:
+    atiksu.missing = True
+    with pytest.warns(UserWarning, match="no data for these filters"):
+        df = tuik.sdmx_table(ATIKSU, filters={"alici_ortam": "Deniz"})
+    assert df.empty
+    assert list(df.columns[-3:]) == ["is_total", "value", "status"]
+
+
+def test_lang_en_cached_separately(atiksu: AtiksuFake) -> None:
+    tr = tuik.sdmx_table(ATIKSU)
+    en = tuik.sdmx_table(ATIKSU, lang="en")
+    assert "receiving_bodies" in en.columns and "alici_ortam" in tr.columns
+    assert "Sea" in set(en["receiving_bodies"])
+    assert len(atiksu.data_calls) == 2
+    again = tuik.sdmx_table(ATIKSU, lang="en")
+    assert len(atiksu.data_calls) == 2
+    pd.testing.assert_frame_equal(en, again)
+
+
+def test_invalid_lang_raises(atiksu: AtiksuFake) -> None:
+    with pytest.raises(ValueError, match="lang"):
+        tuik.sdmx_table(ATIKSU, lang="de")
+    assert atiksu.data_calls == []
+
+
+def test_filter_cutting_parts_raises_no_warning(atiksu: AtiksuFake) -> None:
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", tuik.TuikDataWarning)
+        tuik.sdmx_table(ATIKSU, filters={"alici_ortam": ["Toplam", "Deniz"]})
+
+
+def test_get_passes_filters_lang_progress(atiksu: AtiksuFake) -> None:
+    df = tuik.get(ATIKSU, filters={"receiving_bodies": "Sea"}, lang="en", progress=False)
+    assert df.attrs["constant"]["receiving_bodies"] == "Sea"
+
+
+def test_catalog_dataset_rejects_filters() -> None:
+    with pytest.raises(TypeError):
+        tuik.get("population", filters={})
+    with pytest.raises(TypeError):
+        tuik.get("population", lang="en")

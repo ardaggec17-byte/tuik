@@ -46,6 +46,10 @@ tuik's SDMX tables (inflation(), unemployment() and tuik.get("DF_…")) need you
 Never paste your key into code you share. Details: {README_URL}"""
 
 
+class NotFound(TuikResponseError):
+    """HTTP 404: no such table or version, or no data for the series asked for."""
+
+
 class SdmxClient:
     """Sequential, retrying client for the SDMX data service.
 
@@ -210,7 +214,7 @@ class SdmxClient:
                 attempt += 1
                 continue
             if resp.status_code == 404:
-                raise TuikResponseError(
+                raise NotFound(
                     f"HTTP 404 from {url}: TÜİK has no such dataflow or version, or has "
                     f"published no data for it. Check the dataflow id and version. {_ISSUES}"
                 )

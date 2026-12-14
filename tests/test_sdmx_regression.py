@@ -36,8 +36,12 @@ class FixtureSdmx:
         self.case = case
 
     def fetch_data(self, dataflow: str, key: str = "all", version: str = "1.0") -> str:
-        assert dataflow == CASES[self.case] and key == "all"
+        assert dataflow == CASES[self.case]
         return (FIX / f"{self.case}.data.xml").read_text(encoding="utf-8")
+
+    def fetch_constraint(self, dataflow: str, version: str) -> str:
+        assert self.case == "atiksu"
+        return (FIX.parent / "sdmx_constraint" / "atiksu.xml").read_text(encoding="utf-8")
 
     def fetch_structure(self, dsd: str, version: str) -> str:
         return (FIX / f"{self.case}.dsd.xml").read_text(encoding="utf-8")
@@ -176,3 +180,12 @@ def test_english_keeps_rows_and_values(case: str) -> None:
     for col in ("period", "value", "is_total"):
         assert en[col].equals(tr[col])
     assert len(en_warn) == len(tr_warn)
+
+
+def test_filtered_wastewater_2002_still_flagged(
+    tmp_cache: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(_sdmx, "_CLIENT", FixtureSdmx("atiksu"))
+    with pytest.warns(tuik.TuikDataWarning, match="2002 Toplam"):
+        df = tuik.sdmx_table(CASES["atiksu"], filters={"olcu_birimi": "Yüzde"})
+    assert cell(df, "2002", alici_ortam="1", aritma_durumu="_T") == 74.8
