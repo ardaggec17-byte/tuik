@@ -298,12 +298,28 @@ df = tuik.get("DF_TRAFIK_KAZA_HAFTANIN_GUNLERI_OLU_YARALI_V1", start=2025)
 | 2025 | Kaza Yerinde | Toplam | Ölü Sayısı | True | 2541 |
 
 - Gözlem başına bir satır: `period` (TÜİK'in yayımladığı gibi: `2025`, `2025-03`, `2025-Q1`), `date` (dönemin ilk günü), sonra her kırılım için bir etiket ve bir `_code` sütunu, `is_total`, `value` ve `status`.
-- Sütun adları TÜİK'in Türkçe kavram adlarından gelir (`gun`, `cinsiyet`); etiketler yayımlandığı gibi Türkçe kalır.
+- Sütun adları TÜİK'in Türkçe kavram adlarından gelir (`gun`, `cinsiyet`); etiketler yayımlandığı gibi Türkçe kalır (`lang="en"` ile İngilizce, aşağıda).
 - `is_total`, tablodaki başka satırların toplamı olan satırda `True` olur ("Toplam" kategorisi, alt grupları da bulunan bir yaş grubu gibi üst kodlar ya da bölgelerinin yanında Türkiye). `df[~df["is_total"]]` yalnızca en ayrıntılı satırları bırakır; hiçbir şey iki kez sayılmaz.
 - Bütün tabloda tek değeri olan kırılımlar sütun olmaz; `df.attrs["constant"]` içindedir.
 - Her tablo indirilirken kontrol edilir: TÜİK'in kendi rakamlarında bir toplam parçalarının toplamından farklıysa `TuikDataWarning` bunu söyler (endeks ve oran tabloları kontrol edilmez).
 - `start`, `end`, `save` ve `refresh` her veri setindeki gibi çalışır (`"2024-Q2"` değil, `start="2024-04"`). Tablo 7 gün önbellekte tutulur.
-- Pakette ya da bir sunucuda hiçbir veri tutulmaz: her tablo sizin anahtarınızla TÜİK'ten indirilir. Birkaç tablo 100 MB'ı aşar ve birkaç dakika sürer; önce bir uyarı bunu söyler. TÜİK'in listelediği on tabloda henüz veri yok; `search()` bunları işaretler, `get()` indirmeden bunu söyler.
+- Pakette ya da bir sunucuda hiçbir veri tutulmaz: her tablo sizin anahtarınızla TÜİK'ten indirilir. Birkaç tablo 100 MB'ı aşar ve birkaç dakika sürer; önce bir uyarı bunu söyler, uzun indirmelerde bir ilerleme satırı görünür (`progress=False` gizler). TÜİK'in listelediği on tabloda henüz veri yok; `search()` bunları işaretler, `get()` indirmeden bunu söyler.
+
+### Tabloda ne var, ve yalnızca bir kısmını indirmek
+
+```python
+info = tuik.sdmx_info("DF_SU_ATIKSU_ALICI_ORTAM_BELEDIYE_SEBEKE_V1")  # veri indirilmez
+deniz = tuik.get(
+    "DF_SU_ATIKSU_ALICI_ORTAM_BELEDIYE_SEBEKE_V1",
+    filters={"alici_ortam": "Deniz", "olcu_birimi": "Yüzde"},
+)
+en = tuik.get("DF_SU_ATIKSU_ALICI_ORTAM_BELEDIYE_SEBEKE_V1", lang="en")
+```
+
+- `sdmx_info()` her kırılımı, tablonun gerçekten kullandığı kodlarla (TÜİK'in kod listelerinde çok daha fazlası var), etiketleriyle ve `get()`'in onları toplam sayıp saymadığıyla listeler; örnek bir filtreyle kısa bir özet yazdırır. `info.attrs` başlıkları, sürümleri ve verinin olduğu yılları tutar.
+- `filters=` TÜİK'ten yalnızca istediğiniz satırları ister. Anahtarlar sütun adları (Türkçe ya da İngilizce) ya da SDMX kimlikleridir (`"ALICI_ORTAM"`); değerler kod ya da etikettir, tek başına ya da liste olarak. Büyük/küçük harf ve Türkçe harfler fark etmez. Yanlış yazılmış bir sütun ya da değer, hiçbir şey indirilmeden önerilerle birlikte `ValueError` verir.
+- `start`/`end` da TÜİK'e gönderilir; yalnızca o yıllar indirilir.
+- `lang="en"` TÜİK'in İngilizce etiketlerini ve İngilizce sütun adlarını verir (`receiving_bodies`, `treatment_status`); kodlar, değerler ve `is_total` iki dilde de aynıdır.
 
 ## API anahtarı
 

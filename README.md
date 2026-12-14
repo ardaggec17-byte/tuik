@@ -298,12 +298,28 @@ df = tuik.get("DF_TRAFIK_KAZA_HAFTANIN_GUNLERI_OLU_YARALI_V1", start=2025)
 | 2025 | Kaza Yerinde | Toplam | Ölü Sayısı | True | 2541 |
 
 - One row per observation: `period` (as TÜİK publishes it: `2025`, `2025-03`, `2025-Q1`), `date` (first day of the period), then a label column and a `_code` column for every breakdown, `is_total`, `value` and `status`.
-- Column names come from TÜİK's Turkish concept names (`gun` = day, `cinsiyet` = sex); labels stay in Turkish as published.
+- Column names come from TÜİK's Turkish concept names (`gun` = day, `cinsiyet` = sex); labels stay in Turkish as published (English with `lang="en"`, below).
 - `is_total` is `True` for a row that sums other rows of the table (a "Toplam" category, a parent code such as an age group with its sub-groups, or Türkiye next to its regions). `df[~df["is_total"]]` keeps only the most detailed rows, so nothing is counted twice.
 - Breakdowns with a single value in the whole table are not columns; they are in `df.attrs["constant"]`.
 - Each table is checked when downloaded: a `TuikDataWarning` names any total that differs from the sum of its parts in TÜİK's own figures (index and rate tables are not checked).
 - `start`, `end`, `save` and `refresh` work as for every dataset (`start="2024-04"`, not `"2024-Q2"`). The table is cached for 7 days.
-- Nothing is bundled or hosted: each table is downloaded from TÜİK with your own key. A few tables are over 100 MB and take a few minutes; a warning says so first. Ten tables listed by TÜİK have no data yet; `search()` marks them and `get()` says so without downloading.
+- Nothing is bundled or hosted: each table is downloaded from TÜİK with your own key. A few tables are over 100 MB and take a few minutes; a warning says so first, and a progress line shows on longer downloads (`progress=False` hides it). Ten tables listed by TÜİK have no data yet; `search()` marks them and `get()` says so without downloading.
+
+### What a table holds, and downloading only part of it
+
+```python
+info = tuik.sdmx_info("DF_SU_ATIKSU_ALICI_ORTAM_BELEDIYE_SEBEKE_V1")  # no data downloaded
+sea = tuik.get(
+    "DF_SU_ATIKSU_ALICI_ORTAM_BELEDIYE_SEBEKE_V1",
+    filters={"alici_ortam": "Deniz", "olcu_birimi": "Yüzde"},
+)
+en = tuik.get("DF_SU_ATIKSU_ALICI_ORTAM_BELEDIYE_SEBEKE_V1", lang="en")
+```
+
+- `sdmx_info()` lists every breakdown with the codes the table actually uses (TÜİK's code lists hold many more), their labels and whether `get()` marks them as totals; it prints a short summary with an example filter. `info.attrs` has the titles, versions and the years with data.
+- `filters=` asks TÜİK only for the rows you want. Keys are column names (Turkish or English) or SDMX ids (`"ALICI_ORTAM"`); values are codes or labels, alone or in a list. Case and Turkish letters do not matter. A misspelt column or value raises `ValueError` with suggestions before anything is downloaded.
+- `start`/`end` are sent to TÜİK too, so only those years are downloaded.
+- `lang="en"` gives TÜİK's English labels and English column names (`receiving_bodies`, `treatment_status`); codes, values and `is_total` are the same in both languages.
 
 ## API key
 

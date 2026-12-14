@@ -3,6 +3,15 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+- `tuik.sdmx_info("DF_…")` lists what an SDMX table holds before you download it: every breakdown with the codes the table actually uses, their Turkish and English labels, which ones are totals, and the years with data.
+- `tuik.get("DF_…", filters={...})` downloads only the rows you ask for. Filter by column name (Turkish or English) or SDMX id, with codes or labels; a typo raises `ValueError` with suggestions before anything is downloaded.
+- `tuik.get("DF_…", lang="en")` gives TÜİK's English labels and English column names.
+- A progress line on stderr for long SDMX downloads; `progress=False` hides it.
+- `start`/`end` are sent to TÜİK for SDMX tables, so only those years are downloaded.
+
 ## [0.7.1] - 2026-12-13
 
 ### Added
