@@ -3,7 +3,7 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [0.8.0] - 2026-12-14
 
 ### Added
 - `tuik.sdmx_info("DF_…")` lists what an SDMX table holds before you download it: every breakdown with the codes the table actually uses, their Turkish and English labels, which ones are totals, and the years with data.
