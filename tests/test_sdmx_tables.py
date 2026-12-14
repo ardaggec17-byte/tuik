@@ -44,6 +44,8 @@ class FakeSdmx:
     ) -> str:
         self.data_calls.append((dataflow, key, version))
         self.years.append(years)
+        if years and years[0] is not None and years[0] > 2030:
+            raise _sdmx.NotFound("HTTP 404 from u")  # TÜİK: no data in those years
         if self.fail is not None:
             raise self.fail
         return DATA
@@ -51,6 +53,9 @@ class FakeSdmx:
     def fetch_structure(self, dsd: str, version: str) -> str:
         self.struct_calls.append((dsd, version))
         return STRUCT
+
+    def fetch_constraint(self, dataflow: str, version: str) -> str:
+        raise _sdmx.NotFound("HTTP 404 from u")  # no recorded answer for this table
 
 
 @pytest.fixture
@@ -414,3 +419,22 @@ def test_fetch_data_years_in_url(monkeypatch: pytest.MonkeyPatch) -> None:
         f"{DATA_URL}?endPeriod=2017",
         DATA_URL,
     ]
+
+
+def test_years_without_data_give_empty_table(fake: FakeSdmx) -> None:
+    with pytest.warns(UserWarning):
+        df = tuik.sdmx_table(FLOW, start=2031)
+    assert df.empty
+    assert fake.years == [(2031, None)]
+
+
+def test_empty_filtered_table_keeps_breakdown_columns(atiksu: AtiksuFake) -> None:
+    full = tuik.sdmx_table(ATIKSU, filters={"alici_ortam": "Deniz"})
+    _cache.clear()
+    atiksu.missing = True
+    with pytest.warns(UserWarning, match="no data for these filters"):
+        empty = tuik.sdmx_table(ATIKSU, filters={"alici_ortam": "Deniz"})
+    assert empty.empty
+    assert list(empty.columns) == list(full.columns)
+    assert dict(empty.dtypes) == dict(full.dtypes)
+    assert empty.attrs["constant"] == full.attrs["constant"]

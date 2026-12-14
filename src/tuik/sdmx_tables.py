@@ -13,7 +13,7 @@ from tuik import _cache, _fetch, _range, _sdmx
 from tuik._entry import data_function
 from tuik._fetch import collects_stale
 from tuik._sdmx_catalog import flow
-from tuik._sdmx_filter import MAX_URL, available, narrow, resolve, series_key
+from tuik._sdmx_filter import MAX_URL, available, empty_table, narrow, resolve, series_key
 from tuik._sdmx_struct import Structure, structure
 from tuik._sdmx_tidy import check_totals, column_names, tidy, total_codes
 from tuik._version import __version__
@@ -128,9 +128,9 @@ def sdmx_table(
             extra = {"years": years} if years else {}
             xml = _sdmx._client().fetch_data(flow_id, data_key, version, progress=progress, **extra)
         except _sdmx.NotFound:
-            if data_key == "all":
-                raise
-            xml = None
+            if data_key == "all" and not years:
+                raise  # no such table or version
+            xml = None  # TÜİK's 404 for a selection with no observations
         if struct is None:
             struct = structure(str(row["dsd"]), str(row["dsd_version"]), refresh=refresh)
     except TuikConnectionError:
@@ -140,9 +140,12 @@ def sdmx_table(
         return _finish(cached[0], row, url, cached[1], chosen)
     retrieved_at = datetime.now(timezone.utc)
     if xml is None:
-        warn(f"TÜİK has no data for these filters in {flow_id}: {chosen}", UserWarning)
-        df = tidy([], struct, lang)
-        return _finish(df, row, url, retrieved_at, chosen)
+        asked = [f"filters {chosen}"] if chosen else []
+        asked += [f"years {years[0] or '…'}–{years[1] or '…'}"] if years else []
+        warn(f"TÜİK has no data for these {' and '.join(asked)} in {flow_id}", UserWarning)
+        if not used:
+            used = _used(flow_id, version, struct, refresh)[0]
+        return _finish(empty_table(struct, used, chosen, lang), row, url, retrieved_at, chosen)
     df = tidy(_sdmx.parse_any(xml, url), struct, lang)
     if data_key == "all" and chosen and not years:
         _store(full_key, df, retrieved_at)

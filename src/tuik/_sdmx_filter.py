@@ -28,6 +28,7 @@ __all__ = [
     "MAX_URL",
     "Available",
     "available",
+    "empty_table",
     "narrow",
     "parse_constraint",
     "resolve",
@@ -224,3 +225,28 @@ def narrow(
     out["is_total"] = pd.Series(is_total, dtype=bool)
     out.attrs = {**df.attrs, "constant": {n: {**old_constant, **constant}[n] for n in order}}
     return out
+
+
+def empty_table(
+    struct: Structure, used: dict[str, list[str]], chosen: dict[str, list[str]], lang: str
+) -> pd.DataFrame:
+    """A table with no rows but the columns and dtypes ``tidy`` gives for this selection."""
+    dims = list(struct.dimensions)
+    cols: dict[str, pd.Series] = {
+        "period": pd.Series(dtype=object),
+        "date": pd.Series(dtype="datetime64[ns]"),
+    }
+    constant: dict[str, str] = {}
+    for dim, name in zip(dims, column_names(dims, lang)):
+        codes = chosen.get(dim.id) or used.get(dim.id) or list(dim.labels)
+        if len(codes) == 1:
+            constant[name] = dim.label(codes[0], lang)
+            continue
+        cols[name] = pd.Series(dtype=object)
+        cols[f"{name}_code"] = pd.Series(dtype=object)
+    cols["is_total"] = pd.Series(dtype=bool)
+    cols["value"] = pd.Series(dtype="float64")
+    cols["status"] = pd.Series(dtype=object)
+    df = pd.DataFrame(cols)
+    df.attrs["constant"] = constant
+    return df
