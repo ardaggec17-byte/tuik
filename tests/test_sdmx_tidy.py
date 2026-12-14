@@ -170,3 +170,48 @@ def test_column_name_collisions() -> None:
         "value",
         "status",
     ]
+
+
+def _real_en() -> pd.DataFrame:
+    struct = parse_structure(
+        (FIX / "sdmx_struct" / "DSD_TARIM_KUMES_HAY.xml").read_text(encoding="utf-8"), "u"
+    )
+    series = parse_any((FIX / "sdmx_data" / "annual.xml").read_text(encoding="utf-8"), "u")
+    return tidy(series, struct, lang="en")
+
+
+def test_tidy_english_labels_and_columns() -> None:
+    tr, en = _real(), _real_en()
+    assert list(en.columns) == [
+        "period",
+        "date",
+        "poultry_type",
+        "poultry_type_code",
+        "is_total",
+        "value",
+        "status",
+    ]
+    for col in ("period", "date", "is_total", "value"):
+        assert en[col].equals(tr[col])
+    assert en["poultry_type_code"].equals(tr["kumes_hayvan_turu_code"])
+    turkey = en[en["poultry_type_code"] == "1_6"]["poultry_type"]
+    assert set(turkey) == {"Turkey"}
+    assert en.attrs["constant"]["reference_area"] == "Türkiye"
+
+
+def test_tidy_english_status_labels() -> None:
+    sex = Dimension("SEX", "Cinsiyet", {"M": "Erkek"}, name_en="Sex", labels_en={"M": "Male"})
+    struct = Structure(
+        [sex, Dimension("AGE", "Yaş", {"1": "Bir", "2": "İki"})],
+        {"OBS_STATUS": {"P": "Geçici"}},
+        "X",
+        {"OBS_STATUS": {"P": "Provisional"}},
+    )
+    series = [
+        ({"SEX": "M", "AGE": "1"}, [("2024", 1.0, {"OBS_STATUS": "P"})]),
+        ({"SEX": "M", "AGE": "2"}, [("2024", 2.0, {})]),
+    ]
+    df = tidy(series, struct, lang="en")
+    assert list(df["status"]) == ["Provisional", ""]
+    assert list(df["yas"]) == ["Bir", "İki"]  # no English: Turkish label and name
+    assert df.attrs["constant"] == {"sex": "Male"}

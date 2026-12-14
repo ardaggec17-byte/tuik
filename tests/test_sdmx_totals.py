@@ -216,3 +216,23 @@ def test_parts_marked_minus_are_subtracted() -> None:
     values["B"][9] = 1100.0  # as if the contra account were added: an error
     with pytest.warns(TuikDataWarning, match="2024 B-Ticari Borçlar"):
         assert _check(_table(values, item), item) == ["2024 B-Ticari Borçlar"]
+
+
+def test_contra_rule_reads_turkish_label_in_english_tables() -> None:
+    # TÜİK's English label of some contra accounts has no "(-)", e.g.
+    # AKTIF_II_A_6 "6-Doubtful Trade Receivables".
+    item = Dimension(
+        "HESAP",
+        "Bilanço Hesap",
+        {"A": "A-Ticari Alacaklar", "A1": "1-Alıcılar", "A6": "6-Şüpheli Alacaklar Karşılığı (-)"},
+        {"A1": "A", "A6": "A"},
+        name_en="Balance Sheet Account",
+        labels_en={"A": "A-Trade Receivables", "A1": "1-Buyers", "A6": "6-Doubtful Receivables"},
+    )
+    values = {"A": [900.0] * 10, "A1": [1000.0] * 10, "A6": [100.0] * 10}
+    values["A"][9] = 950.0  # one wrong year: found only if A6 is subtracted
+    struct = Structure([item], {}, "X")
+    df = tidy(_table(values, item), struct, lang="en")
+    assert "6-Doubtful Receivables" in set(df["balance_sheet_account"])
+    with pytest.warns(TuikDataWarning, match="2024 A-Trade Receivables"):
+        assert check_totals(df, struct, lang="en") == ["2024 A-Trade Receivables"]

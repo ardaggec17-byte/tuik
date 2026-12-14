@@ -31,11 +31,12 @@ def _period_date(period: str) -> pd.Timestamp | None:
     return pd.Timestamp(int(year), month, 1) if month else None
 
 
-def _column_names(dims: list[Dimension]) -> list[str]:
+def column_names(dims: list[Dimension], lang: str = "tr") -> list[str]:
+    """Column name of each dimension: its name in ``lang``, folded to snake case."""
     used = set(_RESERVED)
     out = []
     for dim in dims:
-        base = _NON_ALNUM.sub("_", tr_fold(dim.name_tr)).strip("_") or dim.id.lower()
+        base = _NON_ALNUM.sub("_", tr_fold(dim.name(lang))).strip("_") or dim.id.lower()
         name, n = base, 1
         while name in used or f"{name}_code" in used:
             n += 1
@@ -55,9 +56,12 @@ def _totals(dim: Dimension, codes: pd.Series) -> pd.Series:
     return codes.isin(total & present)
 
 
-def tidy(series: list[tuple[dict[str, str], list[Obs]]], struct: Structure) -> pd.DataFrame:
+def tidy(
+    series: list[tuple[dict[str, str], list[Obs]]], struct: Structure, lang: str = "tr"
+) -> pd.DataFrame:
     """One row per observation: period, date, a label and code column per dimension
-    that varies, ``is_total``, ``value`` and ``status``.
+    that varies, ``is_total``, ``value`` and ``status``. ``lang="en"`` uses TÜİK's
+    English names and labels where it has them, Turkish where not.
 
     Dimensions with one code in the whole table are left out and recorded in
     ``df.attrs["constant"]`` as ``{column: label}``.
@@ -65,7 +69,7 @@ def tidy(series: list[tuple[dict[str, str], list[Obs]]], struct: Structure) -> p
     known = {d.id for d in struct.dimensions}
     extra = sorted({k for key, _ in series for k in key} - known)
     dims = list(struct.dimensions) + [Dimension(k, k) for k in extra]
-    names = _column_names(dims)
+    names = column_names(dims, lang)
 
     codes: dict[str, list[str]] = {d.id: [] for d in dims}
     periods: list[str] = []
@@ -90,7 +94,7 @@ def tidy(series: list[tuple[dict[str, str], list[Obs]]], struct: Structure) -> p
     is_total = np.zeros(len(periods), dtype=bool)
     for dim, name in zip(dims, names):
         code_s = pd.Series(codes[dim.id], dtype=object)
-        labels = code_s.map(dim.labels).where(lambda s: s.notna(), code_s)
+        labels = code_s.map({c: dim.label(c, lang) for c in code_s.unique()})
         if code_s.nunique() <= 1:
             if len(code_s):
                 constant[name] = str(labels.iloc[0])
@@ -98,7 +102,11 @@ def tidy(series: list[tuple[dict[str, str], list[Obs]]], struct: Structure) -> p
         out[name] = labels.astype(object)
         out[f"{name}_code"] = code_s
         is_total |= _totals(dim, code_s).to_numpy()
-    status_labels = struct.attributes.get("OBS_STATUS", {})
+    status_labels = dict(struct.attributes.get("OBS_STATUS", {}))
+    if lang == "en":
+        status_labels.update(
+            {k: v for k, v in struct.attributes_en.get("OBS_STATUS", {}).items() if v}
+        )
     out["is_total"] = pd.Series(is_total, dtype=bool)
     out["value"] = pd.Series(values, dtype="float64")
     out["status"] = pd.Series([status_labels.get(c, c) for c in status_codes], dtype=object)
@@ -146,8 +154,10 @@ def _total_mismatches(df: pd.DataFrame, dim: Dimension, name: str) -> list[str]:
     others = [c for c in df.columns if c.endswith("_code") and c != col]
     keys = [*others, "period", "_total"]
     parts = df.loc[df[col].isin(part_of), [*others, "period", col, name, "value"]]
-    # Contra accounts ("Reeskontu (-)") are published positive and subtracted.
-    minus = parts[name].astype(str).str.rstrip().str.endswith("(-)")
+    # Contra accounts ("Reeskontu (-)") are published positive and subtracted;
+    # told by the Turkish label, whatever language the table is in.
+    contra = {c for c in part_of if dim.label(c).rstrip().endswith("(-)")}
+    minus = parts[col].isin(contra)
     parts = parts.assign(
         _total=parts[col].map(part_of),
         _decimals=_decimals(parts["value"]),
@@ -187,7 +197,7 @@ def _total_mismatches(df: pd.DataFrame, dim: Dimension, name: str) -> list[str]:
     return [f"{p} {label}" for p, label in zip(bad["period"], bad[name])]
 
 
-def check_totals(df: pd.DataFrame, struct: Structure) -> list[str]:
+def check_totals(df: pd.DataFrame, struct: Structure, lang: str = "tr") -> list[str]:
     """Warn where a total row differs from the sum of its parts.
 
     Each dimension with totals (``_T``, a parent code, or Türkiye next to its
@@ -196,7 +206,7 @@ def check_totals(df: pd.DataFrame, struct: Structure) -> list[str]:
     tables are left alone. Returns the ``"<period> <total label>"`` found.
     """
     found: list[str] = []
-    for dim, name in zip(struct.dimensions, _column_names(list(struct.dimensions))):
+    for dim, name in zip(struct.dimensions, column_names(list(struct.dimensions), lang)):
         if f"{name}_code" not in df.columns:
             continue
         bad = _total_mismatches(df, dim, name)

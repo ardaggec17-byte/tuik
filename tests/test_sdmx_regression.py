@@ -147,3 +147,32 @@ def test_country_is_the_total_of_its_regions(
     assert len(totals) == 13
     assert round(cell(df, "2009", cografi_kapsam="TR", bebek_cinsiyeti="1"), 6) == 14.646195
     assert found == []  # infant mortality rates are not summed
+
+
+def _direct(case: str, lang: str) -> tuple[pd.DataFrame, list[str]]:
+    """The table built straight from the fixture with ``tidy`` and ``check_totals``."""
+    from tuik._sdmx_struct import parse_structure
+    from tuik._sdmx_tidy import check_totals, tidy
+
+    struct = parse_structure((FIX / f"{case}.dsd.xml").read_text(encoding="utf-8"), "u")
+    series = _sdmx.parse_any((FIX / f"{case}.data.xml").read_text(encoding="utf-8"), "u")
+    df = tidy(series, struct, lang=lang)
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        check_totals(df, struct, lang=lang)
+    return df, [str(w.message) for w in caught if issubclass(w.category, tuik.TuikDataWarning)]
+
+
+@pytest.mark.parametrize("case", list(CASES))
+def test_english_keeps_rows_and_values(case: str) -> None:
+    tr, tr_warn = _direct(case, "tr")
+    en, en_warn = _direct(case, "en")
+    assert en.shape == tr.shape
+    tr_codes = [c for c in tr.columns if c.endswith("_code")]
+    en_codes = [c for c in en.columns if c.endswith("_code")]
+    assert len(tr_codes) == len(en_codes)
+    for a, b in zip(tr_codes, en_codes):
+        assert en[b].equals(tr[a])
+    for col in ("period", "value", "is_total"):
+        assert en[col].equals(tr[col])
+    assert len(en_warn) == len(tr_warn)
