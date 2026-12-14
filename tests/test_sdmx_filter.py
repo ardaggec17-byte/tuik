@@ -8,10 +8,14 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pandas as pd
 import pytest
 
 from tuik import _sdmx, _sdmx_filter
-from tuik._sdmx_filter import available, parse_constraint
+from tuik._sdmx import Obs
+from tuik._sdmx_filter import MAX_URL, available, narrow, parse_constraint, resolve, series_key
+from tuik._sdmx_struct import Dimension, Structure, parse_structure
+from tuik._sdmx_tidy import tidy
 from tuik.errors import TuikResponseError
 
 FIX = Path(__file__).parent / "fixtures"
@@ -76,3 +80,125 @@ def test_fetch_constraint_url(monkeypatch: pytest.MonkeyPatch) -> None:
         )
     ]
     assert _sdmx_filter.CACHE_DAYS == 7
+
+
+# --- resolving filters, building the key, narrowing a frame ---------------------
+
+REG = FIX / "sdmx_regression"
+
+
+def _struct(case: str = "atiksu") -> Structure:
+    return parse_structure((REG / f"{case}.dsd.xml").read_text(encoding="utf-8"), "u")
+
+
+def _series(case: str = "atiksu") -> list[tuple[dict[str, str], list[Obs]]]:
+    return _sdmx.parse_any((REG / f"{case}.data.xml").read_text(encoding="utf-8"), "u")
+
+
+def _used() -> dict[str, list[str]]:
+    return parse_constraint(_constraint_xml(), "u")[0]
+
+
+def _resolve(filters: dict[str, object]) -> dict[str, list[str]]:
+    return resolve(filters, _struct(), _used(), FLOW)
+
+
+def test_resolve_by_label_code_and_dimension_id() -> None:
+    chosen = _resolve({"alici_ortam": ["Deniz", "3"], "UNIT_MEASURE": "pt"})
+    assert chosen == {"ALICI_ORTAM": ["1", "3"], "UNIT_MEASURE": ["PT"]}
+
+
+def test_resolve_english_key_and_label() -> None:
+    assert _resolve({"receiving_bodies": "Sea"}) == {"ALICI_ORTAM": ["1"]}
+    assert _resolve({"Unit of measure": "Percent"}) == {"UNIT_MEASURE": ["PT"]}
+
+
+def test_resolve_folds_turkish_letters_case_and_ints() -> None:
+    assert _resolve({"ALICI ORTAM": "DENİZ"}) == {"ALICI_ORTAM": ["1"]}
+    assert _resolve({"alici_ortam": 1}) == {"ALICI_ORTAM": ["1"]}
+    assert _resolve({"Arıtma Durumu": "arıtılmayan"}) == {"ARITMA_DURUM": ["2"]}
+
+
+def test_resolve_nothing() -> None:
+    assert _resolve({}) == {}
+    assert resolve(None, _struct(), _used(), FLOW) == {}
+
+
+def test_code_wins_over_label() -> None:
+    dim = Dimension("X", "İks", {"1": "2", "2": "Bir"})
+    struct = Structure([dim], {}, "T")
+    assert resolve({"iks": "2"}, struct, {"X": ["1", "2"]}, "DF_T") == {"X": ["2"]}
+
+
+def test_unknown_column_suggests() -> None:
+    with pytest.raises(ValueError, match="alici_ortam") as err:
+        _resolve({"alici_ortm": "Deniz"})
+    assert f'tuik.sdmx_info("{FLOW}")' in str(err.value)
+
+
+def test_value_not_in_table_suggests() -> None:
+    with pytest.raises(ValueError, match="Deniz"):
+        _resolve({"alici_ortam": "Denizz"})
+    with pytest.raises(ValueError, match="not in this table"):
+        _resolve({"alici_ortam": "9"})  # Atık Barajı: in TÜİK's code list only
+
+
+def test_ambiguous_label_lists_codes() -> None:
+    dim = Dimension("X", "İks", {"A": "Toplam", "B": "Toplam", "C": "Diğer"})
+    struct = Structure([dim], {}, "T")
+    with pytest.raises(ValueError, match="A, B"):
+        resolve({"iks": "toplam"}, struct, {"X": ["A", "B", "C"]}, "DF_T")
+
+
+def test_constant_dimension_filter_is_accepted() -> None:
+    assert _resolve({"cografi_kapsam": "Türkiye"}) == {"REF_AREA": ["TR"]}
+
+
+def test_series_key_fills_unfiltered_dimensions() -> None:
+    struct, used = _struct(), _used()
+    full = series_key(struct, used, {}).split(".")
+    assert len(full) == len(struct.dimensions) == 17
+    assert all(full)
+    assert full[6] == "_O+_T+1+2+3+4+6" and full[15] == "BM3+PT"
+    key = series_key(struct, used, {"ALICI_ORTAM": ["1", "3"], "UNIT_MEASURE": ["PT"]})
+    parts = key.split(".")
+    assert parts[6] == "1+3" and parts[15] == "PT" and parts[9] == "_T+1+2"
+    assert all(parts)
+    assert MAX_URL == 4000
+
+
+def _matching(
+    series: list[tuple[dict[str, str], list[Obs]]], chosen: dict[str, list[str]]
+) -> list[tuple[dict[str, str], list[Obs]]]:
+    return [(k, o) for k, o in series if all(k.get(d) in c for d, c in chosen.items())]
+
+
+@pytest.mark.parametrize("lang", ["tr", "en"])
+@pytest.mark.parametrize(
+    "chosen",
+    [
+        {"ALICI_ORTAM": ["1"], "UNIT_MEASURE": ["PT"]},
+        {"ALICI_ORTAM": ["1", "3"]},
+        {"ARITMA_DURUM": ["1", "2"], "UNIT_MEASURE": ["BM3"]},
+        {"REF_AREA": ["TR"]},
+    ],
+)
+def test_narrow_matches_tidy_of_selected_series(chosen: dict[str, list[str]], lang: str) -> None:
+    struct, series = _struct(), _series()
+    got = narrow(tidy(series, struct, lang), struct, chosen, lang)
+    want = tidy(_matching(series, chosen), struct, lang)
+    pd.testing.assert_frame_equal(got, want)
+    assert got.attrs == want.attrs
+
+
+def test_narrow_country_without_regions_is_not_total() -> None:
+    struct, series = _struct("olum_ibbs"), _series("olum_ibbs")
+    df = tidy(series, struct)
+    assert df.loc[df["cografi_kapsam_code"] == "TR", "is_total"].all()
+    got = narrow(df, struct, {"REF_AREA": ["TR"]}, "tr")
+    # Türkiye alone is no longer a total of regions; only other totals remain.
+    assert got["is_total"].sum() < df.loc[df["cografi_kapsam_code"] == "TR", "is_total"].sum()
+    want = tidy(_matching(series, {"REF_AREA": ["TR"]}), struct)
+    pd.testing.assert_frame_equal(got, want)
+    assert got.attrs["constant"]["cografi_kapsam"] == "Türkiye"
+    assert "cografi_kapsam" not in got.columns

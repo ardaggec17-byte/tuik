@@ -6,17 +6,37 @@ table actually has (its code lists hold many more). It is small and cached for 7
 
 from __future__ import annotations
 
+import difflib
 import json
+import re
 import xml.etree.ElementTree as ET
+from collections.abc import Mapping
 from datetime import datetime, timedelta, timezone
+
+import numpy as np
+import pandas as pd
 
 from tuik import _cache, _sdmx
 from tuik._sdmx import CONSTRAINT_BASE
+from tuik._sdmx_struct import Dimension, Structure
+from tuik._sdmx_tidy import column_names, total_codes
+from tuik._text import tr_fold
 from tuik.errors import ISSUES_HINT, TuikResponseError
 
-__all__ = ["CACHE_DAYS", "Available", "available", "parse_constraint"]
+__all__ = [
+    "CACHE_DAYS",
+    "MAX_URL",
+    "Available",
+    "available",
+    "narrow",
+    "parse_constraint",
+    "resolve",
+    "series_key",
+]
 
 CACHE_DAYS = 7
+MAX_URL = 4000  # longer data URLs are not sent: the whole table is filtered here
+_NON_ALNUM = re.compile(r"[^a-z0-9]+")
 _MESSAGE = "{http://www.sdmx.org/resources/sdmxml/schemas/v2_1/message}"
 _S = "{http://www.sdmx.org/resources/sdmxml/schemas/v2_1/structure}"
 _C = "{http://www.sdmx.org/resources/sdmxml/schemas/v2_1/common}"
@@ -73,3 +93,134 @@ def available(dataflow: str, version: str, *, refresh: bool = False) -> Availabl
     payload = json.dumps({"codes": codes, "periods": periods}, ensure_ascii=False)
     _cache.write(key, payload, datetime.now(timezone.utc))
     return codes, periods
+
+
+def _fold(text: object) -> str:
+    return _NON_ALNUM.sub("_", tr_fold(str(text))).strip("_")
+
+
+def _dimension(
+    key: object, struct: Structure, by_name: dict[str, Dimension], dataflow: str
+) -> Dimension:
+    found = by_name.get(_fold(key))
+    if found is not None:
+        return found
+    names = sorted({n for n in by_name if n})
+    close = difflib.get_close_matches(_fold(key), names, n=3, cutoff=0.6)
+    hint = f" Did you mean {', '.join(close)}?" if close else ""
+    raise ValueError(
+        f"{dataflow} has no column {key!r}.{hint} "
+        f'See the columns and codes with tuik.sdmx_info("{dataflow}").'
+    )
+
+
+def _codes_for(value: object, dim: Dimension, used: list[str], key: object, dataflow: str) -> str:
+    text = str(value).strip()
+    if text in used:
+        return text
+    by_code = [c for c in used if c.lower() == text.lower()]
+    if len(by_code) == 1:
+        return by_code[0]
+    want = tr_fold(text)
+    by_label = [
+        c for c in used if want in (tr_fold(dim.label(c, "tr")), tr_fold(dim.label(c, "en")))
+    ]
+    if len(by_label) == 1:
+        return by_label[0]
+    if len(by_label) > 1:
+        raise ValueError(
+            f"{text!r} matches more than one code in {key!r} ({', '.join(by_label)}); "
+            f"pass the code instead."
+        )
+    if text in dim.labels or want in {tr_fold(v) for v in dim.labels.values()}:
+        problem = f"{text!r} is in TÜİK's code list for {key!r} but not in this table."
+    else:
+        problem = f"{key!r} has no code or label {text!r}."
+    options = {dim.label(c, "tr"): c for c in used}
+    close = difflib.get_close_matches(text, list(options) + used, n=3, cutoff=0.6)
+    hint = f" Did you mean {', '.join(close)}?" if close else ""
+    raise ValueError(f'{problem}{hint} See the codes with tuik.sdmx_info("{dataflow}").')
+
+
+def resolve(
+    filters: Mapping[str, object] | None,
+    struct: Structure,
+    used: dict[str, list[str]],
+    dataflow: str,
+) -> dict[str, list[str]]:
+    """The codes asked for, by dimension id; ``{}`` when nothing is filtered.
+
+    A key is a column name (Turkish or English) or a dimension id; a value is a
+    code or a label (either language), or a list of them. Case and Turkish
+    letters do not matter. A code wins over a label that reads the same.
+    """
+    if not filters:
+        return {}
+    dims = list(struct.dimensions)
+    by_name: dict[str, Dimension] = {}
+    for lang in ("tr", "en"):
+        for dim, name in zip(dims, column_names(dims, lang)):
+            by_name.setdefault(name, dim)
+            by_name.setdefault(_fold(dim.name(lang)), dim)
+    for dim in dims:
+        by_name.setdefault(_fold(dim.id), dim)
+    chosen: dict[str, list[str]] = {}
+    for key, value in filters.items():
+        dim = _dimension(key, struct, by_name, dataflow)
+        values = value if isinstance(value, (list, tuple, set, frozenset)) else [value]
+        if not values:
+            raise ValueError(f"The filter for {key!r} is empty.")
+        codes = used.get(dim.id) or list(dim.labels)
+        picked = {_codes_for(v, dim, codes, key, dataflow) for v in values}
+        chosen[dim.id] = sorted(picked | set(chosen.get(dim.id, [])))
+    return chosen
+
+
+def series_key(struct: Structure, used: dict[str, list[str]], chosen: dict[str, list[str]]) -> str:
+    """The SDMX series key: every dimension in order, its codes joined by ``+``.
+
+    TÜİK answers an empty (wildcard) position with HTTP 404, so dimensions that
+    are not filtered get every code the table uses.
+    """
+    parts = []
+    for dim in struct.dimensions:
+        codes = chosen.get(dim.id) or used.get(dim.id) or list(dim.labels)
+        parts.append("+".join(codes))
+    return ".".join(parts)
+
+
+def narrow(
+    df: pd.DataFrame, struct: Structure, chosen: dict[str, list[str]], lang: str
+) -> pd.DataFrame:
+    """The rows of a tidy table that match ``chosen``, tidied the way ``tidy`` would.
+
+    Columns left with one code move to ``attrs["constant"]`` and ``is_total`` is
+    worked out again from the rows that remain.
+    """
+    dims = list(struct.dimensions)
+    names = dict(zip((d.id for d in dims), column_names(dims, lang)))
+    keep = np.ones(len(df), dtype=bool)
+    for dim_id, codes in chosen.items():
+        col = f"{names.get(dim_id, '')}_code"
+        if col in df.columns:
+            keep &= df[col].isin(codes).to_numpy()
+    out = df.loc[keep].reset_index(drop=True)
+    old_constant = dict(df.attrs.get("constant", {}))
+    constant: dict[str, str] = {}
+    is_total = np.zeros(len(out), dtype=bool)
+    by_name = {names[d.id]: d for d in dims}
+    for col in [c for c in df.columns if c.endswith("_code")]:
+        name = col.removesuffix("_code")
+        codes_s = out[col]
+        if codes_s.nunique() <= 1:
+            if len(codes_s):
+                constant[name] = str(out[name].iloc[0])
+            out = out.drop(columns=[name, col])
+            continue
+        dim = by_name.get(name, Dimension(name, name))
+        is_total |= codes_s.isin(total_codes(dim, set(codes_s.unique()))).to_numpy()
+    order = [n for n in names.values() if n in old_constant or n in constant]
+    order += [n for n in {**old_constant, **constant} if n not in order]
+    out["is_total"] = pd.Series(is_total, dtype=bool)
+    out.attrs = {**df.attrs, "constant": {n: {**old_constant, **constant}[n] for n in order}}
+    return out

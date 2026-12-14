@@ -46,14 +46,18 @@ def column_names(dims: list[Dimension], lang: str = "tr") -> list[str]:
     return out
 
 
-def _totals(dim: Dimension, codes: pd.Series) -> pd.Series:
-    """True where ``codes`` (one dimension) is a total of other codes in the table."""
-    present = set(codes.unique())
+def total_codes(dim: Dimension, present: set[str]) -> set[str]:
+    """The codes of ``dim`` in ``present`` that are totals of other codes there."""
     total = {"_T"}
     total.update(dim.parents[c] for c in present if c in dim.parents)
     if dim.id == "REF_AREA" and any(c.startswith("TR") and len(c) > 2 for c in present):
         total.add("TR")
-    return codes.isin(total & present)
+    return total & present
+
+
+def _totals(dim: Dimension, codes: pd.Series) -> pd.Series:
+    """True where ``codes`` (one dimension) is a total of other codes in the table."""
+    return codes.isin(total_codes(dim, set(codes.unique())))
 
 
 def tidy(
