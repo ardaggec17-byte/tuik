@@ -67,7 +67,11 @@ def data_function(
                 if given.get("format") == "matrix":
                     raise ValueError("matrix format needs a single year; use year=")
             plan = _save.prepare(save, csv_format, formats)
-            df: pd.DataFrame = func(*args, **kwargs)
+            token = _range._YEARS.set(_range.years_of(lo, hi) if ranged else None)
+            try:
+                df: pd.DataFrame = func(*args, **kwargs)
+            finally:
+                _range._YEARS.reset(token)
             if ranged and frequency is not None:
                 df = _range.apply_range(df, lo, hi, frequency, coverage)
             if plan is not None:

@@ -157,16 +157,23 @@ class SdmxClient:
         return self._token
 
     def fetch_data(
-        self, dataflow: str, key: str = "all", version: str = "1.0", *, progress: bool = False
+        self,
+        dataflow: str,
+        key: str = "all",
+        version: str = "1.0",
+        *,
+        progress: bool = False,
+        years: tuple[int | None, int | None] | None = None,
     ) -> str:
         """Return the SDMX-ML 2.1 Generic XML for ``dataflow`` and series ``key``.
 
         ``version`` is the dataflow's version; most TÜİK dataflows are 1.0, some are
         1.1 or 1.2, and a wrong version gets HTTP 404. ``progress`` shows a progress
-        line on stderr for downloads that take a while.
+        line on stderr for downloads that take a while. ``years`` (first, last; either
+        may be None) asks TÜİK only for those years.
         """
         with self._lock:
-            url = f"{DATA_BASE}/TR,{dataflow},{version}/{key}"
+            url = f"{DATA_BASE}/TR,{dataflow},{version}/{key}" + period_query(years)
             return self._get(url, ACCEPT, progress=dataflow if progress else None)
 
     def fetch_structure(self, dsd: str, version: str) -> str:
@@ -230,6 +237,14 @@ class SdmxClient:
                 raise TuikResponseError(f"HTTP {resp.status_code} from {url}. {_ISSUES}")
             return body
         raise TuikConnectionError(f"Could not reach {url} after {self._retries} attempts: {last}")
+
+
+def period_query(years: tuple[int | None, int | None] | None) -> str:
+    """``?startPeriod=…&endPeriod=…`` for the years given, or ""."""
+    first, last = years or (None, None)
+    parts = [f"startPeriod={first}"] if first is not None else []
+    parts += [f"endPeriod={last}"] if last is not None else []
+    return "?" + "&".join(parts) if parts else ""
 
 
 def _read(resp: requests.Response, label: str) -> str:

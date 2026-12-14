@@ -31,11 +31,19 @@ class FakeSdmx:
         self.data_calls: list[tuple[str, str, str]] = []
         self.struct_calls: list[tuple[str, str]] = []
         self.fail: Exception | None = None
+        self.years: list[tuple[int | None, int | None] | None] = []
 
     def fetch_data(
-        self, dataflow: str, key: str = "all", version: str = "1.0", *, progress: bool = False
+        self,
+        dataflow: str,
+        key: str = "all",
+        version: str = "1.0",
+        *,
+        progress: bool = False,
+        years: tuple[int | None, int | None] | None = None,
     ) -> str:
         self.data_calls.append((dataflow, key, version))
+        self.years.append(years)
         if self.fail is not None:
             raise self.fail
         return DATA
@@ -361,3 +369,48 @@ def test_catalog_dataset_rejects_filters() -> None:
         tuik.get("population", filters={})
     with pytest.raises(TypeError):
         tuik.get("population", lang="en")
+
+
+# --- asking TÜİK only for the years wanted ----------------------------------------
+
+
+def test_years_sent_to_tuik(fake: FakeSdmx) -> None:
+    df = tuik.sdmx_table(FLOW, start=2015, end="2017")
+    assert fake.years == [(2015, 2017)]
+    assert set(df["period"]) <= {"2015", "2016", "2017"}  # still trimmed here
+    tuik.sdmx_table(FLOW, start="2016-03", refresh=True)
+    assert fake.years[-1] == (2016, None)
+    tuik.sdmx_table(FLOW, refresh=True)
+    assert fake.years[-1] is None
+
+
+def test_full_cache_serves_year_request(fake: FakeSdmx) -> None:
+    tuik.sdmx_table(FLOW)
+    df = tuik.sdmx_table(FLOW, start=2015, end=2016)
+    assert len(fake.data_calls) == 1
+    assert set(df["period"]) <= {"2015", "2016"} and len(df) > 0
+
+
+def test_year_download_cached_apart_from_full_table(fake: FakeSdmx) -> None:
+    tuik.sdmx_table(FLOW, start=2015, end=2016)
+    tuik.sdmx_table(FLOW, start=2015, end=2016)
+    assert len(fake.data_calls) == 1
+    full = tuik.sdmx_table(FLOW)
+    assert len(fake.data_calls) == 2 and fake.years[-1] is None
+    assert len(full) == 45
+
+
+def test_fetch_data_years_in_url(monkeypatch: pytest.MonkeyPatch) -> None:
+    client = SdmxClient(min_interval=0, backoff=(0, 0, 0, 0))
+    seen: list[str] = []
+    monkeypatch.setattr(client, "_get", lambda url, accept, progress=None: seen.append(url) or "")
+    client.fetch_data(FLOW, "all", "1.0", years=(2015, 2017))
+    client.fetch_data(FLOW, "all", "1.0", years=(2015, None))
+    client.fetch_data(FLOW, "all", "1.0", years=(None, 2017))
+    client.fetch_data(FLOW, "all", "1.0")
+    assert seen == [
+        f"{DATA_URL}?startPeriod=2015&endPeriod=2017",
+        f"{DATA_URL}?startPeriod=2015",
+        f"{DATA_URL}?endPeriod=2017",
+        DATA_URL,
+    ]

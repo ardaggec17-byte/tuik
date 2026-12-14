@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 
 import pandas as pd
 
-from tuik import _cache, _fetch, _sdmx
+from tuik import _cache, _fetch, _range, _sdmx
 from tuik._entry import data_function
 from tuik._fetch import collects_stale
 from tuik._sdmx_catalog import flow
@@ -26,11 +26,21 @@ SOURCE = "TÜİK – Veri Portalı (SDMX)"
 LANGS = ("tr", "en")
 
 
-def _key(dataflow: str, lang: str = "tr", chosen: dict[str, list[str]] | None = None) -> str:
+Years = tuple[int | None, int | None]
+
+
+def _key(
+    dataflow: str,
+    lang: str = "tr",
+    chosen: dict[str, list[str]] | None = None,
+    years: Years | None = None,
+) -> str:
     key = "sdmx-" + dataflow.lower().replace("_", "-") + ("-en" if lang == "en" else "")
     if chosen:
         digest = hashlib.sha1(json.dumps(chosen, sort_keys=True).encode()).hexdigest()
         key += "-f-" + digest[:12]
+    if years:
+        key += "-p-" + "-".join("" if y is None else str(y) for y in years)
     return key
 
 
@@ -78,16 +88,22 @@ def sdmx_table(
         struct = structure(str(row["dsd"]), str(row["dsd_version"]), refresh=refresh)
         used, _, checked = _used(flow_id, version, struct, refresh)
         chosen = resolve(filters, struct, used, flow_id)
-    key = _key(flow_id, lang, chosen)
+    years = _range.requested_years()
+    key = _key(flow_id, lang, chosen, years)
     cached = _cache.read_frame(key)
     if cached is not None and not refresh and _fresh(cached[1]):
         return _finish(cached[0], row, url, cached[1], chosen)
-    if chosen and not refresh and struct is not None:
-        full = _cache.read_frame(full_key)
-        if full is not None and _fresh(full[1]):
-            df = narrow(full[0], struct, chosen, lang)
-            _store(key, df, full[1])
-            return _finish(df, row, url, full[1], chosen)
+    # A fresh copy covering more (every year, or every row) serves this call too:
+    # start/end are applied after this function, filters by narrow().
+    wider = [_key(flow_id, lang, chosen)] if years else []
+    wider += [full_key] if chosen else []
+    for wide_key in [] if refresh else wider:
+        wide = _cache.read_frame(wide_key)
+        if wide is not None and _fresh(wide[1]):
+            df = narrow(wide[0], struct, chosen, lang) if chosen and struct else wide[0]
+            if chosen and wide_key == full_key and not years:
+                _store(key, df, wide[1])
+            return _finish(df, row, url, wide[1], chosen)
     data_key = "all"
     if chosen and struct is not None:
         data_key = series_key(struct, used, chosen)
@@ -101,14 +117,16 @@ def sdmx_table(
             data_key = "all"
         else:
             url = f"{_sdmx.DATA_BASE}/TR,{flow_id},{version}/{data_key}"
-    if row["large"] and data_key == "all":
+    url += _sdmx.period_query(years)
+    if row["large"] and data_key == "all" and not years:
         warn(
             f"{flow_id} is over 100 MB as downloaded from TÜİK; this may take a few minutes.",
             UserWarning,
         )
     try:
         try:
-            xml = _sdmx._client().fetch_data(flow_id, data_key, version, progress=progress)
+            extra = {"years": years} if years else {}
+            xml = _sdmx._client().fetch_data(flow_id, data_key, version, progress=progress, **extra)
         except _sdmx.NotFound:
             if data_key == "all":
                 raise
@@ -126,7 +144,7 @@ def sdmx_table(
         df = tidy([], struct, lang)
         return _finish(df, row, url, retrieved_at, chosen)
     df = tidy(_sdmx.parse_any(xml, url), struct, lang)
-    if data_key == "all" and chosen:
+    if data_key == "all" and chosen and not years:
         _store(full_key, df, retrieved_at)
     if chosen:
         df = narrow(df, struct, chosen, lang)  # also guards against a server that ignores the key

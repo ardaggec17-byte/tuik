@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextvars
 import datetime
 import re
 from typing import Literal, cast
@@ -15,6 +16,24 @@ from tuik.errors import TuikDataWarning
 Frequency = Literal["annual", "monthly"]
 Bound = int | pd.Timestamp
 RangeArg = int | str | datetime.date | None
+
+# The years a data function was asked for, so a download can ask for no more.
+_YEARS: contextvars.ContextVar[tuple[int | None, int | None] | None] = contextvars.ContextVar(
+    "tuik_years", default=None
+)
+
+
+def requested_years() -> tuple[int | None, int | None] | None:
+    """The first and last year of the ``start``/``end`` being served, if any."""
+    return _YEARS.get()
+
+
+def years_of(lo: Bound | None, hi: Bound | None) -> tuple[int | None, int | None]:
+    def year(b: Bound | None) -> int | None:
+        return None if b is None else (b if isinstance(b, int) else b.year)
+
+    return year(lo), year(hi)
+
 
 _MONTH = re.compile(r"^(\d{4})-(0[1-9]|1[0-2])$")
 _YEAR = re.compile(r"^\d{4}$")
