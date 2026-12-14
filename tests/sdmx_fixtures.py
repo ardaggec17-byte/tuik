@@ -2,7 +2,12 @@
 
 from __future__ import annotations
 
+import re
+from pathlib import Path
 from xml.sax.saxutils import quoteattr
+
+from tuik import _sdmx
+from tuik._sdmx_struct import parse_structure
 
 MESSAGE_NS = "http://www.sdmx.org/resources/sdmxml/schemas/v2_1/message"
 GENERIC_NS = "http://www.sdmx.org/resources/sdmxml/schemas/v2_1/data/generic"
@@ -45,3 +50,45 @@ def months(start: str, end: str) -> list[str]:
         out.append(f"{y:04d}-{m:02d}")
         y, m = (y + 1, 1) if m == 12 else (y, m + 1)
     return out
+
+
+# --- the real wastewater table (tests/fixtures/sdmx_regression/atiksu.*) ------
+
+ATIKSU = "DF_SU_ATIKSU_ALICI_ORTAM_BELEDIYE_SEBEKE_V1"
+FIX = Path(__file__).parent / "fixtures"
+REG = FIX / "sdmx_regression"
+_SERIES = re.compile(r"<generic:Series>.*?</generic:Series>", re.DOTALL)
+_KEY_VALUE = re.compile(r'<generic:Value id="([^"]+)" value="([^"]*)"')
+
+
+class AtiksuFake:
+    """Answers like TÜİK: a series key returns only the matching series."""
+
+    def __init__(self) -> None:
+        self.data_calls: list[tuple[str, str, str]] = []
+        self.constraint_calls = 0
+        self.missing = False
+
+    def fetch_data(self, dataflow: str, key: str = "all", version: str = "1.0") -> str:
+        self.data_calls.append((dataflow, key, version))
+        xml = (REG / "atiksu.data.xml").read_text(encoding="utf-8")
+        if key == "all":
+            return xml
+        if self.missing:
+            raise _sdmx.NotFound("HTTP 404 from u")
+        struct = parse_structure((REG / "atiksu.dsd.xml").read_text(encoding="utf-8"), "u")
+        wanted = {d.id: set(p.split("+")) for d, p in zip(struct.dimensions, key.split("."))}
+
+        def keep(m: re.Match[str]) -> str:
+            head = m.group(0).split("</generic:SeriesKey>")[0]
+            ok = all(v in wanted.get(k, {v}) for k, v in _KEY_VALUE.findall(head))
+            return m.group(0) if ok else ""
+
+        return _SERIES.sub(keep, xml)
+
+    def fetch_structure(self, dsd: str, version: str) -> str:
+        return (REG / "atiksu.dsd.xml").read_text(encoding="utf-8")
+
+    def fetch_constraint(self, dataflow: str, version: str) -> str:
+        self.constraint_calls += 1
+        return (FIX / "sdmx_constraint" / "atiksu.xml").read_text(encoding="utf-8")

@@ -14,11 +14,11 @@ from tuik._entry import data_function
 from tuik._fetch import collects_stale
 from tuik._sdmx_catalog import flow
 from tuik._sdmx_filter import MAX_URL, available, narrow, resolve, series_key
-from tuik._sdmx_struct import structure
-from tuik._sdmx_tidy import check_totals, tidy
+from tuik._sdmx_struct import Structure, structure
+from tuik._sdmx_tidy import check_totals, column_names, tidy, total_codes
 from tuik._version import __version__
 from tuik._warn import warn
-from tuik.errors import TuikConnectionError
+from tuik.errors import TuikConnectionError, TuikResponseError
 
 SOURCE = "TÜİK – Veri Portalı (SDMX)"
 
@@ -73,9 +73,10 @@ def sdmx_table(
     struct = None
     chosen: dict[str, list[str]] = {}
     used: dict[str, list[str]] = {}
+    checked = True
     if filters:
         struct = structure(str(row["dsd"]), str(row["dsd_version"]), refresh=refresh)
-        used = available(flow_id, version, refresh=refresh)[0]
+        used, _, checked = _used(flow_id, version, struct, refresh)
         chosen = resolve(filters, struct, used, flow_id)
     key = _key(flow_id, lang, chosen)
     cached = _cache.read_frame(key)
@@ -90,10 +91,11 @@ def sdmx_table(
     data_key = "all"
     if chosen and struct is not None:
         data_key = series_key(struct, used, chosen)
-        if len(f"{_sdmx.DATA_BASE}/TR,{flow_id},{version}/{data_key}") > MAX_URL:
+        if not checked or len(f"{_sdmx.DATA_BASE}/TR,{flow_id},{version}/{data_key}") > MAX_URL:
+            why = "too long a request for TÜİK" if checked else "no list of the codes in use"
             warn(
-                f"These filters make too long a request for TÜİK; downloading the whole "
-                f"table {flow_id} and filtering it here.",
+                f"These filters give {why}; downloading the whole table {flow_id} "
+                f"and filtering it here.",
                 UserWarning,
             )
             data_key = "all"
@@ -131,6 +133,107 @@ def sdmx_table(
     check_totals(df, struct, lang=lang)
     _store(key, df, retrieved_at)
     return _finish(df, row, url, retrieved_at, chosen)
+
+
+def _used(
+    flow_id: str, version: str, struct: Structure, refresh: bool
+) -> tuple[dict[str, list[str]], tuple[str, str] | None, bool]:
+    """Codes the table uses, its period range, and whether TÜİK confirmed the codes.
+
+    When TÜİK cannot say which codes a table uses, every code in its code lists is
+    taken instead.
+    """
+    try:
+        used, periods = available(flow_id, version, refresh=refresh)
+    except TuikResponseError:
+        return {d.id: list(d.labels) for d in struct.dimensions}, None, False
+    return used, periods, True
+
+
+@collects_stale
+def sdmx_info(dataflow: str, *, lang: str = "tr", refresh: bool = False) -> pd.DataFrame:
+    """What one of TÜİK's SDMX tables holds, without downloading its data.
+
+    Returns one row per code the table uses: ``column`` (the column name in
+    :func:`tuik.get`), ``dimension`` (the SDMX id), ``dimension_name``, ``code``,
+    ``label`` and ``is_total`` (``get()`` marks the code as a total). Dimensions with
+    one code are listed too, and in ``attrs["constant"]``: ``get()`` leaves them out
+    of its columns. ``attrs`` also holds the titles, versions and ``periods`` (first
+    and last day with data, when TÜİK gives them). Prints a short summary with an
+    example filter. Use the codes or labels in ``get(..., filters={...})``.
+
+    Needs your own free TÜİK API key in ``TUIK_API_KEY``. Two small requests,
+    cached; ``refresh=True`` asks TÜİK again.
+    """
+    if lang not in LANGS:
+        raise ValueError(f'lang must be "tr" or "en", not {lang!r}')
+    row = flow(dataflow)
+    flow_id = str(row["id"])
+    version = str(row["version"])
+    if row["no_data"]:
+        raise ValueError(f"TÜİK has published no data for {flow_id} yet.")
+    struct = structure(str(row["dsd"]), str(row["dsd_version"]), refresh=refresh)
+    used, periods, checked = _used(flow_id, version, struct, refresh)
+    if not checked:
+        warn(
+            f"TÜİK did not say which codes {flow_id} uses; all codes in its code lists "
+            f"are shown, not confirmed to have data.",
+            UserWarning,
+        )
+    dims = list(struct.dimensions)
+    rows: list[tuple[str, str, str, str, str, bool]] = []
+    constant: dict[str, str] = {}
+    for dim, name in zip(dims, column_names(dims, lang)):
+        codes = used.get(dim.id) or list(dim.labels)
+        totals = total_codes(dim, set(codes)) if len(codes) > 1 else set()
+        if len(codes) == 1:
+            constant[name] = dim.label(codes[0], lang)
+        rows += [(name, dim.id, dim.name(lang), c, dim.label(c, lang), c in totals) for c in codes]
+    info = pd.DataFrame(
+        rows, columns=["column", "dimension", "dimension_name", "code", "label", "is_total"]
+    ).astype({"is_total": bool})
+    info.attrs = {
+        "title_tr": str(row["title_tr"]),
+        "title_en": str(row["title_en"]),
+        "version": version,
+        "dsd": str(row["dsd"]),
+        "dsd_version": str(row["dsd_version"]),
+        "periods": periods,
+        "codes_checked": checked,
+        "source_url": f"{_sdmx.CONSTRAINT_BASE}/TR,{flow_id},{version}/all/all/all",
+        "constant": constant,
+    }
+    print(_summary(flow_id, info, lang))
+    return info
+
+
+def _summary(flow_id: str, info: pd.DataFrame, lang: str) -> str:
+    attrs = info.attrs
+    title = attrs["title_en" if lang == "en" else "title_tr"] or attrs["title_tr"]
+    lines = [f"{flow_id} — {title}"]
+    if attrs["periods"]:
+        lines.append(f"Data from {attrs['periods'][0][:4]} to {attrs['periods'][1][:4]}")
+    varying = info[~info["column"].isin(list(attrs["constant"]))]
+    for column, group in varying.groupby("column", sort=False):
+        labels = ", ".join(group["label"].head(6))
+        more = f" … ({len(group)} codes)" if len(group) > 6 else ""
+        lines.append(f"  {column}: {labels}{more}")
+    fixed = info[info["column"].isin(list(attrs["constant"]))]
+    shown = fixed[fixed["code"] != "_Z"]  # "not applicable"
+    if len(fixed):
+        listed = ", ".join(f"{c} = {v}" for c, v in zip(shown["column"], shown["label"]))
+        hidden = len(fixed) - len(shown)
+        extra = f"{', ' if listed else ''}{hidden} not applicable" if hidden else ""
+        lines.append(f"  same in every row (in attrs['constant']): {listed}{extra}")
+    parts = varying[~varying["is_total"]]
+    named = parts[~parts["code"].str.startswith("_")]  # not _O "other", _Z "n/a"
+    parts = named if len(named) else parts
+    if len(parts):
+        first = parts.iloc[0]
+        lines.append(
+            f'Example: tuik.get("{flow_id}", filters={{"{first["column"]}": "{first["label"]}"}})'
+        )
+    return "\n".join(lines)
 
 
 def _store(key: str, df: pd.DataFrame, retrieved_at: datetime) -> None:

@@ -40,6 +40,7 @@ def test_all_exact() -> None:
         "search",
         "education",
         "sdmx_table",
+        "sdmx_info",
     ]
 
 
@@ -64,7 +65,16 @@ def test_clear_cache_empties_cache(tmp_cache) -> None:  # type: ignore[no-untype
     assert not list(tmp_cache.glob("*.json"))
 
 
-_NOT_DATA = {"cite", "clear_cache", "datasets", "dataset", "search", "get", "__version__"}
+_NOT_DATA = {
+    "cite",
+    "clear_cache",
+    "datasets",
+    "dataset",
+    "search",
+    "get",
+    "sdmx_info",
+    "__version__",
+}
 
 
 def test_data_functions_have_entry() -> None:
