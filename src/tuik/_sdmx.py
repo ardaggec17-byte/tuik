@@ -17,6 +17,7 @@ import xml.etree.ElementTree as ET
 import pandas as pd
 import requests
 
+from tuik import _progress
 from tuik._http import TIMEOUT, USER_AGENT
 from tuik.errors import ISSUES_HINT, TuikAuthError, TuikConnectionError, TuikResponseError
 
@@ -155,14 +156,18 @@ class SdmxClient:
         assert self._token is not None
         return self._token
 
-    def fetch_data(self, dataflow: str, key: str = "all", version: str = "1.0") -> str:
+    def fetch_data(
+        self, dataflow: str, key: str = "all", version: str = "1.0", *, progress: bool = False
+    ) -> str:
         """Return the SDMX-ML 2.1 Generic XML for ``dataflow`` and series ``key``.
 
         ``version`` is the dataflow's version; most TÜİK dataflows are 1.0, some are
-        1.1 or 1.2, and a wrong version gets HTTP 404.
+        1.1 or 1.2, and a wrong version gets HTTP 404. ``progress`` shows a progress
+        line on stderr for downloads that take a while.
         """
         with self._lock:
-            return self._fetch_data(dataflow, key, version)
+            url = f"{DATA_BASE}/TR,{dataflow},{version}/{key}"
+            return self._get(url, ACCEPT, progress=dataflow if progress else None)
 
     def fetch_structure(self, dsd: str, version: str) -> str:
         """Return the SDMX-ML 2.1 structure of ``dsd`` with its codelists and concepts."""
@@ -176,10 +181,7 @@ class SdmxClient:
         with self._lock:
             return self._get(url, "application/xml")
 
-    def _fetch_data(self, dataflow: str, key: str, version: str = "1.0") -> str:
-        return self._get(f"{DATA_BASE}/TR,{dataflow},{version}/{key}", ACCEPT)
-
-    def _get(self, url: str, accept: str) -> str:
+    def _get(self, url: str, accept: str, progress: str | None = None) -> str:
         renewed = False
         last = ""
         attempt = 0
@@ -191,8 +193,14 @@ class SdmxClient:
                     url,
                     headers={"Authorization": f"Bearer {token}", "Accept": accept},
                     timeout=TIMEOUT,
+                    stream=progress is not None,
                 )
-                body = resp.text if resp.status_code < 400 else ""
+                if resp.status_code >= 400:
+                    body = ""
+                elif progress is None:
+                    body = resp.text
+                else:
+                    body = _read(resp, progress)
             except requests.RequestException as exc:
                 last = type(exc).__name__
                 attempt += 1
@@ -222,6 +230,21 @@ class SdmxClient:
                 raise TuikResponseError(f"HTTP {resp.status_code} from {url}. {_ISSUES}")
             return body
         raise TuikConnectionError(f"Could not reach {url} after {self._retries} attempts: {last}")
+
+
+def _read(resp: requests.Response, label: str) -> str:
+    """The body of a streamed response, with a progress line while it downloads."""
+    size = resp.headers.get("Content-Length", "")
+    plain = not resp.headers.get("Content-Encoding")  # else the length is compressed bytes
+    bar = _progress.Progress(label, int(size) if size.isdigit() and plain else None)
+    chunks = []
+    try:
+        for chunk in resp.iter_content(chunk_size=262144):
+            chunks.append(chunk)
+            bar.update(len(chunk))
+    finally:
+        bar.close()
+    return b"".join(chunks).decode(resp.encoding or "utf-8", errors="replace")
 
 
 # --- parsing ---------------------------------------------------------------

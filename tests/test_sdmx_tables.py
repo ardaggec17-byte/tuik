@@ -32,7 +32,9 @@ class FakeSdmx:
         self.struct_calls: list[tuple[str, str]] = []
         self.fail: Exception | None = None
 
-    def fetch_data(self, dataflow: str, key: str = "all", version: str = "1.0") -> str:
+    def fetch_data(
+        self, dataflow: str, key: str = "all", version: str = "1.0", *, progress: bool = False
+    ) -> str:
         self.data_calls.append((dataflow, key, version))
         if self.fail is not None:
             raise self.fail

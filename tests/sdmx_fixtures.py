@@ -69,7 +69,9 @@ class AtiksuFake:
         self.constraint_calls = 0
         self.missing = False
 
-    def fetch_data(self, dataflow: str, key: str = "all", version: str = "1.0") -> str:
+    def fetch_data(
+        self, dataflow: str, key: str = "all", version: str = "1.0", *, progress: bool = False
+    ) -> str:
         self.data_calls.append((dataflow, key, version))
         xml = (REG / "atiksu.data.xml").read_text(encoding="utf-8")
         if key == "all":

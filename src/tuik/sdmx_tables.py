@@ -108,7 +108,7 @@ def sdmx_table(
         )
     try:
         try:
-            xml = _sdmx._client().fetch_data(flow_id, data_key, version)
+            xml = _sdmx._client().fetch_data(flow_id, data_key, version, progress=progress)
         except _sdmx.NotFound:
             if data_key == "all":
                 raise
