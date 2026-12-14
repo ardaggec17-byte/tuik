@@ -24,6 +24,7 @@ TOKEN_URL = "https://giris.tuik.gov.tr/realms/web/protocol/openid-connect/token"
 DATA_BASE = "https://nsiws.tuik.gov.tr/rest/data"
 ACCEPT = "application/vnd.sdmx.genericdata+xml;version=2.1"
 STRUCT_BASE = "https://nsiws.tuik.gov.tr/rest/datastructure"
+CONSTRAINT_BASE = "https://nsiws.tuik.gov.tr/rest/availableconstraint"
 STRUCT_ACCEPT = "application/vnd.sdmx.structure+xml;version=2.1"
 KEY_ENV = "TUIK_API_KEY"
 MIN_INTERVAL = 12.5
@@ -164,6 +165,12 @@ class SdmxClient:
         url = f"{STRUCT_BASE}/TR/{dsd}/{version}?references=children"
         with self._lock:
             return self._get(url, STRUCT_ACCEPT)
+
+    def fetch_constraint(self, dataflow: str, version: str) -> str:
+        """Return the codes ``dataflow`` uses in each dimension (an SDMX content constraint)."""
+        url = f"{CONSTRAINT_BASE}/TR,{dataflow},{version}/all/all/all"
+        with self._lock:
+            return self._get(url, "application/xml")
 
     def _fetch_data(self, dataflow: str, key: str, version: str = "1.0") -> str:
         return self._get(f"{DATA_BASE}/TR,{dataflow},{version}/{key}", ACCEPT)
