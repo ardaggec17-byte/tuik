@@ -215,3 +215,24 @@ def test_tidy_english_status_labels() -> None:
     assert list(df["status"]) == ["Provisional", ""]
     assert list(df["yas"]) == ["Bir", "İki"]  # no English: Turkish label and name
     assert df.attrs["constant"] == {"sex": "Male"}
+
+
+def test_name_ending_in_code_is_not_a_code_column() -> None:
+    # TÜİK's English name of FAALIYET_KOD is "Activity Code": its label column must
+    # not end in "_code", which marks code columns.
+    act = Dimension(
+        "FAALIYET_KOD", "Faaliyet Kodu", {"A": "Tarım", "B": "Madencilik"}, name_en="Activity Code"
+    )
+    area = Dimension("REF_AREA", "Coğrafi Kapsam", {"TR1": "İstanbul", "TR2": "Batı Marmara"})
+    struct = _struct(act, area)
+    series = _series(
+        [
+            ({"FAALIYET_KOD": "B", "REF_AREA": "TR1"}, "2024", 1.0),
+            ({"FAALIYET_KOD": "A", "REF_AREA": "TR2"}, "2024", 2.0),
+            ({"FAALIYET_KOD": "A", "REF_AREA": "TR1"}, "2024", 3.0),
+        ]
+    )
+    en = tidy(series, struct, lang="en")
+    tr = tidy(series, struct)
+    assert [c for c in en.columns if c.startswith("activity")] == ["activity", "activity_code"]
+    assert en["value"].equals(tr["value"])  # same row order in both languages

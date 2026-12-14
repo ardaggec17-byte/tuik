@@ -36,7 +36,10 @@ def column_names(dims: list[Dimension], lang: str = "tr") -> list[str]:
     used = set(_RESERVED)
     out = []
     for dim in dims:
-        base = _NON_ALNUM.sub("_", tr_fold(dim.name(lang))).strip("_") or dim.id.lower()
+        base = _NON_ALNUM.sub("_", tr_fold(dim.name(lang))).strip("_")
+        while base.endswith("_code"):  # "Activity Code": "_code" marks code columns
+            base = base.removesuffix("_code")
+        base = base or dim.id.lower()
         name, n = base, 1
         while name in used or f"{name}_code" in used:
             n += 1
