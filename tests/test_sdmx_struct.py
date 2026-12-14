@@ -83,9 +83,9 @@ def test_structure_cached_for_30_days(client: SdmxClient, xml: str) -> None:
     with responses.RequestsMock() as rsps:
         assert structure("DSD_TARIM_KUMES_HAY", "1.1") == first  # no request
     old = datetime.now(timezone.utc) - timedelta(days=29)
-    entry = _cache.read("sdmx-struct-dsd-tarim-kumes-hay-v1-1")
+    entry = _cache.read("sdmx-struct2-dsd-tarim-kumes-hay-v1-1")
     assert entry is not None
-    _cache.write("sdmx-struct-dsd-tarim-kumes-hay-v1-1", entry.payload, old)
+    _cache.write("sdmx-struct2-dsd-tarim-kumes-hay-v1-1", entry.payload, old)
     with responses.RequestsMock() as rsps:
         assert structure("DSD_TARIM_KUMES_HAY", "1.1") == first  # 29 days: still fresh
     with responses.RequestsMock() as rsps:
@@ -116,3 +116,27 @@ def test_fetch_structure_accept_header(client: SdmxClient, xml: str) -> None:
 
 def test_module_exports() -> None:
     assert _sdmx_struct.CACHE_DAYS == 30
+
+
+def test_english_dimension_names_and_labels(xml: str) -> None:
+    s = parse_structure(xml, URL)
+    poultry = next(d for d in s.dimensions if d.id == "KUMES_HY_TURU")
+    assert poultry.name_en == "Poultry Type"
+    assert poultry.name_en != poultry.name_tr
+    assert poultry.labels_en["1_6"] == "Turkey"
+    assert poultry.labels["1_6"] == "Hindi"
+    assert poultry.label("1_6", "en") == "Turkey"
+    assert poultry.label("1_6", "tr") == "Hindi"
+    assert poultry.name("en") == "Poultry Type"
+    assert s.attributes_en["OBS_STATUS"]["M"] == "Missing value; data cannot exist"
+
+
+def test_label_falls_back_to_turkish_then_code() -> None:
+    dim = _sdmx_struct.Dimension("X", "İks", labels={"1": "Bir"})
+    assert dim.label("1", "en") == "Bir"
+    assert dim.label("9", "en") == "9"
+    assert dim.name("en") == "İks"
+
+
+def test_structure_cache_key_changed() -> None:
+    assert _sdmx_struct._key("DSD_X", "1.0").startswith("sdmx-struct2-")

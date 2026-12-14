@@ -29,6 +29,18 @@ class Dimension:
     name_tr: str
     labels: dict[str, str] = field(default_factory=dict)
     parents: dict[str, str] = field(default_factory=dict)  # code -> parent code
+    name_en: str = ""
+    labels_en: dict[str, str] = field(default_factory=dict)
+
+    def name(self, lang: str = "tr") -> str:
+        """The dimension's name in ``lang`` ("tr" or "en"), Turkish if TÜİK gives no English."""
+        return (self.name_en if lang == "en" else "") or self.name_tr
+
+    def label(self, code: str, lang: str = "tr") -> str:
+        """The label of ``code`` in ``lang``: English, else Turkish, else the code itself."""
+        if lang == "en" and self.labels_en.get(code):
+            return self.labels_en[code]
+        return self.labels.get(code) or code
 
 
 @dataclass(frozen=True)
@@ -36,62 +48,79 @@ class Structure:
     dimensions: list[Dimension]
     attributes: dict[str, dict[str, str]]  # attribute id -> code -> label
     name_tr: str
+    attributes_en: dict[str, dict[str, str]] = field(default_factory=dict)
 
 
 def _bad(url: str, problem: str) -> TuikResponseError:
     return TuikResponseError(f"{problem} (from {url}). {ISSUES_HINT}")
 
 
-def _name(el: ET.Element) -> str:
-    """Turkish name of ``el``, else English, else "" (TÜİK puts versions in some names)."""
+def _name(el: ET.Element, lang: str = "tr") -> str:
+    """Name of ``el`` in ``lang``; for Turkish, English when there is none.
+
+    Names without a letter are ignored (TÜİK puts versions in some names).
+    """
     names = {n.get(_LANG): (n.text or "").strip() for n in el.findall(_C + "Name")}
-    for name in (names.get("tr", ""), names.get("en", "")):
+    order = ("tr", "en") if lang == "tr" else (lang,)
+    for name in (names.get(k, "") for k in order):
         if any(ch.isalpha() for ch in name):
             return name
     return ""
 
 
-def _codelists(root: ET.Element) -> dict[str, tuple[dict[str, str], dict[str, str]]]:
-    out: dict[str, tuple[dict[str, str], dict[str, str]]] = {}
+_Codes = tuple[dict[str, str], dict[str, str], dict[str, str]]  # labels tr, labels en, parents
+
+
+def _codelists(root: ET.Element) -> dict[str, _Codes]:
+    out: dict[str, _Codes] = {}
     for cl in root.iter(_S + "Codelist"):
         labels: dict[str, str] = {}
+        labels_en: dict[str, str] = {}
         parents: dict[str, str] = {}
         for code in cl.findall(_S + "Code"):
             cid = code.get("id", "")
             labels[cid] = _name(code) or cid
+            english = _name(code, "en")
+            if english:
+                labels_en[cid] = english
             ref = code.find(f"{_S}Parent/Ref")
             if ref is not None and ref.get("id"):
                 parents[cid] = ref.get("id", "")
-        out[f"{cl.get('id')}({cl.get('version')})"] = (labels, parents)
-        out.setdefault(cl.get("id", ""), (labels, parents))
+        out[f"{cl.get('id')}({cl.get('version')})"] = (labels, labels_en, parents)
+        out.setdefault(cl.get("id", ""), (labels, labels_en, parents))
     return out
 
 
-def _concepts(root: ET.Element) -> dict[tuple[str, str], str]:
-    out: dict[tuple[str, str], str] = {}
+def _concepts(root: ET.Element) -> dict[tuple[str, str], tuple[str, str]]:
+    out: dict[tuple[str, str], tuple[str, str]] = {}
     for scheme in root.iter(_S + "ConceptScheme"):
         for concept in scheme.findall(_S + "Concept"):
-            out[(scheme.get("id", ""), concept.get("id", ""))] = _name(concept)
+            key = (scheme.get("id", ""), concept.get("id", ""))
+            out[key] = (_name(concept), _name(concept, "en"))
     return out
 
 
 def _component(
     comp: ET.Element,
-    codelists: dict[str, tuple[dict[str, str], dict[str, str]]],
-    concepts: dict[tuple[str, str], str],
+    codelists: dict[str, _Codes],
+    concepts: dict[tuple[str, str], tuple[str, str]],
 ) -> Dimension:
     cid = comp.get("id", "")
     ref = comp.find(f"{_S}ConceptIdentity/Ref")
-    name = ""
+    name, name_en = "", ""
     if ref is not None:
-        name = concepts.get((ref.get("maintainableParentID", ""), ref.get("id", "")), "")
+        key = (ref.get("maintainableParentID", ""), ref.get("id", ""))
+        name, name_en = concepts.get(key, ("", ""))
     labels: dict[str, str] = {}
+    labels_en: dict[str, str] = {}
     parents: dict[str, str] = {}
     enum = comp.find(f"{_S}LocalRepresentation/{_S}Enumeration/Ref")
     if enum is not None:
-        key = f"{enum.get('id')}({enum.get('version')})"
-        labels, parents = codelists.get(key) or codelists.get(enum.get("id", ""), ({}, {}))
-    return Dimension(cid, name or cid, dict(labels), dict(parents))
+        key_v = f"{enum.get('id')}({enum.get('version')})"
+        labels, labels_en, parents = codelists.get(key_v) or codelists.get(
+            enum.get("id", ""), ({}, {}, {})
+        )
+    return Dimension(cid, name or cid, dict(labels), dict(parents), name_en, dict(labels_en))
 
 
 def parse_structure(xml: str, url: str) -> Structure:
@@ -115,16 +144,15 @@ def parse_structure(xml: str, url: str) -> Structure:
     ]
     if not dims:
         raise _bad(url, "SDMX data structure has no dimensions")
-    attributes = {
-        a.get("id", ""): _component(a, codelists, concepts).labels
-        for a in dsd.iter(_S + "Attribute")
-    }
-    return Structure(dims, attributes, _name(dsd))
+    attrs = [_component(a, codelists, concepts) for a in dsd.iter(_S + "Attribute")]
+    attributes = {a.id: a.labels for a in attrs}
+    attributes_en = {a.id: a.labels_en for a in attrs}
+    return Structure(dims, attributes, _name(dsd), attributes_en)
 
 
 def _key(dsd: str, version: str) -> str:
     return (
-        "sdmx-struct-"
+        "sdmx-struct2-"
         + dsd.lower().replace("_", "-")
         + ("" if version == "" else "-v" + version.replace(".", "-"))
     )
@@ -133,7 +161,10 @@ def _key(dsd: str, version: str) -> str:
 def _from_json(payload: str) -> Structure:
     data = json.loads(payload)
     return Structure(
-        [Dimension(**d) for d in data["dimensions"]], data["attributes"], data["name_tr"]
+        [Dimension(**d) for d in data["dimensions"]],
+        data["attributes"],
+        data["name_tr"],
+        data.get("attributes_en", {}),
     )
 
 

@@ -215,7 +215,7 @@ def test_stale_cache_used_when_structure_unreachable(
 ) -> None:
     df = tuik.sdmx_table(FLOW)
     _cache.write_frame("sdmx-df-kumes-hayvancilik-kuluckahane", df, _days_ago(30))
-    struct_key = "sdmx-struct-dsd-tarim-kumes-hay-v1-1"
+    struct_key = "sdmx-struct2-dsd-tarim-kumes-hay-v1-1"
     entry = _cache.read(struct_key)
     assert entry is not None
     _cache.write(struct_key, entry.payload, _days_ago(31))  # structure must be downloaded
