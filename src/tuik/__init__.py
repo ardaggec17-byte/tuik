@@ -3,6 +3,7 @@
 from tuik import _cache
 from tuik._sdmx_catalog import update_catalog
 from tuik._version import __version__
+from tuik.bulk import download
 from tuik.catalog import dataset, datasets
 from tuik.cite import cite
 from tuik.demography import (
@@ -83,4 +84,5 @@ __all__ = [  # noqa: RUF022 - order is part of the documented public API
     "update_catalog",
     "quality",
     "revisions",
+    "download",
 ]

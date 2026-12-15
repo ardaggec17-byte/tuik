@@ -79,13 +79,22 @@ def _legacy_dtypes(df: pd.DataFrame) -> pd.DataFrame:
 
 def write(df: pd.DataFrame, plan: SavePlan) -> None:
     """Write ``df`` as ``plan`` says and report the absolute path on screen."""
+    existed = plan.path.exists()
+    write_file(df, plan)
+    source = _source_lines(df)
+    print(f"{'Overwritten' if existed else 'Saved'}: {plan.path}")
+    if source is not None and plan.ext != ".xlsx":
+        print(f"Source: {source[-1][1].splitlines()[0]}")
+
+
+def write_file(df: pd.DataFrame, plan: SavePlan) -> None:
+    """Write ``df`` as ``plan`` says."""
     if any(name is not None for name in df.index.names):
         # a named index carries data (e.g. the origin rows of a migration matrix)
         attrs = df.attrs
         df = df.reset_index()
         df.columns.name = None
         df.attrs = attrs
-    existed = plan.path.exists()
     plan.path.parent.mkdir(parents=True, exist_ok=True)
     ext, path = plan.ext, plan.path
     source = _source_lines(df)
@@ -108,6 +117,3 @@ def write(df: pd.DataFrame, plan: SavePlan) -> None:
         df.to_parquet(path, index=False)
     else:
         df.to_file(path, driver=_GEO_DRIVERS[ext])  # type: ignore[operator]
-    print(f"{'Overwritten' if existed else 'Saved'}: {path}")
-    if source is not None and ext != ".xlsx":
-        print(f"Source: {source[-1][1].splitlines()[0]}")

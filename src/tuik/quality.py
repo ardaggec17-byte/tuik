@@ -78,10 +78,11 @@ def _continuity(df: pd.DataFrame, keys: list[str]) -> list[pd.DataFrame]:
             some = f"{len(lacking)} of {len(spans)} series"
             found.append(_frame(pd.DataFrame({"series": [some], "detail": [detail]}), "gap"))
             continue
+        bounds = dict(zip(spans.index, zip(spans["min"].tolist(), spans["max"].tolist())))
         gaps = []
         holes = inside[inside["_number"].isin(lacking.index)].groupby("_number")["period"]
         for n, periods in holes:
-            lo, hi = int(spans.at[n, "min"]), int(spans.at[n, "max"])
+            lo, hi = bounds[n]
             have = set(periods)
             gaps += [(p, names.at[n]) for p in order[lo:hi] if p not in have]
         found.append(_frame(pd.DataFrame(gaps, columns=["period", "series"]), "gap"))
