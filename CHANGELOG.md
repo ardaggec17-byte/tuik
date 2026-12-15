@@ -3,6 +3,13 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Fixed
+- When TÜİK cannot be reached, a `filters=` or `start`/`end` request for an SDMX table now uses an older cached copy (of that selection or of the whole table) with a warning, as unfiltered requests already did. `tuik.sdmx_info()` does the same with its cached codes and labels.
+- A whole-number float in `filters=` (`1.0`, as pandas reads a column of codes with a gap) is taken as the code `1`.
+- `attrs["source_url"]` of a cached SDMX table is the address it was really downloaded from, including the filter and the years.
+
 ## [0.8.0] - 2026-12-14
 
 ### Added
