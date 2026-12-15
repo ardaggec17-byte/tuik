@@ -28,6 +28,7 @@ from tuik.migration_stats import international_migration, migration_reasons, mig
 from tuik.names import baby_names, common_names, common_surnames
 from tuik.population import population, population_by_age
 from tuik.provinces import provinces
+from tuik.quality import quality
 from tuik.registry import get
 from tuik.sdmx_tables import sdmx_info, sdmx_table
 from tuik.search import search
@@ -79,4 +80,5 @@ __all__ = [  # noqa: RUF022 - order is part of the documented public API
     "sdmx_table",
     "sdmx_info",
     "update_catalog",
+    "quality",
 ]

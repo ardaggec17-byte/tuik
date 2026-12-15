@@ -147,7 +147,12 @@ def _nearest_total(
     return root
 
 
-def _total_mismatches(df: pd.DataFrame, dim: Dimension, name: str) -> list[str]:
+def total_mismatches(df: pd.DataFrame, dim: Dimension, name: str) -> pd.DataFrame | None:
+    """Total rows that differ from the sum of their parts in dimension ``dim``.
+
+    Returns the code columns, ``period``, the total's label (in ``name``), ``value``
+    and ``parts_sum``; None when nothing differs or the dimension cannot be judged.
+    """
     col = f"{name}_code"
     present = set(df[col].unique())
     root = "_T" if "_T" in present else None
@@ -157,7 +162,7 @@ def _total_mismatches(df: pd.DataFrame, dim: Dimension, name: str) -> list[str]:
     totals = {p for p in part_of.values() if p is not None}
     part_of = {c: p for c, p in part_of.items() if p is not None}
     if not totals:
-        return []
+        return None
     others = [c for c in df.columns if c.endswith("_code") and c != col]
     keys = [*others, "period", "_total"]
     parts = df.loc[df[col].isin(part_of), [*others, "period", col, name, "value"]]
@@ -186,7 +191,7 @@ def _total_mismatches(df: pd.DataFrame, dim: Dimension, name: str) -> list[str]:
     j = j[(j.parts_n >= 2) & (j.parts_n == full) & (j.parts_valued == j.parts_n)]
     j = j[j["value"].notna()]
     if j.empty:
-        return []
+        return None
     diff = (j.parts_sum - j["value"]).abs()
     # Published figures are rounded: allow half a unit of the last published
     # decimal per part (none for unrounded values), or 0.1%.
@@ -201,7 +206,11 @@ def _total_mismatches(df: pd.DataFrame, dim: Dimension, name: str) -> list[str]:
     )
     additive = stats[(stats.evidence >= 2) & (stats.ok >= 0.9 * stats.n)].index
     bad = j[~j.ok & j.set_index(family).index.isin(additive)]
-    return [f"{p} {label}" for p, label in zip(bad["period"], bad[name])]
+    if bad.empty:
+        return None
+    bad = bad.rename(columns={"_total": col})
+    out: pd.DataFrame = bad[[*others, col, "period", name, "value", "parts_sum"]]
+    return out
 
 
 def check_totals(df: pd.DataFrame, struct: Structure, lang: str = "tr") -> list[str]:
@@ -216,8 +225,9 @@ def check_totals(df: pd.DataFrame, struct: Structure, lang: str = "tr") -> list[
     for dim, name in zip(struct.dimensions, column_names(list(struct.dimensions), lang)):
         if f"{name}_code" not in df.columns:
             continue
-        bad = _total_mismatches(df, dim, name)
-        if bad:
+        rows = total_mismatches(df, dim, name)
+        if rows is not None:
+            bad = [f"{p} {label}" for p, label in zip(rows["period"], rows[name])]
             counts = Counter(bad)
             entries = [f"{k} ({n} series)" if n > 1 else k for k, n in counts.items()]
             listed = ", ".join(entries[:_MAX_LISTED])

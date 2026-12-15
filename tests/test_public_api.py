@@ -42,6 +42,7 @@ def test_all_exact() -> None:
         "sdmx_table",
         "sdmx_info",
         "update_catalog",
+        "quality",
     ]
 
 
@@ -75,6 +76,7 @@ _NOT_DATA = {
     "get",
     "sdmx_info",
     "update_catalog",
+    "quality",
     "__version__",
 }
 
