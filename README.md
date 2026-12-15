@@ -406,10 +406,6 @@ See also [`CITATION.cff`](https://github.com/ardaggec17-byte/tuik/blob/main/CITA
 
 `tuik.datasets()` and `tuik.dataset()` are deprecated since 0.6.0: they show a `FutureWarning` and will be removed in a future version. Use `tuik.search()` to list datasets and `tuik.get(id)` to download them. Until then, `dataset(name)` still returns the portal's tables with TÜİK's original Turkish column headers.
 
-## See also
-
-For TÜİK's general catalog see [pytuik](https://pypi.org/project/pytuik/).
-
 ## License
 
 MIT, see [LICENSE](https://github.com/ardaggec17-byte/tuik/blob/main/LICENSE).

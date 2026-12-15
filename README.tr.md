@@ -404,10 +404,6 @@ Ayrıca bkz. [`CITATION.cff`](https://github.com/ardaggec17-byte/tuik/blob/main/
 
 `tuik.datasets()` ve `tuik.dataset()` 0.6.0'dan beri kullanımdan kalkıyor: `FutureWarning` verirler ve ileriki bir sürümde kaldırılacaklar. Veri setlerini listelemek için `tuik.search()`, indirmek için `tuik.get(id)` kullanın. O zamana kadar `dataset(ad)`, portal tablolarını TÜİK'in özgün Türkçe sütun başlıklarıyla döndürmeye devam eder.
 
-## Ayrıca bakınız
-
-TÜİK'in genel kataloğu için [pytuik](https://pypi.org/project/pytuik/).
-
 ## Lisans
 
 MIT, bkz. [LICENSE](https://github.com/ardaggec17-byte/tuik/blob/main/LICENSE).
