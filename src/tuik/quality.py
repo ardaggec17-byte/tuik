@@ -116,7 +116,7 @@ def findings(df: pd.DataFrame, struct: Structure, lang: str = "tr") -> pd.DataFr
             else labels.reindex(bad[keys[0]]).to_numpy(),
             expected=bad["parts_sum"],
             detail=[
-                f"differs from the sum of its parts by {d:.10g}"
+                f"differs from the sum of its parts by {d:.6g}"
                 + (f" ({s:.1f}%)" if np.isfinite(s) else "")
                 for d, s in zip(diff, share)
             ],

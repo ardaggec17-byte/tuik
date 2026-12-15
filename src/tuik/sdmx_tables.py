@@ -299,9 +299,10 @@ def _store(
         )
     elif len(found):
         n = len(found)
+        own = "" if key == _key(announce, "tr", None) else " with the same filters= and lang="
         warn(
             f"TÜİK changed {n} value{'' if n == 1 else 's'} in {announce} since {since}; "
-            f'see tuik.revisions("{announce}")',
+            f'see tuik.revisions("{announce}"){own}',
             UserWarning,
         )
 

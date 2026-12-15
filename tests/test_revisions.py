@@ -196,3 +196,11 @@ def test_offline_without_a_copy_raises(server: Revised) -> None:
     server.offline = True
     with pytest.raises(TuikConnectionError):
         tuik.revisions(ATIKSU)
+
+
+def test_warning_of_a_filtered_table_names_its_own_log(server: Revised) -> None:
+    sea = {"alici_ortam": "Deniz"}
+    tuik.get(ATIKSU, filters=sea)
+    server.corrected = True
+    with pytest.warns(UserWarning, match=r"tuik\.revisions\(.*the same filters= and lang="):
+        tuik.get(ATIKSU, filters=sea, refresh=True)
