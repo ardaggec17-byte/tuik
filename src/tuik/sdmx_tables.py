@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 
 import pandas as pd
 
-from tuik import _cache, _fetch, _range, _sdmx
+from tuik import _cache, _fetch, _range, _revisions, _sdmx
 from tuik._entry import data_function
 from tuik._fetch import collects_stale
 from tuik._sdmx_catalog import flow
@@ -103,7 +103,7 @@ def sdmx_table(
         if wide is not None and _fresh(wide[1]):
             df = narrow(wide[0], struct, chosen, lang) if chosen and struct else wide[0]
             if chosen and wide_key == full_key and not years:
-                _store(key, df, wide[1])
+                _store(key, df, wide[1], flow_id)
             return _finish(df, row, full_url, wide[1], chosen)
     data_key = "all"
     if chosen and struct is not None:
@@ -159,11 +159,11 @@ def sdmx_table(
     df = tidy(_sdmx.parse_any(xml, url), struct, lang)
     df.attrs["source_url"] = url  # kept in the cache: what was really asked of TÜİK
     if data_key == "all" and chosen and not years:
-        _store(full_key, df, retrieved_at)
+        _store(full_key, df, retrieved_at)  # its log is kept too, but not announced
     if chosen:
         df = narrow(df, struct, chosen, lang)  # also guards against a server that ignores the key
     check_totals(df, struct, lang=lang)
-    _store(key, df, retrieved_at)
+    _store(key, df, retrieved_at, None if years else flow_id)
     return _finish(df, row, url, retrieved_at, chosen)
 
 
@@ -268,11 +268,37 @@ def _summary(flow_id: str, info: pd.DataFrame, lang: str) -> str:
     return "\n".join(lines)
 
 
-def _store(key: str, df: pd.DataFrame, retrieved_at: datetime) -> None:
+def _store(key: str, df: pd.DataFrame, retrieved_at: datetime, announce: str | None = None) -> None:
+    """Cache ``df``, logging what TÜİK changed since the copy it replaces.
+
+    ``announce`` (a table id) also warns about the changes. Copies limited to some
+    years are not compared.
+    """
+    old = None if "-p-" in key else _cache.read_frame(key)
     try:
         _cache.write_frame(key, df, retrieved_at)
+        if old is None:
+            return
+        found = _revisions.record(key, old[0], old[1], df, retrieved_at)
     except (OSError, ValueError) as exc:
         warn(f"could not write cache: {exc}", UserWarning)
+        return
+    if announce is None:
+        return
+    since = old[1].date().isoformat()
+    if found is None:
+        warn(
+            f"{announce} cannot be compared with the copy from {since}: TÜİK changed its "
+            f"breakdowns, unit or base year",
+            UserWarning,
+        )
+    elif len(found):
+        n = len(found)
+        warn(
+            f"TÜİK changed {n} value{'' if n == 1 else 's'} in {announce} since {since}; "
+            f'see tuik.revisions("{announce}")',
+            UserWarning,
+        )
 
 
 def _fresh(retrieved_at: datetime) -> bool:

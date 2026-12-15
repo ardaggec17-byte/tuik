@@ -31,6 +31,12 @@ def _period_date(period: str) -> pd.Timestamp | None:
     return pd.Timestamp(int(year), month, 1) if month else None
 
 
+def period_kind(period: str) -> str:
+    """Annual, quarterly, half-yearly or monthly, told by how the period is written."""
+    _, _, rest = period.partition("-")
+    return "annual" if not rest else "monthly" if rest.isdigit() else rest[0]
+
+
 def column_names(dims: list[Dimension], lang: str = "tr") -> list[str]:
     """Column name of each dimension: its name in ``lang``, folded to snake case."""
     used = set(_RESERVED)

@@ -12,7 +12,7 @@ from tuik._fetch import collects_stale
 from tuik._range import RangeArg
 from tuik._sdmx_catalog import flow
 from tuik._sdmx_struct import Structure, structure
-from tuik._sdmx_tidy import column_names, total_mismatches
+from tuik._sdmx_tidy import column_names, period_kind, total_mismatches
 from tuik.errors import TuikDataWarning
 from tuik.registry import get
 
@@ -23,12 +23,6 @@ CHECKS = {
     "gap": "periods a series skips while others have them",
     "ends_early": "series that stop before the table's last period",
 }
-
-
-def _kind(period: str) -> str:
-    """Annual, quarterly, half-yearly or monthly, told by how the period is written."""
-    _, _, rest = period.partition("-")
-    return "annual" if not rest else "monthly" if rest.isdigit() else rest[0]
 
 
 def _series_names(df: pd.DataFrame, keys: list[str]) -> pd.Series:
@@ -46,7 +40,7 @@ def _frame(rows: pd.DataFrame, check: str) -> pd.DataFrame:
 
 def _continuity(df: pd.DataFrame, keys: list[str]) -> list[pd.DataFrame]:
     """Gaps inside series, and series that end before the table does."""
-    kinds = df["period"].map({p: _kind(p) for p in df["period"].unique()})
+    kinds = df["period"].map({p: period_kind(p) for p in df["period"].unique()})
     valued = df["value"].notna()
     gaps: list[tuple[str, str]] = []
     ends: list[tuple[str, str, str]] = []
