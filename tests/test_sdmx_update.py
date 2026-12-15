@@ -105,12 +105,12 @@ def test_no_change_is_empty(lists: FakeLists, capsys: pytest.CaptureFixture[str]
 
 def test_new_removed_and_updated(lists: FakeLists, capsys: pytest.CaptureFixture[str]) -> None:
     lists.add()
-    lists.rows = [r for r in lists.rows if r["id"] != "DF_KBS"]
+    lists.rows = [r for r in lists.rows if r["id"] != "DF_UGOC_T8"]
     lists.change(KNOWN, version="1.2")
     changes = tuik.update_catalog().set_index("id")
     assert dict(changes["change"]) == {
         "DF_YENI": "new",
-        "DF_KBS": "removed",
+        "DF_UGOC_T8": "removed",
         KNOWN: "updated",
     }
     assert changes.loc[KNOWN, "detail"] == "version 1.1 → 1.2"
@@ -121,7 +121,7 @@ def test_new_removed_and_updated(lists: FakeLists, capsys: pytest.CaptureFixture
     assert flow(KNOWN)["version"] == "1.2"
     assert flow(KNOWN)["frequency"] == "annual"  # not in TÜİK's list: kept
     with pytest.raises(ValueError, match="Unknown SDMX table"):
-        flow("DF_KBS")
+        flow("DF_UGOC_T8")
     assert tuik.update_catalog().empty  # compared with the list in use
 
 
@@ -254,5 +254,5 @@ def test_script_writes_csv_with_frequency(
     script.main([])
     table = pd.read_csv(out, dtype=str, keep_default_na=False).set_index("id")
     assert table.loc["DF_YENI", "frequency"] == "mixed"
-    assert table.loc["DF_KBS", "no_data"] == "True"
+    assert table.loc["DF_UGOC_T8", "no_data"] == "True"
     assert list(table.reset_index().columns) == list(sdmx_catalog().columns)

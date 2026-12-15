@@ -11,14 +11,12 @@ NO_DATA = {
     "DF_UGOC_T6",
     "DF_UGOC_T8",
     "DF_ISGUCU_MALIYET_T1",
-    "DF_ISGUCU_MALIYET_T1_V2",
-    "DF_KBS",
 }
 
 
 def test_catalog_shape():
     cat = sdmx_catalog()
-    assert len(cat) == 539 and cat["id"].is_unique
+    assert len(cat) == 587 and cat["id"].is_unique
     assert set(cat["version"]) <= {"1.0", "1.1", "1.2"}
     assert list(cat.columns) == [
         "id",
@@ -32,8 +30,8 @@ def test_catalog_shape():
         "no_data",
         "large",
     ]
-    assert cat["dsd"].nunique() == 65
-    assert cat["topic_tr"].nunique() == 64
+    assert cat["dsd"].nunique() == 71
+    assert cat["topic_tr"].nunique() == 70
     assert cat["no_data"].dtype == bool and cat["large"].dtype == bool
 
 

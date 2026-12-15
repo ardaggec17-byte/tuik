@@ -190,8 +190,8 @@ def test_search_sdmx_line_format(capsys: pytest.CaptureFixture[str]) -> None:
 
 
 def test_search_sdmx_no_data_marked(capsys: pytest.CaptureFixture[str]) -> None:
-    tuik.search("DF_KBS")
-    assert "DF_KBS — " in (out := capsys.readouterr().out)
+    tuik.search("DF_UGOC_T8")
+    assert "DF_UGOC_T8 — " in (out := capsys.readouterr().out)
     assert "(no data published)" in out
 
 
@@ -219,7 +219,7 @@ def test_empty_search_lists_sdmx_topics(capsys: pytest.CaptureFixture[str]) -> N
     assert "Tüketici Fiyat Endeksi (TÜFE): " in out
     frame = tuik.search(as_frame=True)
     assert frame is not None
-    assert (frame["source"] == "sdmx").sum() == 539
+    assert (frame["source"] == "sdmx").sum() == 587
 
 
 def test_sdmx_only_results_no_not_found(capsys: pytest.CaptureFixture[str]) -> None:

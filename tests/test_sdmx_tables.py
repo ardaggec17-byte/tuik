@@ -153,8 +153,8 @@ def test_quarter_string_rejected_before_download(fake: FakeSdmx) -> None:
 
 
 def test_no_data_flow_raises_without_request(fake: FakeSdmx) -> None:
-    with pytest.raises(ValueError, match="TÜİK has published no data for DF_KBS yet"):
-        tuik.sdmx_table("DF_KBS")
+    with pytest.raises(ValueError, match="TÜİK has published no data for DF_UGOC_T8 yet"):
+        tuik.sdmx_table("DF_UGOC_T8")
     assert fake.data_calls == [] and fake.struct_calls == []
 
 
