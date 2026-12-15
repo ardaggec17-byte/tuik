@@ -10,9 +10,9 @@ import xml.etree.ElementTree as ET
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timedelta, timezone
 
-from tuik import _cache, _sdmx
+from tuik import _cache, _fetch, _sdmx
 from tuik._sdmx import STRUCT_BASE
-from tuik.errors import ISSUES_HINT, TuikResponseError
+from tuik.errors import ISSUES_HINT, TuikConnectionError, TuikResponseError
 
 __all__ = ["CACHE_DAYS", "STRUCT_BASE", "Dimension", "Structure", "parse_structure", "structure"]
 
@@ -169,15 +169,32 @@ def _from_json(payload: str) -> Structure:
 
 
 def structure(dsd: str, version: str, *, refresh: bool = False) -> Structure:
-    """The structure of ``dsd`` (cached for 30 days; ``refresh`` downloads again)."""
+    """The structure of ``dsd`` (cached for 30 days; ``refresh`` downloads again).
+
+    An older copy is used, with a warning, when TÜİK cannot be reached.
+    """
     key = _key(dsd, version)
-    entry = None if refresh else _cache.read(key)
-    if entry is not None and _cache.is_fresh(entry, timedelta(days=CACHE_DAYS)):
+    entry = _cache.read(key)
+    cached: Structure | None = None
+    if entry is not None:
         try:
-            return _from_json(entry.payload)
+            cached = _from_json(entry.payload)
         except (ValueError, KeyError, TypeError):
             pass  # unusable cache: download again
+        if (
+            cached is not None
+            and not refresh
+            and _cache.is_fresh(entry, timedelta(days=CACHE_DAYS))
+        ):
+            return cached
     url = f"{STRUCT_BASE}/TR/{dsd}/{version}?references=children"
-    result = parse_structure(_sdmx._client().fetch_structure(dsd, version), url)
+    try:
+        xml = _sdmx._client().fetch_structure(dsd, version)
+    except TuikConnectionError:
+        if entry is None or cached is None:
+            raise
+        _fetch.note_stale(key, entry.retrieved_at)
+        return cached
+    result = parse_structure(xml, url)
     _cache.write(key, json.dumps(asdict(result), ensure_ascii=False), datetime.now(timezone.utc))
     return result

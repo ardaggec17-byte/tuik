@@ -8,6 +8,7 @@ from xml.sax.saxutils import quoteattr
 
 from tuik import _sdmx
 from tuik._sdmx_struct import parse_structure
+from tuik.errors import TuikConnectionError
 
 MESSAGE_NS = "http://www.sdmx.org/resources/sdmxml/schemas/v2_1/message"
 GENERIC_NS = "http://www.sdmx.org/resources/sdmxml/schemas/v2_1/data/generic"
@@ -68,10 +69,22 @@ class AtiksuFake:
         self.data_calls: list[tuple[str, str, str]] = []
         self.constraint_calls = 0
         self.missing = False
+        self.offline = False
+
+    def _reach(self) -> None:
+        if self.offline:
+            raise TuikConnectionError("down")
 
     def fetch_data(
-        self, dataflow: str, key: str = "all", version: str = "1.0", *, progress: bool = False
+        self,
+        dataflow: str,
+        key: str = "all",
+        version: str = "1.0",
+        *,
+        progress: bool = False,
+        years: tuple[int | None, int | None] | None = None,  # ignored: all years returned
     ) -> str:
+        self._reach()
         self.data_calls.append((dataflow, key, version))
         xml = (REG / "atiksu.data.xml").read_text(encoding="utf-8")
         if key == "all":
@@ -89,8 +102,10 @@ class AtiksuFake:
         return _SERIES.sub(keep, xml)
 
     def fetch_structure(self, dsd: str, version: str) -> str:
+        self._reach()
         return (REG / "atiksu.dsd.xml").read_text(encoding="utf-8")
 
     def fetch_constraint(self, dataflow: str, version: str) -> str:
+        self._reach()
         self.constraint_calls += 1
         return (FIX / "sdmx_constraint" / "atiksu.xml").read_text(encoding="utf-8")

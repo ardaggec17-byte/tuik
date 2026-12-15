@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 import pytest
 
@@ -117,6 +118,20 @@ def test_resolve_folds_turkish_letters_case_and_ints() -> None:
     assert _resolve({"ALICI ORTAM": "DENİZ"}) == {"ALICI_ORTAM": ["1"]}
     assert _resolve({"alici_ortam": 1}) == {"ALICI_ORTAM": ["1"]}
     assert _resolve({"Arıtma Durumu": "arıtılmayan"}) == {"ARITMA_DURUM": ["2"]}
+
+
+def test_resolve_whole_floats_are_codes() -> None:
+    # pandas turns a column of codes with a gap into floats: 1 becomes 1.0
+    assert _resolve({"alici_ortam": 1.0}) == {"ALICI_ORTAM": ["1"]}
+    assert _resolve({"alici_ortam": [np.float64(1), np.float32(3)]}) == {"ALICI_ORTAM": ["1", "3"]}
+    for bad in (1.5, float("nan")):
+        with pytest.raises(ValueError, match="no code or label"):
+            _resolve({"alici_ortam": bad})
+
+
+def test_code_written_like_a_float_wins() -> None:
+    struct = Structure([Dimension("X", "İks", {"1": "Bir", "1.0": "Sürüm"})], {}, "T")
+    assert resolve({"iks": 1.0}, struct, {"X": ["1", "1.0"]}, "DF_T") == {"X": ["1.0"]}
 
 
 def test_resolve_nothing() -> None:

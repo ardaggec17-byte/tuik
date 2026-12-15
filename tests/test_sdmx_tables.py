@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import warnings
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -306,6 +307,7 @@ def test_filter_server_and_local_paths_agree(
     assert local.attrs["source_url"].endswith("/all")
 
 
+@pytest.mark.filterwarnings("ignore::tuik.TuikDataWarning")  # 2002 is wrong at TÜİK
 def test_filtered_uses_fresh_full_cache_without_request(atiksu: AtiksuFake) -> None:
     full = tuik.sdmx_table(ATIKSU)
     sea = tuik.sdmx_table(ATIKSU, filters={"alici_ortam": "Deniz"})
@@ -314,6 +316,7 @@ def test_filtered_uses_fresh_full_cache_without_request(atiksu: AtiksuFake) -> N
     assert len(sea) == (full["alici_ortam_code"] == "1").sum()
 
 
+@pytest.mark.filterwarnings("ignore::tuik.TuikDataWarning")  # 2002 is wrong at TÜİK
 def test_empty_filter_is_unfiltered(atiksu: AtiksuFake) -> None:
     a = tuik.sdmx_table(ATIKSU, filters={})
     b = tuik.sdmx_table(ATIKSU, filters=None)
@@ -341,6 +344,7 @@ def test_no_observation_for_combination_warns_and_returns_empty(atiksu: AtiksuFa
     assert list(df.columns[-3:]) == ["is_total", "value", "status"]
 
 
+@pytest.mark.filterwarnings("ignore::tuik.TuikDataWarning")  # 2002 is wrong at TÜİK
 def test_lang_en_cached_separately(atiksu: AtiksuFake) -> None:
     tr = tuik.sdmx_table(ATIKSU)
     en = tuik.sdmx_table(ATIKSU, lang="en")
@@ -438,3 +442,81 @@ def test_empty_filtered_table_keeps_breakdown_columns(atiksu: AtiksuFake) -> Non
     assert list(empty.columns) == list(full.columns)
     assert dict(empty.dtypes) == dict(full.dtypes)
     assert empty.attrs["constant"] == full.attrs["constant"]
+
+
+# --- 0.8.1: source_url of cached tables, and filters without a connection ---------
+
+
+def test_cached_year_request_keeps_source_url(fake: FakeSdmx) -> None:
+    first = tuik.sdmx_table(FLOW, start=2020)
+    again = tuik.sdmx_table(FLOW, start=2020)
+    assert len(fake.data_calls) == 1
+    assert first.attrs["source_url"] == f"{DATA_URL}?startPeriod=2020"
+    assert again.attrs["source_url"] == first.attrs["source_url"]
+
+
+def test_cached_filter_keeps_source_url(atiksu: AtiksuFake) -> None:
+    first = tuik.sdmx_table(ATIKSU, filters=SEA_PERCENT)
+    again = tuik.sdmx_table(ATIKSU, filters=SEA_PERCENT)
+    assert len(atiksu.data_calls) == 1
+    assert not first.attrs["source_url"].endswith("/all")
+    assert again.attrs["source_url"] == first.attrs["source_url"]
+
+
+def test_wider_cache_reports_its_own_source_url(fake: FakeSdmx) -> None:
+    tuik.sdmx_table(FLOW)
+    assert tuik.sdmx_table(FLOW, start=2020).attrs["source_url"] == DATA_URL
+
+
+def test_cache_written_by_0_8_0_has_source_url(fake: FakeSdmx) -> None:
+    df = tuik.sdmx_table(FLOW)
+    df.attrs = {"constant": df.attrs["constant"]}  # what 0.8.0 stored
+    _cache.write_frame("sdmx-df-kumes-hayvancilik-kuluckahane", df, _days_ago(1))
+    assert tuik.sdmx_table(FLOW).attrs["source_url"] == DATA_URL
+
+
+def _age_cache(days: int) -> None:
+    """Make every cached file ``days`` old."""
+    for path in _cache.cache_dir().glob("*.json"):
+        data = json.loads(path.read_text(encoding="utf-8"))
+        data["retrieved_at"] = _days_ago(days).isoformat()
+        path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+
+
+def test_stale_filtered_table_used_when_offline(atiksu: AtiksuFake) -> None:
+    df = tuik.sdmx_table(ATIKSU, filters=SEA_PERCENT)
+    _age_cache(40)  # older than the structure (30 days) and the codes (7 days)
+    atiksu.offline = True
+    with pytest.warns(UserWarning, match="using cached data from") as caught:
+        again = tuik.sdmx_table(ATIKSU, filters=SEA_PERCENT)
+    assert len(caught) == 1
+    pd.testing.assert_frame_equal(df, again)
+
+
+@pytest.mark.filterwarnings("ignore::tuik.TuikDataWarning")
+def test_stale_full_table_serves_filter_when_offline(atiksu: AtiksuFake) -> None:
+    tuik.sdmx_table(ATIKSU)
+    sea = tuik.sdmx_table(ATIKSU, filters={"alici_ortam": "Deniz"})
+    for path in _cache.cache_dir().glob("*-f-*"):
+        path.unlink()  # only the whole table is left
+    _age_cache(40)
+    atiksu.offline = True
+    with pytest.warns(UserWarning, match="using cached data from"):
+        again = tuik.sdmx_table(ATIKSU, filters={"alici_ortam": "Deniz"})
+    pd.testing.assert_frame_equal(sea, again)
+    assert again.attrs["filters"] == {"ALICI_ORTAM": ["1"]}
+
+
+def test_stale_full_table_serves_years_when_offline(fake: FakeSdmx) -> None:
+    full = tuik.sdmx_table(FLOW)
+    _age_cache(40)
+    fake.fail = TuikConnectionError("down")
+    with pytest.warns(UserWarning, match="using cached data from"):
+        recent = tuik.sdmx_table(FLOW, start=2020)
+    assert len(recent) == (full["date"] >= "2020-01-01").sum() > 0
+
+
+def test_filter_offline_without_any_cache_raises(atiksu: AtiksuFake) -> None:
+    atiksu.offline = True
+    with pytest.raises(TuikConnectionError):
+        tuik.sdmx_table(ATIKSU, filters=SEA_PERCENT)

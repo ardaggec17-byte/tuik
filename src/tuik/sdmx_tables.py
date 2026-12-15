@@ -79,7 +79,8 @@ def sdmx_table(
     if row["no_data"]:
         raise ValueError(f"TÜİK has published no data for {flow_id} yet.")
     full_key = _key(flow_id, lang)
-    url = f"{_sdmx.DATA_BASE}/TR,{flow_id},{version}/all"
+    table_url = f"{_sdmx.DATA_BASE}/TR,{flow_id},{version}"
+    url = full_url = f"{table_url}/all"
     struct = None
     chosen: dict[str, list[str]] = {}
     used: dict[str, list[str]] = {}
@@ -92,7 +93,7 @@ def sdmx_table(
     key = _key(flow_id, lang, chosen, years)
     cached = _cache.read_frame(key)
     if cached is not None and not refresh and _fresh(cached[1]):
-        return _finish(cached[0], row, url, cached[1], chosen)
+        return _finish(cached[0], row, full_url, cached[1], chosen)
     # A fresh copy covering more (every year, or every row) serves this call too:
     # start/end are applied after this function, filters by narrow().
     wider = [_key(flow_id, lang, chosen)] if years else []
@@ -103,11 +104,11 @@ def sdmx_table(
             df = narrow(wide[0], struct, chosen, lang) if chosen and struct else wide[0]
             if chosen and wide_key == full_key and not years:
                 _store(key, df, wide[1])
-            return _finish(df, row, url, wide[1], chosen)
+            return _finish(df, row, full_url, wide[1], chosen)
     data_key = "all"
     if chosen and struct is not None:
         data_key = series_key(struct, used, chosen)
-        if not checked or len(f"{_sdmx.DATA_BASE}/TR,{flow_id},{version}/{data_key}") > MAX_URL:
+        if not checked or len(f"{table_url}/{data_key}") > MAX_URL:
             why = "too long a request for TÜİK" if checked else "no list of the codes in use"
             warn(
                 f"These filters give {why}; downloading the whole table {flow_id} "
@@ -116,7 +117,7 @@ def sdmx_table(
             )
             data_key = "all"
         else:
-            url = f"{_sdmx.DATA_BASE}/TR,{flow_id},{version}/{data_key}"
+            url = f"{table_url}/{data_key}"
     url += _sdmx.period_query(years)
     if row["large"] and data_key == "all" and not years:
         warn(
@@ -134,10 +135,17 @@ def sdmx_table(
         if struct is None:
             struct = structure(str(row["dsd"]), str(row["dsd_version"]), refresh=refresh)
     except TuikConnectionError:
-        if cached is None:
-            raise
-        _fetch.note_stale(key, cached[1])
-        return _finish(cached[0], row, url, cached[1], chosen)
+        # An old copy of this table, or of one covering more, is better than nothing.
+        for old_key in [key, *wider]:
+            old = _cache.read_frame(old_key)
+            if old is None:
+                continue
+            _fetch.note_stale(old_key, old[1])
+            df = old[0]
+            if chosen and struct is not None and old_key == full_key:
+                df = narrow(df, struct, chosen, lang)
+            return _finish(df, row, full_url, old[1], chosen)
+        raise
     retrieved_at = datetime.now(timezone.utc)
     if xml is None:
         asked = [f"filters {chosen}"] if chosen else []
@@ -147,6 +155,7 @@ def sdmx_table(
             used = _used(flow_id, version, struct, refresh)[0]
         return _finish(empty_table(struct, used, chosen, lang), row, url, retrieved_at, chosen)
     df = tidy(_sdmx.parse_any(xml, url), struct, lang)
+    df.attrs["source_url"] = url  # kept in the cache: what was really asked of TÜİK
     if data_key == "all" and chosen and not years:
         _store(full_key, df, retrieved_at)
     if chosen:
@@ -275,10 +284,14 @@ def _finish(
     retrieved_at: datetime,
     chosen: dict[str, list[str]] | None = None,
 ) -> pd.DataFrame:
+    """Set ``attrs``; ``url`` is used only when the table does not carry its own.
+
+    Tables cached by tuik 0.8.0 and older do not.
+    """
     constant = dict(df.attrs.get("constant", {}))
     df.attrs = {
         "source": f"{SOURCE}, {row['id']}",
-        "source_url": url,
+        "source_url": df.attrs.get("source_url", url),
         "retrieved_at": retrieved_at.isoformat(),
         "tuik_version": __version__,
         "title_tr": str(row["title_tr"]),

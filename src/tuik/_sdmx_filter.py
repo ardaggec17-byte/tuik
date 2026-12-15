@@ -16,12 +16,12 @@ from datetime import datetime, timedelta, timezone
 import numpy as np
 import pandas as pd
 
-from tuik import _cache, _sdmx
+from tuik import _cache, _fetch, _sdmx
 from tuik._sdmx import CONSTRAINT_BASE
 from tuik._sdmx_struct import Dimension, Structure
 from tuik._sdmx_tidy import column_names, total_codes
 from tuik._text import tr_fold
-from tuik.errors import ISSUES_HINT, TuikResponseError
+from tuik.errors import ISSUES_HINT, TuikConnectionError, TuikResponseError
 
 __all__ = [
     "CACHE_DAYS",
@@ -80,17 +80,34 @@ def _key(dataflow: str, version: str) -> str:
 
 
 def available(dataflow: str, version: str, *, refresh: bool = False) -> Available:
-    """The codes ``dataflow`` uses (cached for 7 days; ``refresh`` downloads again)."""
+    """The codes ``dataflow`` uses (cached for 7 days; ``refresh`` downloads again).
+
+    An older copy is used, with a warning, when TÜİK cannot be reached.
+    """
     key = _key(dataflow, version)
-    entry = None if refresh else _cache.read(key)
-    if entry is not None and _cache.is_fresh(entry, timedelta(days=CACHE_DAYS)):
+    entry = _cache.read(key)
+    cached: Available | None = None
+    if entry is not None:
         try:
             data = json.loads(entry.payload)
-            return data["codes"], (tuple(data["periods"]) if data["periods"] else None)
+            cached = data["codes"], (tuple(data["periods"]) if data["periods"] else None)
         except (ValueError, KeyError, TypeError):
             pass  # unusable cache: download again
+        if (
+            cached is not None
+            and not refresh
+            and _cache.is_fresh(entry, timedelta(days=CACHE_DAYS))
+        ):
+            return cached
     url = f"{CONSTRAINT_BASE}/TR,{dataflow},{version}/all/all/all"
-    codes, periods = parse_constraint(_sdmx._client().fetch_constraint(dataflow, version), url)
+    try:
+        xml = _sdmx._client().fetch_constraint(dataflow, version)
+    except TuikConnectionError:
+        if entry is None or cached is None:
+            raise
+        _fetch.note_stale(key, entry.retrieved_at)
+        return cached
+    codes, periods = parse_constraint(xml, url)
     payload = json.dumps({"codes": codes, "periods": periods}, ensure_ascii=False)
     _cache.write(key, payload, datetime.now(timezone.utc))
     return codes, periods
@@ -119,6 +136,10 @@ def _codes_for(value: object, dim: Dimension, used: list[str], key: object, data
     text = str(value).strip()
     if text in used:
         return text
+    if isinstance(value, (float, np.floating)) and float(value).is_integer():
+        text = str(int(value))  # pandas reads codes with a gap as floats: 1 becomes 1.0
+        if text in used:
+            return text
     by_code = [c for c in used if c.lower() == text.lower()]
     if len(by_code) == 1:
         return by_code[0]
