@@ -520,3 +520,14 @@ def test_filter_offline_without_any_cache_raises(atiksu: AtiksuFake) -> None:
     atiksu.offline = True
     with pytest.raises(TuikConnectionError):
         tuik.sdmx_table(ATIKSU, filters=SEA_PERCENT)
+
+
+def test_info_uses_stale_codes_when_offline(atiksu: AtiksuFake) -> None:
+    info = tuik.sdmx_info(ATIKSU)
+    _age_cache(40)
+    atiksu.offline = True
+    with pytest.warns(UserWarning, match="using cached data from") as caught:
+        again = tuik.sdmx_info(ATIKSU)
+    assert len(caught) == 1
+    pd.testing.assert_frame_equal(info, again)
+    assert again.attrs == info.attrs
