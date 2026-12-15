@@ -3,7 +3,7 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [0.8.1] - 2026-12-16
 
 ### Fixed
 - When TÜİK cannot be reached, a `filters=` or `start`/`end` request for an SDMX table now uses an older cached copy (of that selection or of the whole table) with a warning, as unfiltered requests already did. `tuik.sdmx_info()` does the same with its cached codes and labels.
