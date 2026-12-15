@@ -25,6 +25,10 @@ CHECKS = {
 }
 
 
+_SPARSE = 0.05
+_MANY = 50
+
+
 def _series_names(df: pd.DataFrame, keys: list[str]) -> pd.Series:
     """``"cinsiyet=Erkek, yas=15-24"`` for every row, from the label columns."""
     out = pd.Series("", index=df.index, dtype=object)
@@ -39,33 +43,57 @@ def _frame(rows: pd.DataFrame, check: str) -> pd.DataFrame:
 
 
 def _continuity(df: pd.DataFrame, keys: list[str]) -> list[pd.DataFrame]:
-    """Gaps inside series, and series that end before the table does."""
+    """Gaps inside series, and series that end before the table does.
+
+    In a table where more than ``_SPARSE`` of the cells (and ``_MANY``) are left out, TÜİK does not
+    publish empty combinations: that is one finding, not one per cell.
+    """
     kinds = df["period"].map({p: period_kind(p) for p in df["period"].unique()})
-    valued = df["value"].notna()
-    gaps: list[tuple[str, str]] = []
-    ends: list[tuple[str, str, str]] = []
-    for _, part in df.groupby(kinds, sort=True):
-        seen = part.loc[valued.loc[part.index], ["date", "period"]].drop_duplicates("period")
-        order = list(seen.sort_values(["date", "period"])["period"])
-        if not order:
-            continue
+    number = pd.Series(0, index=df.index)
+    if keys:
+        number = df.groupby(keys, sort=False, dropna=False).ngroup()
+    found: list[pd.DataFrame] = []
+    for _, part in df.assign(_number=number).groupby(kinds, sort=True):
+        valued = part[part["value"].notna()]
+        order = list(valued.drop_duplicates("period").sort_values(["date", "period"])["period"])
         rank = {p: i for i, p in enumerate(order)}
-        groups = part.groupby(keys, sort=False, dropna=False) if keys else [((), part)]
-        for _, rows in groups:
-            with_value = rows.loc[rows["value"].notna(), "period"].map(rank)
-            if with_value.empty:
-                continue
-            first, last = int(with_value.min()), int(with_value.max())
-            label = str(rows["_series"].iloc[0])
-            if len(with_value) < last - first + 1:
-                there = set(rows["period"])  # a published empty value is "missing", not a gap
-                gaps += [(p, label) for p in order[first:last] if p not in there]
-            if last < len(order) - 1:
-                ends.append((order[last], label, f"the table goes on to {order[-1]}"))
-    return [
-        _frame(pd.DataFrame(gaps, columns=["period", "series"]), "gap"),
-        _frame(pd.DataFrame(ends, columns=["period", "series", "detail"]), "ends_early"),
-    ]
+        spans = valued["period"].map(rank).groupby(valued["_number"]).agg(["min", "max"])
+        if spans.empty:
+            continue
+        names = part.drop_duplicates("_number").set_index("_number")["_series"]
+        # rows there, with or without a value, between a series' first and last value
+        at = part["period"].map(rank)
+        first, last = part["_number"].map(spans["min"]), part["_number"].map(spans["max"])
+        inside = part[(at >= first) & (at <= last)]
+        there = inside.groupby("_number")["period"].nunique()
+        lacking = (spans["max"] - spans["min"] + 1) - there
+        lacking = lacking[lacking > 0].astype(int)
+        n_gaps = int(lacking.to_numpy().sum())
+        ended = spans[spans["max"] < len(order) - 1]
+        if n_gaps > max(_MANY, _SPARSE * (n_gaps + len(inside))):
+            detail = (
+                f"{n_gaps} of {n_gaps + len(inside)} combinations are left out, "
+                f"probably zeros or too few to publish"
+            )
+            some = f"{len(lacking)} of {len(spans)} series"
+            found.append(_frame(pd.DataFrame({"series": [some], "detail": [detail]}), "gap"))
+            continue
+        gaps = []
+        holes = inside[inside["_number"].isin(lacking.index)].groupby("_number")["period"]
+        for n, periods in holes:
+            lo, hi = int(spans.at[n, "min"]), int(spans.at[n, "max"])
+            have = set(periods)
+            gaps += [(p, names.at[n]) for p in order[lo:hi] if p not in have]
+        found.append(_frame(pd.DataFrame(gaps, columns=["period", "series"]), "gap"))
+        ends = pd.DataFrame(
+            {
+                "period": [order[int(i)] for i in ended["max"]],
+                "series": names.reindex(ended.index).to_numpy(),
+                "detail": f"the table goes on to {order[-1]}",
+            }
+        )
+        found.append(_frame(ends, "ends_early"))
+    return found
 
 
 def findings(df: pd.DataFrame, struct: Structure, lang: str = "tr") -> pd.DataFrame:
@@ -131,7 +159,8 @@ def quality(
     does). ``attrs["summary"]`` has the counts; a short version is printed.
 
     A finding is something to look at, not always an error: TÜİK hides confidential
-    values and ends old series on purpose. The table is downloaded like
+    values and ends old series on purpose. Where it leaves out many combinations (zeros in
+    detailed counts), ``"gap"`` is one row for the table. The table is downloaded like
     ``tuik.get(dataflow, ...)``, or taken from the cache.
     """
     row = flow(dataflow)

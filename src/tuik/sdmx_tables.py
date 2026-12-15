@@ -163,7 +163,7 @@ def sdmx_table(
     if chosen:
         df = narrow(df, struct, chosen, lang)  # also guards against a server that ignores the key
     check_totals(df, struct, lang=lang)
-    _store(key, df, retrieved_at, None if years else flow_id)
+    _store(key, df, retrieved_at, flow_id, compare=not years)
     return _finish(df, row, url, retrieved_at, chosen)
 
 
@@ -268,13 +268,18 @@ def _summary(flow_id: str, info: pd.DataFrame, lang: str) -> str:
     return "\n".join(lines)
 
 
-def _store(key: str, df: pd.DataFrame, retrieved_at: datetime, announce: str | None = None) -> None:
-    """Cache ``df``, logging what TÜİK changed since the copy it replaces.
+def _store(
+    key: str,
+    df: pd.DataFrame,
+    retrieved_at: datetime,
+    announce: str | None = None,
+    compare: bool = True,
+) -> None:
+    """Cache ``df``; with ``compare``, log what TÜİK changed since the copy it replaces.
 
-    ``announce`` (a table id) also warns about the changes. Copies limited to some
-    years are not compared.
+    ``announce`` (a table id) also warns about the changes.
     """
-    old = None if "-p-" in key else _cache.read_frame(key)
+    old = _cache.read_frame(key) if compare else None
     try:
         _cache.write_frame(key, df, retrieved_at)
         if old is None:

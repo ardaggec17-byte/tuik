@@ -74,6 +74,20 @@ def test_annual_and_monthly_rows_are_judged_apart() -> None:
     assert _find({"M": months, "F": _full(2)}).empty
 
 
+def test_sparse_table_gets_one_line() -> None:
+    # TÜİK leaves zero cells out of detailed counts: not one finding per cell
+    ages = [f"Y{i}" for i in range(40)]
+    age = Dimension("AGE", "Yaş", {a: a for a in ages})
+    series: list[tuple[dict[str, str], list[Obs]]] = [
+        ({"AGE": a}, [(y, 1.0, {}) for j, y in enumerate(YEARS) if (i + j) % 3 or a == "Y0"])
+        for i, a in enumerate(ages)
+    ]
+    found = findings(tidy(series, Structure([age], {}, "T")), Structure([age], {}, "T"))
+    assert list(found["check"]) == ["gap"]
+    assert found["series"].iloc[0] == "39 of 40 series"
+    assert "probably zeros" in found["detail"].iloc[0]
+
+
 def test_series_without_any_value_is_only_missing() -> None:
     found = _find({"M": {y: math.nan for y in YEARS}, "F": _full(2)})
     assert set(found["check"]) == {"missing"} and len(found) == 10
