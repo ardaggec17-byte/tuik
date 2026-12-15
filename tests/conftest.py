@@ -6,6 +6,17 @@ from typing import Any
 import pytest
 
 
+@pytest.fixture(autouse=True)
+def _own_cache(
+    request: pytest.FixtureRequest,
+    tmp_path_factory: pytest.TempPathFactory,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Offline tests never read the developer's real cache (an updated catalog lives there)."""
+    if request.node.get_closest_marker("live") is None:
+        monkeypatch.setenv("TUIK_CACHE_DIR", str(tmp_path_factory.mktemp("cache")))
+
+
 @pytest.fixture
 def tmp_cache(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Path]:
     monkeypatch.setenv("TUIK_CACHE_DIR", str(tmp_path))

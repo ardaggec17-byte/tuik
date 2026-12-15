@@ -7,7 +7,7 @@ import re
 
 import pandas as pd
 
-from tuik._sdmx_catalog import sdmx_catalog
+from tuik import _sdmx_catalog
 from tuik._text import tr_fold
 from tuik.provinces import _TABLE as _PROVINCE_TABLE
 from tuik.registry import registry
@@ -161,21 +161,22 @@ def _entry(i: int, row: pd.Series) -> str:
     return f"{head}\n   {row['example']}\n"
 
 
-_SDMX: pd.DataFrame | None = None
+_SDMX: tuple[pd.DataFrame, pd.DataFrame] | None = None  # the list it was made from, and it
 
 
 def _sdmx() -> pd.DataFrame:
     """The SDMX catalog shaped like the search catalog (its topic searchable as keywords)."""
     global _SDMX
-    if _SDMX is None:
-        cat = sdmx_catalog()
-        _SDMX = cat.assign(
+    cat = _sdmx_catalog.current()
+    if _SDMX is None or _SDMX[0] is not cat:
+        shaped = cat.assign(
             keywords=cat["topic_tr"],
             levels="",
             coverage="",
             example=[f'tuik.get("{i}")' for i in cat["id"]],
         )
-    return _SDMX
+        _SDMX = (cat, shaped)
+    return _SDMX[1]
 
 
 def _sdmx_entry(i: int, row: pd.Series) -> str:

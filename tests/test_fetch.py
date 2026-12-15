@@ -264,6 +264,7 @@ def test_every_public_data_function_collects_stale() -> None:
         "clear_cache",
         "__version__",
         "search",
+        "update_catalog",  # never uses an old copy
     }
     checked = []
     for name in tuik.__all__:

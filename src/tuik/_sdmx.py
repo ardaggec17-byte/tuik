@@ -26,6 +26,8 @@ DATA_BASE = "https://nsiws.tuik.gov.tr/rest/data"
 ACCEPT = "application/vnd.sdmx.genericdata+xml;version=2.1"
 STRUCT_BASE = "https://nsiws.tuik.gov.tr/rest/datastructure"
 CONSTRAINT_BASE = "https://nsiws.tuik.gov.tr/rest/availableconstraint"
+FLOWS_URL = "https://nsiws.tuik.gov.tr/rest/dataflow/TR/all/latest"
+STRUCT_NAMES_URL = f"{STRUCT_BASE}/TR/all/latest?detail=allstubs"
 STRUCT_ACCEPT = "application/vnd.sdmx.structure+xml;version=2.1"
 KEY_ENV = "TUIK_API_KEY"
 MIN_INTERVAL = 12.5
@@ -187,6 +189,16 @@ class SdmxClient:
         url = f"{CONSTRAINT_BASE}/TR,{dataflow},{version}/all/all/all"
         with self._lock:
             return self._get(url, "application/xml")
+
+    def fetch_dataflows(self) -> str:
+        """Return the list of all of TÜİK's SDMX tables, with titles and structures."""
+        with self._lock:
+            return self._get(FLOWS_URL, STRUCT_ACCEPT)
+
+    def fetch_structure_names(self) -> str:
+        """Return the names of all of TÜİK's data structures."""
+        with self._lock:
+            return self._get(STRUCT_NAMES_URL, STRUCT_ACCEPT)
 
     def _get(self, url: str, accept: str, progress: str | None = None) -> str:
         renewed = False

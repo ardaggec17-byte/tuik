@@ -23,27 +23,13 @@ import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+from tuik._sdmx_catalog import COLUMNS, topic_name
+
 OUT = Path(__file__).resolve().parents[1] / "src" / "tuik" / "data" / "sdmx_catalog.csv"
-COLUMNS = [
-    "id",
-    "version",
-    "dsd",
-    "dsd_version",
-    "title_tr",
-    "title_en",
-    "topic_tr",
-    "frequency",
-    "no_data",
-    "large",
-]
 LARGE_BYTES = 100 * 1024 * 1024
 FREQ_NAMES = {"A": "annual", "Q": "quarterly", "M": "monthly"}
 _URN = re.compile(r"DataStructure=TR:([A-Za-z0-9_]+)\(([\d.]+)\)")
 _FREQ = re.compile(rb'id="FREQ" value="([A-Z])"')
-_SUFFIX = re.compile(
-    r"(\s+için)?\s*veri\s+yap[ıi]s[ıi](n[ıi]n)?\s+tan[ıi]m[ıi](d[ıi]r)?\.?\s*(\(DSD\))?\s*$",
-    re.IGNORECASE,
-)
 _XML_LANG = "{http://www.w3.org/XML/1998/namespace}lang"
 
 
@@ -54,11 +40,7 @@ def _dsd_name_tr(path: Path) -> str:
             names = {
                 n.get(_XML_LANG): (n.text or "").strip() for n in el if n.tag.endswith("}Name")
             }
-            # TÜİK fills some Turkish names with a version number ("1.1"): skip those
-            for name in (names.get("tr", ""), names.get("en", "")):
-                if any(ch.isalpha() for ch in name):
-                    return _SUFFIX.sub("", name).strip()
-            return ""
+            return topic_name({k: v for k, v in names.items() if k})
     return ""
 
 

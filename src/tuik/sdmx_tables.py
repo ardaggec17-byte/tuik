@@ -128,9 +128,11 @@ def sdmx_table(
         try:
             extra = {"years": years} if years else {}
             xml = _sdmx._client().fetch_data(flow_id, data_key, version, progress=progress, **extra)
-        except _sdmx.NotFound:
+        except _sdmx.NotFound as exc:
             if data_key == "all" and not years:
-                raise  # no such table or version
+                raise _sdmx.NotFound(
+                    f"{exc} If TÜİK changed this table recently, run tuik.update_catalog()."
+                ) from None
             xml = None  # TÜİK's 404 for a selection with no observations
         if struct is None:
             struct = structure(str(row["dsd"]), str(row["dsd_version"]), refresh=refresh)

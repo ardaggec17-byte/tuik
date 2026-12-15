@@ -1,6 +1,7 @@
 """Unofficial Python client for TÜİK (Turkish Statistical Institute) data."""
 
 from tuik import _cache
+from tuik._sdmx_catalog import update_catalog
 from tuik._version import __version__
 from tuik.catalog import dataset, datasets
 from tuik.cite import cite
@@ -77,4 +78,5 @@ __all__ = [  # noqa: RUF022 - order is part of the documented public API
     "education",
     "sdmx_table",
     "sdmx_info",
+    "update_catalog",
 ]
