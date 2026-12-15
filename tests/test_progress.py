@@ -110,7 +110,13 @@ class Recorder:
         self.progress: list[bool] = []
 
     def fetch_data(
-        self, dataflow: str, key: str = "all", version: str = "1.0", *, progress: bool = False
+        self,
+        dataflow: str,
+        key: str = "all",
+        version: str = "1.0",
+        *,
+        progress: bool = False,
+        compact: bool = False,
     ) -> str:
         self.progress.append(progress)
         return (Path(__file__).parent / "fixtures" / "sdmx_data" / "annual.xml").read_text(

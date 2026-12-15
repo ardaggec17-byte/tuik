@@ -303,7 +303,7 @@ df = tuik.get("DF_TRAFIK_KAZA_HAFTANIN_GUNLERI_OLU_YARALI_V1", start=2025)
 - Bütün tabloda tek değeri olan kırılımlar sütun olmaz; `df.attrs["constant"]` içindedir.
 - Her tablo indirilirken kontrol edilir: TÜİK'in kendi rakamlarında bir toplam parçalarının toplamından farklıysa `TuikDataWarning` bunu söyler (endeks ve oran tabloları kontrol edilmez).
 - `start`, `end`, `save` ve `refresh` her veri setindeki gibi çalışır (`"2024-Q2"` değil, `start="2024-04"`). Tablo 7 gün önbellekte tutulur.
-- Pakette ya da bir sunucuda hiçbir veri tutulmaz: her tablo sizin anahtarınızla TÜİK'ten indirilir. Birkaç tablo 100 MB'ı aşar ve birkaç dakika sürer; önce bir uyarı bunu söyler, uzun indirmelerde bir ilerleme satırı görünür (`progress=False` gizler). TÜİK'in listelediği birkaç tabloda henüz veri yok; `search()` bunları işaretler, `get()` indirmeden bunu söyler.
+- Pakette ya da bir sunucuda hiçbir veri tutulmaz: her tablo sizin anahtarınızla TÜİK'ten indirilir. Birkaç tablo çok büyüktür ve birkaç dakika sürer; önce bir uyarı bunu söyler, uzun indirmelerde bir ilerleme satırı görünür (`progress=False` gizler). TÜİK'in listelediği birkaç tabloda henüz veri yok; `search()` bunları işaretler, `get()` indirmeden bunu söyler.
 
 ### Tabloda ne var, ve yalnızca bir kısmını indirmek
 

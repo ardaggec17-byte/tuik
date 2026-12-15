@@ -42,7 +42,9 @@ class FakeSdmx:
         *,
         progress: bool = False,
         years: tuple[int | None, int | None] | None = None,
+        compact: bool = False,
     ) -> str:
+        self.compact = compact
         self.data_calls.append((dataflow, key, version))
         self.years.append(years)
         if years and years[0] is not None and years[0] > 2030:
@@ -168,7 +170,7 @@ def test_large_flow_warns(fake: FakeSdmx, monkeypatch: pytest.MonkeyPatch) -> No
     row = sdmx_tables.flow(FLOW).copy()
     row["large"] = True
     monkeypatch.setattr(sdmx_tables, "flow", lambda _id: row)
-    with pytest.warns(UserWarning, match=f"{FLOW}.*over 100 MB"):
+    with pytest.warns(UserWarning, match=f"{FLOW}.*very large table"):
         tuik.sdmx_table(FLOW)
     with warnings.catch_warnings():
         warnings.simplefilter("error")
@@ -423,6 +425,21 @@ def test_fetch_data_years_in_url(monkeypatch: pytest.MonkeyPatch) -> None:
         f"{DATA_URL}?endPeriod=2017",
         DATA_URL,
     ]
+
+
+def test_tables_are_asked_for_in_the_compact_format(
+    fake: FakeSdmx, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    tuik.sdmx_table(FLOW)
+    assert fake.compact
+    client = SdmxClient(min_interval=0)
+    seen: list[str] = []
+    monkeypatch.setattr(
+        client, "_get", lambda url, accept, progress=None: seen.append(accept) or ""
+    )
+    client.fetch_data(FLOW)
+    client.fetch_data(FLOW, compact=True)
+    assert "genericdata" in seen[0] and "structurespecificdata" in seen[1]
 
 
 def test_years_without_data_give_empty_table(fake: FakeSdmx) -> None:

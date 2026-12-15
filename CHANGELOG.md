@@ -12,6 +12,7 @@ All notable changes to this project are documented here. The format follows
 - `tuik.download([...], "folder")` saves many tables, one file each. Existing files are skipped, so the same call continues an interrupted one.
 
 ### Changed
+- `DF_` tables are asked for in TÜİK's smaller structure-specific format: a 40 MB table is now a 12 MB download and took 23 seconds instead of about 73. The data is the same.
 - The bundled list of SDMX tables is TÜİK's list of 16 December 2026: 587 tables instead of 539.
 
 ## [0.8.1] - 2026-12-16

@@ -303,7 +303,7 @@ df = tuik.get("DF_TRAFIK_KAZA_HAFTANIN_GUNLERI_OLU_YARALI_V1", start=2025)
 - Breakdowns with a single value in the whole table are not columns; they are in `df.attrs["constant"]`.
 - Each table is checked when downloaded: a `TuikDataWarning` names any total that differs from the sum of its parts in TÜİK's own figures (index and rate tables are not checked).
 - `start`, `end`, `save` and `refresh` work as for every dataset (`start="2024-04"`, not `"2024-Q2"`). The table is cached for 7 days.
-- Nothing is bundled or hosted: each table is downloaded from TÜİK with your own key. A few tables are over 100 MB and take a few minutes; a warning says so first, and a progress line shows on longer downloads (`progress=False` hides it). A few tables listed by TÜİK have no data yet; `search()` marks them and `get()` says so without downloading.
+- Nothing is bundled or hosted: each table is downloaded from TÜİK with your own key. A few tables are very large and take a few minutes; a warning says so first, and a progress line shows on longer downloads (`progress=False` hides it). A few tables listed by TÜİK have no data yet; `search()` marks them and `get()` says so without downloading.
 
 ### What a table holds, and downloading only part of it
 

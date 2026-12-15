@@ -83,6 +83,7 @@ class AtiksuFake:
         *,
         progress: bool = False,
         years: tuple[int | None, int | None] | None = None,  # ignored: all years returned
+        compact: bool = False,  # ignored: TÜİK may answer in either form
     ) -> str:
         self._reach()
         self.data_calls.append((dataflow, key, version))

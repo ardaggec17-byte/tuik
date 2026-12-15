@@ -13,6 +13,7 @@ import re
 import threading
 import time
 import xml.etree.ElementTree as ET
+from collections.abc import Collection, Iterable, Iterator
 
 import pandas as pd
 import requests
@@ -24,12 +25,15 @@ from tuik.errors import ISSUES_HINT, TuikAuthError, TuikConnectionError, TuikRes
 TOKEN_URL = "https://giris.tuik.gov.tr/realms/web/protocol/openid-connect/token"
 DATA_BASE = "https://nsiws.tuik.gov.tr/rest/data"
 ACCEPT = "application/vnd.sdmx.genericdata+xml;version=2.1"
+# The same data in about a third of the bytes; TÜİK does not compress its answers.
+COMPACT_ACCEPT = "application/vnd.sdmx.structurespecificdata+xml;version=2.1"
 STRUCT_BASE = "https://nsiws.tuik.gov.tr/rest/datastructure"
 CONSTRAINT_BASE = "https://nsiws.tuik.gov.tr/rest/availableconstraint"
 FLOWS_URL = "https://nsiws.tuik.gov.tr/rest/dataflow/TR/all/latest"
 STRUCT_NAMES_URL = f"{STRUCT_BASE}/TR/all/latest?detail=allstubs"
 STRUCT_ACCEPT = "application/vnd.sdmx.structure+xml;version=2.1"
 KEY_ENV = "TUIK_API_KEY"
+# With 6 s TÜİK stopped answering at the fifth request in a row (measured 2026-12-16).
 MIN_INTERVAL = 12.5
 _RENEW_MARGIN = 30.0
 README_URL = "https://github.com/ardaggec17-byte/tuik#api-key"
@@ -166,17 +170,20 @@ class SdmxClient:
         *,
         progress: bool = False,
         years: tuple[int | None, int | None] | None = None,
+        compact: bool = False,
     ) -> str:
         """Return the SDMX-ML 2.1 Generic XML for ``dataflow`` and series ``key``.
 
         ``version`` is the dataflow's version; most TÜİK dataflows are 1.0, some are
         1.1 or 1.2, and a wrong version gets HTTP 404. ``progress`` shows a progress
         line on stderr for downloads that take a while. ``years`` (first, last; either
-        may be None) asks TÜİK only for those years.
+        may be None) asks TÜİK only for those years. ``compact`` asks for the much
+        smaller structure-specific XML instead (``parse_any`` reads both).
         """
         with self._lock:
             url = f"{DATA_BASE}/TR,{dataflow},{version}/{key}" + period_query(years)
-            return self._get(url, ACCEPT, progress=dataflow if progress else None)
+            accept = COMPACT_ACCEPT if compact else ACCEPT
+            return self._get(url, accept, progress=dataflow if progress else None)
 
     def fetch_structure(self, dsd: str, version: str) -> str:
         """Return the SDMX-ML 2.1 structure of ``dsd`` with its codelists and concepts."""
@@ -331,10 +338,47 @@ _ANY_PERIOD = re.compile(r"\d{4}(-(0[1-9]|1[0-2]|Q[1-4]|S[12]|W\d{2}))?")
 _ANY_MISSING = ("", "NaN", "-")
 
 Obs = tuple[str, float, dict[str, str]]
+_RawObs = tuple[str | None, str | None, dict[str, str]]  # period, value, attributes
+_RawSeries = tuple[dict[str, str], list[_RawObs]]
 
 
-def parse_any(xml: str, url: str) -> list[tuple[dict[str, str], list[Obs]]]:
-    """Parse an SDMX-ML 2.1 Generic data message with any period form.
+def _cells(values: Iterable[ET.Element] | None) -> dict[str, str]:
+    return {} if values is None else {v.get("id", ""): v.get("value", "") for v in values}
+
+
+def _generic_series(root: ET.Element) -> Iterator[_RawSeries]:
+    for series in root.iter(_GENERIC + "Series"):
+        rows: list[_RawObs] = []
+        for o in series.iter(_GENERIC + "Obs"):
+            dim, value = o.find(_GENERIC + "ObsDimension"), o.find(_GENERIC + "ObsValue")
+            rows.append(
+                (
+                    None if dim is None else dim.get("value"),
+                    None if value is None else value.get("value"),
+                    _cells(o.find(_GENERIC + "Attributes")),
+                )
+            )
+        yield _cells(series.find(_GENERIC + "SeriesKey")), rows
+
+
+def _compact_series(root: ET.Element, dims: Collection[str] | None) -> Iterator[_RawSeries]:
+    for series in root.iter("Series"):
+        # Attributes of the whole series stand next to its key here.
+        key = {k: v for k, v in series.attrib.items() if dims is None or k in dims}
+        rows: list[_RawObs] = []
+        for o in series.iter("Obs"):
+            cells = dict(o.attrib)
+            rows.append((cells.pop("TIME_PERIOD", None), cells.pop("OBS_VALUE", None), cells))
+        yield key, rows
+
+
+def parse_any(
+    xml: str, url: str, dims: Collection[str] | None = None
+) -> list[tuple[dict[str, str], list[Obs]]]:
+    """Parse an SDMX-ML 2.1 data message, Generic or structure-specific, any period form.
+
+    ``dims`` are the table's dimension ids, which tell a series' key from its other
+    attributes in a structure-specific message.
 
     Returns ``(series key, [(period as published, value, observation attributes)])``;
     missing values (``NaN``, empty, ``-`` or no ``ObsValue``) become ``nan``.
@@ -345,26 +389,20 @@ def parse_any(xml: str, url: str) -> list[tuple[dict[str, str], list[Obs]]]:
         root = ET.fromstring(xml)
     except ET.ParseError as exc:
         raise _bad(url, f"SDMX response is not well-formed XML ({exc})") from None
-    if root.tag != _MESSAGE + "GenericData":
-        raise _bad(url, f"expected an SDMX-ML 2.1 GenericData message, got <{root.tag}>")
+    if root.tag == _MESSAGE + "GenericData":
+        found = _generic_series(root)
+    elif root.tag == _MESSAGE + "StructureSpecificData":
+        found = _compact_series(root, dims)
+    else:
+        raise _bad(url, f"expected an SDMX-ML 2.1 data message, got <{root.tag}>")
     out: list[tuple[dict[str, str], list[Obs]]] = []
-    for series in root.iter(_GENERIC + "Series"):
-        key_el = series.find(_GENERIC + "SeriesKey")
-        key = {} if key_el is None else {v.get("id", ""): v.get("value", "") for v in key_el}
+    for key, rows in found:
         obs: list[Obs] = []
         seen: dict[str, int] = {}
-        for o in series.iter(_GENERIC + "Obs"):
-            dim = o.find(_GENERIC + "ObsDimension")
-            period = None if dim is None else dim.get("value")
+        for period, text, attrs in rows:
             if period is None or not _ANY_PERIOD.fullmatch(period):
                 raise _bad(url, f"TIME_PERIOD {period!r} is not a known period in series {key}")
-            value_el = o.find(_GENERIC + "ObsValue")
-            text = None if value_el is None else value_el.get("value")
             value = math.nan if text is None or text.strip() in _ANY_MISSING else _number(text, url)
-            attrs_el = o.find(_GENERIC + "Attributes")
-            attrs = (
-                {} if attrs_el is None else {v.get("id", ""): v.get("value", "") for v in attrs_el}
-            )
             if period not in seen:
                 seen[period] = len(obs)
                 obs.append((period, value, attrs))

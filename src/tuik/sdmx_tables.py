@@ -121,13 +121,15 @@ def sdmx_table(
     url += _sdmx.period_query(years)
     if row["large"] and data_key == "all" and not years:
         warn(
-            f"{flow_id} is over 100 MB as downloaded from TÜİK; this may take a few minutes.",
+            f"{flow_id} is a very large table; downloading it from TÜİK may take a few minutes.",
             UserWarning,
         )
     try:
         try:
             extra = {"years": years} if years else {}
-            xml = _sdmx._client().fetch_data(flow_id, data_key, version, progress=progress, **extra)
+            xml = _sdmx._client().fetch_data(
+                flow_id, data_key, version, progress=progress, compact=True, **extra
+            )
         except _sdmx.NotFound as exc:
             if data_key == "all" and not years:
                 raise _sdmx.NotFound(
@@ -156,7 +158,7 @@ def sdmx_table(
         if not used:
             used = _used(flow_id, version, struct, refresh)[0]
         return _finish(empty_table(struct, used, chosen, lang), row, url, retrieved_at, chosen)
-    df = tidy(_sdmx.parse_any(xml, url), struct, lang)
+    df = tidy(_sdmx.parse_any(xml, url, {d.id for d in struct.dimensions}), struct, lang)
     df.attrs["source_url"] = url  # kept in the cache: what was really asked of TÜİK
     if data_key == "all" and chosen and not years:
         _store(full_key, df, retrieved_at)  # its log is kept too, but not announced

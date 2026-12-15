@@ -36,7 +36,13 @@ class FixtureSdmx:
         self.case = case
 
     def fetch_data(
-        self, dataflow: str, key: str = "all", version: str = "1.0", *, progress: bool = False
+        self,
+        dataflow: str,
+        key: str = "all",
+        version: str = "1.0",
+        *,
+        progress: bool = False,
+        compact: bool = False,
     ) -> str:
         assert dataflow == CASES[self.case]
         return (FIX / f"{self.case}.data.xml").read_text(encoding="utf-8")

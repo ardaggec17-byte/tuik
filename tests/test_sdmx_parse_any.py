@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import pytest
@@ -78,7 +79,7 @@ def test_obs_attributes_kept() -> None:
 def test_rejects_doctype_and_wrong_root() -> None:
     with pytest.raises(TuikResponseError, match="DOCTYPE"):
         parse_any('<!DOCTYPE x [<!ENTITY a "b">]><x/>', URL)
-    with pytest.raises(TuikResponseError, match="GenericData"):
+    with pytest.raises(TuikResponseError, match="SDMX-ML 2.1 data message"):
         parse_any("<x/>", URL)
     with pytest.raises(TuikResponseError, match="no series"):
         parse_any(HEAD + TAIL, URL)
@@ -117,3 +118,57 @@ def test_duplicate_period_keeps_the_observation_with_a_value() -> None:
 def test_duplicate_period_with_equal_values_is_kept_once() -> None:
     ((_, obs),) = parse_any(HEAD + _series(_obs("2024"), _obs("2024")) + TAIL, URL)
     assert obs == [("2024", 1.0, {})]
+
+
+# --- the compact (structure-specific) form of the same message -----------------------
+
+_MSG = "{http://www.sdmx.org/resources/sdmxml/schemas/v2_1/message}"
+_GEN = "{http://www.sdmx.org/resources/sdmxml/schemas/v2_1/data/generic}"
+
+
+def compact(generic: str) -> str:
+    """Rewrite a Generic message the way TÜİK writes it in the structure-specific format."""
+    root = ET.Element(_MSG + "StructureSpecificData")
+    data = ET.SubElement(root, _MSG + "DataSet")
+    for s in ET.fromstring(generic).iter(_GEN + "Series"):
+        key = {v.get("id", ""): v.get("value", "") for v in s.iterfind(f"{_GEN}SeriesKey/*")}
+        series = ET.SubElement(data, "Series", {**key, "ONDALIK": "1"})  # a series attribute
+        for o in s.iter(_GEN + "Obs"):
+            cells = {"TIME_PERIOD": o.find(_GEN + "ObsDimension").get("value")}  # type: ignore[union-attr]
+            value = o.find(_GEN + "ObsValue")
+            if value is not None:
+                cells["OBS_VALUE"] = value.get("value")
+            cells |= {v.get("id"): v.get("value") for v in o.iterfind(f"{_GEN}Attributes/*")}
+            ET.SubElement(series, "Obs", cells)  # type: ignore[arg-type]
+    return ET.tostring(root, encoding="unicode")
+
+
+@pytest.mark.parametrize(
+    "path",
+    [*sorted(DATA.glob("*.xml")), *sorted((DATA.parent / "sdmx_regression").glob("*.data.xml"))],
+    ids=lambda p: p.name,
+)
+def test_compact_form_gives_the_same_series(path: Path) -> None:
+    xml = path.read_text(encoding="utf-8")
+    want = parse_any(xml, URL)
+    got = parse_any(compact(xml), URL, dims={k for key, _ in want for k in key})
+    assert repr(got) == repr(want)  # repr: nan equals nan
+
+
+def test_compact_form_is_checked_like_the_generic_one() -> None:
+    def xml(obs: str) -> str:
+        ns = _MSG.strip("{}")
+        return (
+            f'<m:StructureSpecificData xmlns:m="{ns}"><m:DataSet><Series FREQ="A">{obs}'
+            "</Series></m:DataSet></m:StructureSpecificData>"
+        )
+
+    with pytest.raises(TuikResponseError, match="not a known period"):
+        parse_any(xml('<Obs OBS_VALUE="1"/>'), URL)
+    with pytest.raises(TuikResponseError, match="appears twice"):
+        parse_any(
+            xml('<Obs TIME_PERIOD="2024" OBS_VALUE="1"/><Obs TIME_PERIOD="2024" OBS_VALUE="2"/>'),
+            URL,
+        )
+    ((_, obs),) = parse_any(xml('<Obs TIME_PERIOD="2024" OBS_STATUS="C"/>'), URL)
+    assert math.isnan(obs[0][1]) and obs[0][2] == {"OBS_STATUS": "C"}
