@@ -42,11 +42,11 @@ def test_every_public_name_is_described() -> None:
 def test_every_call_fits_the_real_signature() -> None:
     assert len(_calls()) > 30
     for call in _calls():
-        if (_first(call) or "").startswith("<"):  # a placeholder
-            continue
         assert isinstance(call.func, ast.Attribute)
         name = call.func.attr
         assert name in tuik.__all__, name
+        if not (call.args or call.keywords) or (_first(call) or "").startswith("<"):
+            continue  # the name of a function in a sentence, or a placeholder
         func = getattr(tuik, name)
         target = _first(call) if name == "get" else None
         positional = len(call.args)
