@@ -3,6 +3,17 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+- `tuik.update_catalog()` downloads TÜİK's current list of SDMX tables and returns what is new, removed or updated; `search()` and `get()` use it from then on, without waiting for a new version of tuik.
+- `tuik.quality("DF_…")` reports what is missing or inconsistent in a table: totals that differ from the sum of their parts, values published empty, skipped periods and series that stop early.
+- `tuik.revisions("DF_…")` lists the values TÜİK revised, removed or filled in since your first copy. Every new download of a table is compared with the cached one, and `get()` warns when old values changed.
+- `tuik.download([...], "folder")` saves many tables, one file each. Existing files are skipped, so the same call continues an interrupted one.
+
+### Changed
+- The bundled list of SDMX tables is TÜİK's list of 16 December 2026: 587 tables instead of 539.
+
 ## [0.8.1] - 2026-12-16
 
 ### Fixed

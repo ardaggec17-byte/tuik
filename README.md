@@ -2,7 +2,7 @@
 
 [Türkçe](https://github.com/ardaggec17-byte/tuik/blob/main/README.tr.md) | English
 
-Turkish official statistics as tidy pandas tables, in one line of Python. `tuik` downloads population, migration, births, deaths, marriages, names, education, housing, inflation and unemployment data from TÜİK (Turkish Statistical Institute), plus any of the 539 tables of its SDMX service, checks it, and returns a clean `DataFrame` with English column names, ready to analyse or save to Excel, Stata or SPSS.
+Turkish official statistics as tidy pandas tables, in one line of Python. `tuik` downloads population, migration, births, deaths, marriages, names, education, housing, inflation and unemployment data from TÜİK (Turkish Statistical Institute), plus any of the nearly 600 tables of its SDMX service, checks it, and returns a clean `DataFrame` with English column names, ready to analyse or save to Excel, Stata or SPSS.
 
 ```python
 import tuik
@@ -283,7 +283,7 @@ tuik.province_shapes().merge(tuik.get("migration_summary", province="all", start
 
 ## SDMX tables
 
-Beyond the datasets above, `tuik` reaches all 539 tables of TÜİK's SDMX service (prices, labour, national accounts, industry, trade, agriculture, traffic, environment and more). Their ids start with `DF_`; `search()` lists them after the catalog datasets, and they need a free [API key](#api-key).
+Beyond the datasets above, `tuik` reaches all of the nearly 600 tables of TÜİK's SDMX service (prices, labour, national accounts, industry, trade, agriculture, traffic, environment and more). Their ids start with `DF_`; `search()` lists them after the catalog datasets, and they need a free [API key](#api-key).
 
 ```python
 tuik.search("trafik kaza")  # ids such as DF_TRAFIK_KAZA_HAFTANIN_GUNLERI_OLU_YARALI_V1
@@ -303,7 +303,7 @@ df = tuik.get("DF_TRAFIK_KAZA_HAFTANIN_GUNLERI_OLU_YARALI_V1", start=2025)
 - Breakdowns with a single value in the whole table are not columns; they are in `df.attrs["constant"]`.
 - Each table is checked when downloaded: a `TuikDataWarning` names any total that differs from the sum of its parts in TÜİK's own figures (index and rate tables are not checked).
 - `start`, `end`, `save` and `refresh` work as for every dataset (`start="2024-04"`, not `"2024-Q2"`). The table is cached for 7 days.
-- Nothing is bundled or hosted: each table is downloaded from TÜİK with your own key. A few tables are over 100 MB and take a few minutes; a warning says so first, and a progress line shows on longer downloads (`progress=False` hides it). Ten tables listed by TÜİK have no data yet; `search()` marks them and `get()` says so without downloading.
+- Nothing is bundled or hosted: each table is downloaded from TÜİK with your own key. A few tables are over 100 MB and take a few minutes; a warning says so first, and a progress line shows on longer downloads (`progress=False` hides it). A few tables listed by TÜİK have no data yet; `search()` marks them and `get()` says so without downloading.
 
 ### What a table holds, and downloading only part of it
 
@@ -320,6 +320,24 @@ en = tuik.get("DF_SU_ATIKSU_ALICI_ORTAM_BELEDIYE_SEBEKE_V1", lang="en")
 - `filters=` asks TÜİK only for the rows you want. Keys are column names (Turkish or English) or SDMX ids (`"ALICI_ORTAM"`); values are codes or labels, alone or in a list. Case and Turkish letters do not matter. A misspelt column or value raises `ValueError` with suggestions before anything is downloaded.
 - `start`/`end` are sent to TÜİK too, so only those years are downloaded.
 - `lang="en"` gives TÜİK's English labels and English column names (`receiving_bodies`, `treatment_status`); codes, values and `is_total` are the same in both languages.
+
+### Checking a table, following its revisions, downloading many
+
+```python
+report = tuik.quality(
+    "DF_SU_ATIKSU_ALICI_ORTAM_BELEDIYE_SEBEKE_V1"
+)  # what is missing or inconsistent
+changed = tuik.revisions(
+    "DF_SU_ATIKSU_ALICI_ORTAM_BELEDIYE_SEBEKE_V1"
+)  # what TÜİK changed since your copy
+tuik.download(["DF_TARMSAL_ALET", "DF_SU_ATIKSU_ALICI_ORTAM_BELEDIYE_SEBEKE_V1", "births"], "data")
+tuik.update_catalog()  # tables TÜİK added since this version of tuik
+```
+
+- `quality()` returns one row per finding: totals that differ from the sum of their parts (with the sum in `expected`), values published empty (with TÜİK's reason), periods a series skips, and series that stop early. `report.attrs["summary"]` has the counts. A finding is something to look at, not always an error: TÜİK hides confidential values and ends old series on purpose.
+- `revisions()` compares the table with the copy in your cache and returns every value TÜİK revised, removed or filled in later, with the old and new numbers. The first call only keeps a copy, so call it once for the tables you follow. `get()` also warns when a new download changes old values. `clear_cache()` deletes these records.
+- `download()` saves each table to its own file (`<id>.csv`, or `format="xlsx"`, `"dta"`, `"sav"`, `"parquet"`), one at a time. Files already there are skipped, so run the same call again to continue after an interruption. It returns the status of every table.
+- `update_catalog()` downloads TÜİK's current list of tables (two small requests) and returns what is new, removed or updated; `search()` and `get()` use the new list from then on.
 
 ## API key
 

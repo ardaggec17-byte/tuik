@@ -2,7 +2,7 @@
 
 Türkçe | [English](https://github.com/ardaggec17-byte/tuik/blob/main/README.md)
 
-Türkiye'nin resmî istatistikleri, tek satır Python ile düzenli pandas tabloları olarak. `tuik`; nüfus, göç, doğum, ölüm, evlenme, isim, eğitim, konut, enflasyon ve işsizlik verilerini, ayrıca SDMX servisindeki 539 tablodan herhangi birini TÜİK'ten (Türkiye İstatistik Kurumu) indirir, kontrol eder ve İngilizce sütun adlarıyla temiz bir `DataFrame` döndürür; analize ya da Excel, Stata, SPSS'e kaydetmeye hazır.
+Türkiye'nin resmî istatistikleri, tek satır Python ile düzenli pandas tabloları olarak. `tuik`; nüfus, göç, doğum, ölüm, evlenme, isim, eğitim, konut, enflasyon ve işsizlik verilerini, ayrıca SDMX servisindeki yaklaşık 600 tablodan herhangi birini TÜİK'ten (Türkiye İstatistik Kurumu) indirir, kontrol eder ve İngilizce sütun adlarıyla temiz bir `DataFrame` döndürür; analize ya da Excel, Stata, SPSS'e kaydetmeye hazır.
 
 ```python
 import tuik
@@ -283,7 +283,7 @@ tuik.province_shapes().merge(tuik.get("migration_summary", province="all", start
 
 ## SDMX tabloları
 
-Yukarıdaki veri setlerinin ötesinde `tuik`, TÜİK'in SDMX servisindeki 539 tablonun hepsine ulaşır (fiyatlar, işgücü, ulusal hesaplar, sanayi, dış ticaret, tarım, trafik, çevre ve daha fazlası). Kimlikleri `DF_` ile başlar; `search()` bunları katalog veri setlerinden sonra listeler ve ücretsiz bir [API anahtarı](#api-anahtarı) gerekir.
+Yukarıdaki veri setlerinin ötesinde `tuik`, TÜİK'in SDMX servisindeki yaklaşık 600 tablonun hepsine ulaşır (fiyatlar, işgücü, ulusal hesaplar, sanayi, dış ticaret, tarım, trafik, çevre ve daha fazlası). Kimlikleri `DF_` ile başlar; `search()` bunları katalog veri setlerinden sonra listeler ve ücretsiz bir [API anahtarı](#api-anahtarı) gerekir.
 
 ```python
 tuik.search("trafik kaza")  # DF_TRAFIK_KAZA_HAFTANIN_GUNLERI_OLU_YARALI_V1 gibi kimlikler
@@ -303,7 +303,7 @@ df = tuik.get("DF_TRAFIK_KAZA_HAFTANIN_GUNLERI_OLU_YARALI_V1", start=2025)
 - Bütün tabloda tek değeri olan kırılımlar sütun olmaz; `df.attrs["constant"]` içindedir.
 - Her tablo indirilirken kontrol edilir: TÜİK'in kendi rakamlarında bir toplam parçalarının toplamından farklıysa `TuikDataWarning` bunu söyler (endeks ve oran tabloları kontrol edilmez).
 - `start`, `end`, `save` ve `refresh` her veri setindeki gibi çalışır (`"2024-Q2"` değil, `start="2024-04"`). Tablo 7 gün önbellekte tutulur.
-- Pakette ya da bir sunucuda hiçbir veri tutulmaz: her tablo sizin anahtarınızla TÜİK'ten indirilir. Birkaç tablo 100 MB'ı aşar ve birkaç dakika sürer; önce bir uyarı bunu söyler, uzun indirmelerde bir ilerleme satırı görünür (`progress=False` gizler). TÜİK'in listelediği on tabloda henüz veri yok; `search()` bunları işaretler, `get()` indirmeden bunu söyler.
+- Pakette ya da bir sunucuda hiçbir veri tutulmaz: her tablo sizin anahtarınızla TÜİK'ten indirilir. Birkaç tablo 100 MB'ı aşar ve birkaç dakika sürer; önce bir uyarı bunu söyler, uzun indirmelerde bir ilerleme satırı görünür (`progress=False` gizler). TÜİK'in listelediği birkaç tabloda henüz veri yok; `search()` bunları işaretler, `get()` indirmeden bunu söyler.
 
 ### Tabloda ne var, ve yalnızca bir kısmını indirmek
 
@@ -320,6 +320,22 @@ en = tuik.get("DF_SU_ATIKSU_ALICI_ORTAM_BELEDIYE_SEBEKE_V1", lang="en")
 - `filters=` TÜİK'ten yalnızca istediğiniz satırları ister. Anahtarlar sütun adları (Türkçe ya da İngilizce) ya da SDMX kimlikleridir (`"ALICI_ORTAM"`); değerler kod ya da etikettir, tek başına ya da liste olarak. Büyük/küçük harf ve Türkçe harfler fark etmez. Yanlış yazılmış bir sütun ya da değer, hiçbir şey indirilmeden önerilerle birlikte `ValueError` verir.
 - `start`/`end` da TÜİK'e gönderilir; yalnızca o yıllar indirilir.
 - `lang="en"` TÜİK'in İngilizce etiketlerini ve İngilizce sütun adlarını verir (`receiving_bodies`, `treatment_status`); kodlar, değerler ve `is_total` iki dilde de aynıdır.
+
+### Tabloyu kontrol etmek, revizyonlarını izlemek, çok sayıda tablo indirmek
+
+```python
+rapor = tuik.quality("DF_SU_ATIKSU_ALICI_ORTAM_BELEDIYE_SEBEKE_V1")  # eksik ya da tutarsız ne var
+degisen = tuik.revisions(
+    "DF_SU_ATIKSU_ALICI_ORTAM_BELEDIYE_SEBEKE_V1"
+)  # TÜİK sizdeki kopyadan beri neyi değiştirdi
+tuik.download(["DF_TARMSAL_ALET", "DF_SU_ATIKSU_ALICI_ORTAM_BELEDIYE_SEBEKE_V1", "births"], "veri")
+tuik.update_catalog()  # bu tuik sürümünden sonra TÜİK'in eklediği tablolar
+```
+
+- `quality()` her bulgu için bir satır döndürür: parçalarının toplamından farklı toplamlar (parçaların toplamı `expected` sütununda), boş yayımlanan değerler (TÜİK'in verdiği nedenle), bir serinin atladığı dönemler ve erken biten seriler. Sayılar `rapor.attrs["summary"]` içindedir. Bulgu her zaman hata demek değildir, bakılması gereken yerdir: TÜİK gizli değerleri saklar, eski serileri bilerek bitirir.
+- `revisions()` tabloyu önbelleğinizdeki kopyayla karşılaştırır; TÜİK'in değiştirdiği, kaldırdığı ya da sonradan doldurduğu her değeri eski ve yeni sayısıyla döndürür. İlk çağrı yalnızca bir kopya saklar; izlemek istediğiniz tablolar için bir kez çağırın. Yeni bir indirme eski değerleri değiştirirse `get()` de uyarır. `clear_cache()` bu kayıtları siler.
+- `download()` her tabloyu kendi dosyasına kaydeder (`<id>.csv` ya da `format="xlsx"`, `"dta"`, `"sav"`, `"parquet"`), sırayla birer birer. Var olan dosyalar atlanır; yarıda kalırsa aynı çağrıyı yeniden çalıştırmak kaldığı yerden sürdürür. Her tablonun durumunu döndürür.
+- `update_catalog()` TÜİK'in güncel tablo listesini indirir (iki küçük istek); yeni, kaldırılan ve güncellenen tabloları döndürür. `search()` ve `get()` bundan sonra yeni listeyi kullanır.
 
 ## API anahtarı
 
