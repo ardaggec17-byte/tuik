@@ -3,7 +3,7 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [0.9.0] - 2026-12-16
 
 ### Added
 - `tuik.update_catalog()` downloads TÜİK's current list of SDMX tables and returns what is new, removed or updated; `search()` and `get()` use it from then on, without waiting for a new version of tuik.
