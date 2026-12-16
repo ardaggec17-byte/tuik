@@ -1,3 +1,7 @@
+import inspect
+
+import pytest
+
 import tuik
 
 
@@ -15,8 +19,6 @@ def test_all_exact() -> None:
         "TuikResponseError",
         "ProvinceNotFoundError",
         "TuikDataWarning",
-        "datasets",
-        "dataset",
         "births",
         "deaths",
         "marriages",
@@ -72,8 +74,6 @@ def test_clear_cache_empties_cache(tmp_cache) -> None:  # type: ignore[no-untype
 _NOT_DATA = {
     "cite",
     "clear_cache",
-    "datasets",
-    "dataset",
     "search",
     "get",
     "sdmx_info",
@@ -91,3 +91,18 @@ def test_data_functions_have_entry() -> None:
         if name in _NOT_DATA or isinstance(obj, type):
             continue
         assert hasattr(obj, "__tuik_entry__"), f"{name} lacks @data_function"
+
+
+@pytest.mark.parametrize("name", ["datasets", "dataset"])
+def test_removed_functions_say_what_to_use(name: str) -> None:
+    with pytest.raises(AttributeError, match=rf"tuik\.{name}\(\) was removed in 1\.0.*tuik\.get"):
+        getattr(tuik, name)
+
+
+def test_unknown_attribute_is_a_plain_error() -> None:
+    assert not hasattr(tuik, "citizenship")
+
+
+@pytest.mark.parametrize("name", ["sdmx_table", "sdmx_info", "quality", "revisions"])
+def test_sdmx_functions_call_their_table_table(name: str) -> None:
+    assert next(iter(inspect.signature(getattr(tuik, name)).parameters)) == "table"

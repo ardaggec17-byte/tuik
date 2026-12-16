@@ -67,7 +67,7 @@ tuik.get("population", province="all", start=2020)
 | `population` | `total`, `male`, `female` | — | 1927 – 2025, provinces too |
 | `population_by_age` | `total`, `male`, `female` per five-year age group | `age_group` (`"0-4"` … `"85+"`), `age_min` | 1935 – 2025, Türkiye only |
 | `population_indicators` | `growth_rate`, `density`, `median_age`, `median_age_male`, `median_age_female` | — | 1935 – 2025, provinces too (some columns start later) |
-| `age_dependency` | counts by broad age group (`age_0_14`, `age_15_64`, `age_65_plus`, also by sex), their shares, and the total, child and old-age dependency ratios | — | 1935 – 2025, provinces too |
+| `age_dependency` | counts by broad age group (`age_0_14`, `age_15_64`, `age_65_plus`, by sex with `_male` and `_female` at the end), their shares (`_pct`), and the total, child and old-age dependency ratios | — | 1935 – 2025, provinces too |
 | `marital_status` | `count` | `status` (`total`, `never_married`, `married`, `divorced`, `widowed`, `unknown`), `sex` (`total`, `male`, `female`) | 1935 – 2025, provinces from 2008 |
 | `foreign_population` | `total`, `male`, `female` (foreign citizens living in Türkiye) | — | 2008 – 2025, provinces too |
 | `citizenship` | `total` | `country_code`, `country` (citizenship) | 2012 – 2025, provinces too |
@@ -120,7 +120,7 @@ tuik.get("migration", origin="Adana", start=2024)
 | `migration_reasons_by_education` | `count` | `education`, `reason` | 2018 – 2024, Türkiye only |
 | `migration_reasons_by_age` | `total`, `male`, `female` | `age_group`, `reason` | 2018 – 2024, Türkiye only |
 | `international_migration` | `inflow`, `outflow`, each also by sex | — | 2016 – 2024, provinces too |
-| `international_migration_by_country` | `total`, `male`, `female` | `direction` (`in`, `out`), `citizenship` | 2016 – 2024, Türkiye only |
+| `international_migration_by_country` | `total`, `male`, `female` | `direction` (`in`, `out`), `country` (citizenship) | 2016 – 2024, Türkiye only |
 
 - `migration` filters: `origin=` and `destination=` (names, plate codes or lists). `format="matrix"` with a single `year=` gives an 81 × 81 origin-by-destination table.
 - `reason` values: `total`, `job_transfer`, `new_job`, `education`, `family`, `better_housing`, `family_dependent`, `return`, `health_care`, `home_purchase`, `retirement`, `other`, `unknown`.
@@ -180,7 +180,7 @@ tuik.province_shapes().merge(tuik.get("migration_summary", province="all", start
 
 | id | What you get |
 |---|---|
-| `provinces` | the 81 provinces: `code` (plate code), `name`, `name_upper` (TÜİK's spelling), `nuts1`, `nuts2`, `nuts3` |
+| `provinces` | the 81 provinces: `province_code` (plate code), `province`, `province_upper` (TÜİK's spelling), `nuts1`, `nuts2`, `nuts3` |
 | `province_shapes` | province boundaries as a geopandas `GeoDataFrame`: `province_code`, `province`, `nuts1`–`nuts3`, `geometry` (WGS 84). Needs `pip install "tuik[geo]"`. |
 
 - `province_shapes()` shares `province_code` and `province` with every province-level table, so a map is one `merge` away; then `.plot("net_migration_rate")` draws it (an example: [`examples/net_migration_map.py`](https://github.com/ardaggec17-byte/tuik/blob/main/examples/net_migration_map.py)). `.explore()` gives an interactive map in a notebook (needs `pip install folium mapclassify`).

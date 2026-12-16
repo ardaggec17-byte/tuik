@@ -19,6 +19,14 @@ tuik.cite(df)  # TÜİK source and download date of a result, plus the package
 
 See also [`CITATION.cff`](https://github.com/ardaggec17-byte/tuik/blob/main/CITATION.cff).
 
-## Older functions
+## Names that changed in 1.0
 
-`tuik.datasets()` and `tuik.dataset()` are deprecated since 0.6.0: they show a `FutureWarning` and will be removed in a future version. Use `tuik.search()` to list datasets and `tuik.get(id)` to download them. Until then, `dataset(name)` still returns the portal's tables with TÜİK's original Turkish column headers.
+Code written for 0.9 or earlier may need these changes:
+
+| Where | Before | Now |
+|---|---|---|
+| `provinces` | `code`, `name`, `name_upper` | `province_code`, `province`, `province_upper` |
+| `international_migration_by_country` | `citizenship` | `country` |
+| `age_dependency` | `male_0_14`, `female_0_14`, `share_0_14` (and the other age groups) | `age_0_14_male`, `age_0_14_female`, `age_0_14_pct` |
+| `sdmx_table()`, `sdmx_info()`, `quality()`, `revisions()` | `dataflow=` | `table=` |
+| removed functions | `datasets()`, `dataset()` | `search()`, `get()` |

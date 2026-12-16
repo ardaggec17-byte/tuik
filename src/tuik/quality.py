@@ -141,7 +141,7 @@ def findings(df: pd.DataFrame, struct: Structure, lang: str = "tr") -> pd.DataFr
 
 @collects_stale
 def quality(
-    dataflow: str,
+    table: str,
     *,
     filters: Mapping[str, object] | None = None,
     lang: str = "tr",
@@ -162,9 +162,9 @@ def quality(
     A finding is something to look at, not always an error: TÜİK hides confidential
     values and ends old series on purpose. Where it leaves out many combinations (zeros in
     detailed counts), ``"gap"`` is one row for the table. The table is downloaded like
-    ``tuik.get(dataflow, ...)``, or taken from the cache.
+    ``tuik.get(table, ...)``, or taken from the cache.
     """
-    row = flow(dataflow)
+    row = flow(table)
     with warnings.catch_warnings():
         # the report lists these one by one
         warnings.filterwarnings("ignore", "TÜİK source data inconsistency", TuikDataWarning)

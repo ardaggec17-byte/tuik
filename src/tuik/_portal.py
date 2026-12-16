@@ -170,7 +170,7 @@ _MIG_HEADER = ["Yıl", "Yabancı Ülke Adı", "Toplam", "Erkek", "Kadın"]
 def international_migration_by_country(year: YearArg = None, refresh: bool = False) -> pd.DataFrame:
     """Immigration (``in``) and emigration (``out``) by country of citizenship.
 
-    ``citizenship`` is ``"Türkiye"`` for Turkish citizens. TÜİK's TOPLAM row is used
+    ``country`` is ``"Türkiye"`` for Turkish citizens. TÜİK's TOPLAM row is used
     to check the table and then dropped, so the rows of a year add up to the total.
     """
     frames: list[pd.DataFrame] = []
@@ -182,17 +182,17 @@ def international_migration_by_country(year: YearArg = None, refresh: bool = Fal
             retrieved.append(when)
             df = _tables.country_frame(raw["Yıl"], name)
             df["direction"] = pd.array([direction] * len(df), dtype="string")
-            df["citizenship"] = pd.array(
+            df["country"] = pd.array(
                 [title_tr(x.strip()) for x in raw["Yabancı Ülke Adı"]], dtype="string"
             )
             _sex_columns(df, raw, name)
-            if value == "" and set(df["citizenship"]) != {"Türkiye"}:
+            if value == "" and set(df["country"]) != {"Türkiye"}:
                 raise TuikResponseError(f"{name}: Türkiye table lists other countries")
             parts.append(df)
         both = pd.concat(parts, ignore_index=True)
-        _tables.check_unique_keys(both, ["year", "citizenship"], name)
+        _tables.check_unique_keys(both, ["year", "country"], name)
         _validate.check_male_female(both)
-        is_total = both["citizenship"] == "Toplam"
+        is_total = both["country"] == "Toplam"
         totals = both[is_total].set_index("year")[_SEX]
         sums = both[~is_total].groupby("year")[_SEX].sum()
         common = totals.index.intersection(sums.index)
@@ -204,7 +204,7 @@ def international_migration_by_country(year: YearArg = None, refresh: bool = Fal
         frames.append(both[~is_total])
     out = pd.concat(frames, ignore_index=True)
     out["_d"] = out["direction"].map({"in": 0, "out": 1})
-    out["_t"] = out["citizenship"] != "Türkiye"
+    out["_t"] = out["country"] != "Türkiye"
     out["_o"] = -out["total"]
     return _tables.finish(
         out,
@@ -213,7 +213,7 @@ def international_migration_by_country(year: YearArg = None, refresh: bool = Fal
         year,
         _MIG_PAGE,
         min(retrieved),
-        sort=["_d", "_t", "_o", "citizenship"],
+        sort=["_d", "_t", "_o", "country"],
         names=list(_MIG.values()),
     )
 

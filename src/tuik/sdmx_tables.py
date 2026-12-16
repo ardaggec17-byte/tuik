@@ -30,12 +30,12 @@ Years = tuple[int | None, int | None]
 
 
 def _key(
-    dataflow: str,
+    table: str,
     lang: str = "tr",
     chosen: dict[str, list[str]] | None = None,
     years: Years | None = None,
 ) -> str:
-    key = "sdmx-" + dataflow.lower().replace("_", "-") + ("-en" if lang == "en" else "")
+    key = "sdmx-" + table.lower().replace("_", "-") + ("-en" if lang == "en" else "")
     if chosen:
         digest = hashlib.sha1(json.dumps(chosen, sort_keys=True).encode()).hexdigest()
         key += "-f-" + digest[:12]
@@ -47,7 +47,7 @@ def _key(
 @data_function("monthly", "see tuik.search()")
 @collects_stale
 def sdmx_table(
-    dataflow: str,
+    table: str,
     *,
     filters: Mapping[str, object] | None = None,
     lang: str = "tr",
@@ -73,7 +73,7 @@ def sdmx_table(
     """
     if lang not in LANGS:
         raise ValueError(f'lang must be "tr" or "en", not {lang!r}')
-    row = flow(dataflow)
+    row = flow(table)
     flow_id = str(row["id"])
     version = str(row["version"])
     if row["no_data"]:
@@ -185,7 +185,7 @@ def _used(
 
 
 @collects_stale
-def sdmx_info(dataflow: str, *, lang: str = "tr", refresh: bool = False) -> pd.DataFrame:
+def sdmx_info(table: str, *, lang: str = "tr", refresh: bool = False) -> pd.DataFrame:
     """What one of TÜİK's SDMX tables holds, without downloading its data.
 
     Returns one row per code the table uses: ``column`` (the column name in
@@ -201,7 +201,7 @@ def sdmx_info(dataflow: str, *, lang: str = "tr", refresh: bool = False) -> pd.D
     """
     if lang not in LANGS:
         raise ValueError(f'lang must be "tr" or "en", not {lang!r}')
-    row = flow(dataflow)
+    row = flow(table)
     flow_id = str(row["id"])
     version = str(row["version"])
     if row["no_data"]:

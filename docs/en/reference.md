@@ -99,9 +99,3 @@ All ready datasets accept `start`, `end`, `save`, `csv_format` and `refresh`, ex
 ::: tuik.ProvinceNotFoundError
 
 ::: tuik.TuikDataWarning
-
-## Deprecated
-
-::: tuik.datasets
-
-::: tuik.dataset

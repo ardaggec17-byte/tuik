@@ -11,8 +11,6 @@ from tuik import _cache, names
 from tuik._text import title_tr
 from tuik.errors import TuikDataWarning, TuikResponseError
 
-pytestmark = pytest.mark.filterwarnings("ignore:tuik.dataset:FutureWarning")
-
 _DIR = Path(__file__).parent / "fixtures" / "names"
 _URLS = {
     "/Home/IlYilBebekIsimForTable": "baby",
@@ -252,16 +250,6 @@ def test_refresh_redownloads(fake_names: FakeNames) -> None:
 def test_sex_none_downloads_only_needed_units(fake_names: FakeNames) -> None:
     tuik.common_names(sex="female", year=2024)
     assert fake_names.tables == [("common", "", "2", "2024")]
-
-
-def test_datasets_and_dataset_point_to_functions() -> None:
-    df = tuik.datasets().set_index("name")
-    assert df.loc["YeniDoganIsimleri", "function"] == "baby_names"
-    assert df.loc["EnCokKullanilanIsimler", "function"] == "common_names"
-    assert df.loc["EnCokKullanilanSoyIsimler", "function"] == "common_surnames"
-    assert not df.loc["YeniDoganIsimleri", "supported"]
-    with pytest.raises(ValueError, match=r"available through tuik\.baby_names\(\)"):
-        tuik.dataset("YeniDoganIsimleri")
 
 
 @pytest.mark.parametrize(

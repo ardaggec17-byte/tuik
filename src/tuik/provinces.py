@@ -46,10 +46,13 @@ _HISTORICAL: dict[str, tuple[int | None, str]] = {
 def provinces() -> pd.DataFrame:
     """Return the 81 provinces with plate code, names and NUTS (İBBS) codes.
 
-    Columns: ``code`` (int plate code), ``name`` (display name), ``name_upper``
-    (TÜİK's uppercase spelling), ``nuts1``, ``nuts2``, ``nuts3``.
+    Columns: ``province_code`` (plate code), ``province``, ``province_upper``
+    (TÜİK's uppercase spelling), ``nuts1``, ``nuts2``, ``nuts3``. The first two are
+    named as in every other table, so it merges with them directly.
     """
-    table: pd.DataFrame = _TABLE.copy()
+    table: pd.DataFrame = _TABLE.rename(
+        columns={"code": "province_code", "name": "province", "name_upper": "province_upper"}
+    )
     return table
 
 

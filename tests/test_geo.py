@@ -42,7 +42,7 @@ def make_geo_payload(
     table = tuik.provinces()
     features = []
     for _, row in table.iterrows():
-        code = int(row["code"])
+        code = int(row["province_code"])
         if code == drop:
             continue
         x, y = 26 + (code % 20) * 0.5, 36 + (code // 20) * 0.5
@@ -111,7 +111,7 @@ def test_names_from_package_table(fake_geo: FakeGeoClient) -> None:
     assert gdf.loc[49, "province"] == "Muş"
     assert gdf.loc[34, "province"] == "İstanbul"
     assert gdf.loc[63, "province"] == "Şanlıurfa"
-    table = tuik.provinces().set_index("code")
+    table = tuik.provinces().set_index("province_code")
     assert gdf.loc[34, "nuts3"] == table.loc[34, "nuts3"]
     assert gdf.loc[34, "nuts1"] == table.loc[34, "nuts1"]
 
@@ -184,7 +184,7 @@ def test_nuts_mismatch_warns(fake_geo: FakeGeoClient) -> None:
     fake_geo.payload = make_geo_payload(nuts_override={6: "TR999"})
     with pytest.warns(TuikDataWarning, match="6"):
         gdf = tuik.province_shapes()
-    table = tuik.provinces().set_index("code")
+    table = tuik.provinces().set_index("province_code")
     assert gdf.set_index("province_code").loc[6, "nuts3"] == table.loc[6, "nuts3"]
 
 
@@ -260,7 +260,7 @@ def test_nuts2_mismatch_warns(fake_geo: FakeGeoClient) -> None:
     fake_geo.payload = make_geo_payload(nuts2_override={6: "TR99"})
     with pytest.warns(TuikDataWarning, match="nuts2"):
         gdf = tuik.province_shapes()
-    table = tuik.provinces().set_index("code")
+    table = tuik.provinces().set_index("province_code")
     assert gdf.set_index("province_code").loc[6, "nuts2"] == table.loc[6, "nuts2"]
 
 

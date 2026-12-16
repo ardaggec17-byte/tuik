@@ -67,7 +67,7 @@ tuik.get("population", province="all", start=2020)
 | `population` | `total`, `male`, `female` | — | 1927 – 2025, iller de |
 | `population_by_age` | beşli yaş grubuna göre `total`, `male`, `female` | `age_group` (`"0-4"` … `"85+"`), `age_min` | 1935 – 2025, yalnızca Türkiye |
 | `population_indicators` | `growth_rate`, `density`, `median_age`, `median_age_male`, `median_age_female` | — | 1935 – 2025, iller de (bazı sütunlar daha geç başlar) |
-| `age_dependency` | geniş yaş gruplarına göre sayılar (`age_0_14`, `age_15_64`, `age_65_plus`, cinsiyete göre de), payları ve toplam, çocuk ve yaşlı bağımlılık oranları | — | 1935 – 2025, iller de |
+| `age_dependency` | geniş yaş gruplarına göre sayılar (`age_0_14`, `age_15_64`, `age_65_plus`; cinsiyete göre olanların sonunda `_male` ve `_female` var), payları (`_pct`) ve toplam, çocuk ve yaşlı bağımlılık oranları | — | 1935 – 2025, iller de |
 | `marital_status` | `count` | `status` (`total`, `never_married`, `married`, `divorced`, `widowed`, `unknown`), `sex` (`total`, `male`, `female`) | 1935 – 2025, iller 2008'den |
 | `foreign_population` | `total`, `male`, `female` (Türkiye'de yaşayan yabancı uyruklular) | — | 2008 – 2025, iller de |
 | `citizenship` | `total` | `country_code`, `country` (uyruk) | 2012 – 2025, iller de |
@@ -120,7 +120,7 @@ tuik.get("migration", origin="Adana", start=2024)
 | `migration_reasons_by_education` | `count` | `education`, `reason` | 2018 – 2024, yalnızca Türkiye |
 | `migration_reasons_by_age` | `total`, `male`, `female` | `age_group`, `reason` | 2018 – 2024, yalnızca Türkiye |
 | `international_migration` | `inflow`, `outflow`, ikisi de cinsiyete göre | — | 2016 – 2024, iller de |
-| `international_migration_by_country` | `total`, `male`, `female` | `direction` (`in`, `out`), `citizenship` | 2016 – 2024, yalnızca Türkiye |
+| `international_migration_by_country` | `total`, `male`, `female` | `direction` (`in`, `out`), `country` (uyruk) | 2016 – 2024, yalnızca Türkiye |
 
 - `migration` filtreleri: `origin=` ve `destination=` (il adı, plaka kodu ya da liste). Tek bir `year=` ile `format="matrix"`, 81 × 81 bir çıkış-varış tablosu verir.
 - `reason` değerleri: `total`, `job_transfer`, `new_job`, `education`, `family`, `better_housing`, `family_dependent`, `return`, `health_care`, `home_purchase`, `retirement`, `other`, `unknown`.
@@ -180,7 +180,7 @@ tuik.province_shapes().merge(tuik.get("migration_summary", province="all", start
 
 | Kimlik | Ne verir |
 |---|---|
-| `provinces` | 81 il: `code` (plaka kodu), `name`, `name_upper` (TÜİK yazımı), `nuts1`, `nuts2`, `nuts3` |
+| `provinces` | 81 il: `province_code` (plaka kodu), `province`, `province_upper` (TÜİK yazımı), `nuts1`, `nuts2`, `nuts3` |
 | `province_shapes` | il sınırları, geopandas `GeoDataFrame` olarak: `province_code`, `province`, `nuts1`–`nuts3`, `geometry` (WGS 84). `pip install "tuik[geo]"` gerekir. |
 
 - `province_shapes()`, il düzeyindeki her tabloyla aynı `province_code` ve `province` sütunlarını taşır; harita tek bir `merge` uzaklıktadır. Ardından `.plot("net_migration_rate")` haritayı çizer (örneği: [`examples/net_migration_map.py`](https://github.com/ardaggec17-byte/tuik/blob/main/examples/net_migration_map.py)). `.explore()` notebook'ta etkileşimli harita verir (`pip install folium mapclassify` gerekir).

@@ -79,15 +79,15 @@ def test_foreign_born_bad_number_raises(fake_portal: FakePortalClient) -> None:
 def test_migration_by_country(fake_portal: FakePortalClient) -> None:
     df = _strict("international_migration_by_country")
     _first_level(df)
-    assert list(df.columns[4:]) == ["direction", "citizenship", "total", "male", "female"]
-    assert df.dtypes["direction"] == "string" and df.dtypes["citizenship"] == "string"
+    assert list(df.columns[4:]) == ["direction", "country", "total", "male", "female"]
+    assert df.dtypes["direction"] == "string" and df.dtypes["country"] == "string"
     y = df[df["year"] == 2024]
     assert list(y["direction"].unique()) == ["in", "out"]
     inn = y[y["direction"] == "in"]
-    assert len(inn) == 23 and "Toplam" not in set(inn["citizenship"])
+    assert len(inn) == 23 and "Toplam" not in set(inn["country"])
     first = inn.iloc[0]
-    assert (first["citizenship"], first["total"]) == ("Türkiye", 103732)
-    assert inn[inn["citizenship"] == "Azerbaycan"]["total"].iloc[0] == 20825
+    assert (first["country"], first["total"]) == ("Türkiye", 103732)
+    assert inn[inn["country"] == "Azerbaycan"]["total"].iloc[0] == 20825
     assert int(inn["total"].sum()) == 314588  # TÜİK's TOPLAM row for 2024
     assert [c[0] for c in fake_portal.calls] == [
         "UluslarArasiGelenGoc",

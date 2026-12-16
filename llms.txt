@@ -106,7 +106,7 @@ Population
 - `population`, `tuik.population(province=None, year=None)`: `total, male, female`. 1927-2025. Before 2007 only census years exist.
 - `population_by_age`, `tuik.population_by_age(year=None)`: Türkiye only, columns `year, age_group, age_min, total, male, female`. 1935-2025.
 - `population_indicators`, `tuik.population_indicators(province=None, year=None)`: `growth_rate, density, median_age, median_age_male, median_age_female`. 1935-2025; provinces have `median_age*` from 1985 and `growth_rate` from 2008.
-- `age_dependency`, `tuik.age_dependency(province=None, year=None)`: `total, male, female, age_0_14, age_15_64, age_65_plus` (also `male_*`, `female_*`), `unknown*`, `share_0_14, share_15_64, share_65_plus, total_dependency_ratio, child_dependency_ratio, old_age_dependency_ratio`. 1935-2025; no 1940 for provinces.
+- `age_dependency`, `tuik.age_dependency(province=None, year=None)`: `total, male, female, age_0_14, age_15_64, age_65_plus` (also ending in `_male`, `_female`), `unknown*`, `age_0_14_pct, age_15_64_pct, age_65_plus_pct, total_dependency_ratio, child_dependency_ratio, old_age_dependency_ratio`. 1935-2025; no 1940 for provinces.
 - `marital_status`, `tuik.marital_status(province=None, year=None)`: long: `status` (total, never_married, married, divorced, widowed, unknown), `sex` (total, male, female), `count`. Türkiye 1935-2025, provinces 2008-2025.
 - `foreign_population`, `tuik.foreign_population(province=None, year=None)`: `total, male, female`. 2008-2025.
 - `place_of_birth`: `birth_province_code` (empty for abroad and unknown), `birth_place, total, male, female`. 2014-2025.
@@ -136,7 +136,7 @@ Migration
 - `migration_reasons_by_education`: Türkiye only, long: `education, reason, count`. 2018-2024.
 - `migration_reasons_by_age`: Türkiye only, long: `age_group, reason, total, male, female`. 2018-2024.
 - `international_migration`, `tuik.international_migration(province=None, year=None)`: `inflow, inflow_male, inflow_female, outflow, outflow_male, outflow_female`. 2016-2024.
-- `international_migration_by_country`: Türkiye only, long: `direction` ("in"/"out"), `citizenship`, `total, male, female`. 2016-2024.
+- `international_migration_by_country`: Türkiye only, long: `direction` ("in"/"out"), `country` (of citizenship), `total, male, female`. 2016-2024.
 
 Names (the 30 most common per place, year and sex; ties share a rank)
 
@@ -155,7 +155,7 @@ Prices and labour (monthly, Türkiye only, from 2005-01, API key needed)
 
 Provinces and maps
 
-- `provinces`, `tuik.provinces()`: the 81 provinces: `code` (plate code), `name, name_upper, nuts1, nuts2, nuts3`.
+- `provinces`, `tuik.provinces()`: the 81 provinces: `province_code` (plate code), `province, province_upper, nuts1, nuts2, nuts3`.
 - `province_shapes`, `tuik.province_shapes()`: their boundaries as a GeoDataFrame (EPSG:4326): `province_code, province, nuts1, nuts2, nuts3, geometry`. Needs `pip install "tuik[geo]"`. Join on `["province_code", "province"]`.
 
 Historical provinces: there were 62 in 1927, 73 in 1990 and 81 since 2000. Old names are mapped to today's (İçel is Mersin); abolished ones have an empty `province_code`.
@@ -171,7 +171,7 @@ Historical provinces: there were 62 in 1927, 73 in 1990 and 81 since 2000. Old n
 - `tuik.TuikDataWarning`: TÜİK's own numbers do not add up; the data is returned unchanged.
 - `AttributeError: module 'tuik' has no attribute …` usually means an old version: `pip install -U tuik`.
 
-Deprecated, do not use in new code: `tuik.datasets()` and `tuik.dataset("<name>")`; use `tuik.search()` and `tuik.get()`.
+Removed in 1.0: the functions `datasets` and `dataset`; use `tuik.search()` and `tuik.get()`. Renamed in 1.0: the columns of `provinces` (were `code, name, name_upper`), `male_0_14`/`share_0_14` and the like in `age_dependency`, `citizenship` in `international_migration_by_country`, and the argument `dataflow` (now `table`).
 
 ## Docs
 

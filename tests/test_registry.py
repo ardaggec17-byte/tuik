@@ -7,9 +7,6 @@ import pytest
 
 import tuik
 from tuik import registry as reg
-from tuik.catalog import datasets
-
-pytestmark = pytest.mark.filterwarnings("ignore:tuik.dataset:FutureWarning")
 
 
 def _data_functions() -> dict[str, Any]:
@@ -59,11 +56,6 @@ def test_levels_and_frequency_values() -> None:
     assert set(table["frequency"]) <= {"annual", "monthly", ""}
     for levels in table["levels"]:
         assert set(levels.split(";")) <= {"country", "province"}
-
-
-def test_old_catalog_maps_to_ids() -> None:
-    old = datasets()["function"].dropna()
-    assert set(old) <= set(reg.registry()["id"])
 
 
 def test_get_dispatches(monkeypatch: pytest.MonkeyPatch) -> None:

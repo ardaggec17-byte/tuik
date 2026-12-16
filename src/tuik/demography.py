@@ -28,15 +28,13 @@ _AGE_DEPENDENCY = (
     "total",
     *(f"age_{g}" for g in _AGE_GROUPS),
     "male",
-    *(f"male_{g}" for g in _AGE_GROUPS),
+    *(f"age_{g}_male" for g in _AGE_GROUPS),
     "female",
-    *(f"female_{g}" for g in _AGE_GROUPS),
+    *(f"age_{g}_female" for g in _AGE_GROUPS),
     "unknown",
     "unknown_male",
     "unknown_female",
-    "share_0_14",
-    "share_15_64",
-    "share_65_plus",
+    *(f"age_{g}_pct" for g in _AGE_GROUPS),
     "total_dependency_ratio",
     "child_dependency_ratio",
     "old_age_dependency_ratio",
@@ -80,8 +78,8 @@ def age_dependency(
     def post(df: pd.DataFrame) -> pd.DataFrame:
         groups = {
             "total": ([f"age_{g}" for g in _AGE_GROUPS], "unknown"),
-            "male": ([f"male_{g}" for g in _AGE_GROUPS], "unknown_male"),
-            "female": ([f"female_{g}" for g in _AGE_GROUPS], "unknown_female"),
+            "male": ([f"age_{g}_male" for g in _AGE_GROUPS], "unknown_male"),
+            "female": ([f"age_{g}_female" for g in _AGE_GROUPS], "unknown_female"),
         }
         for total, (parts, unknown) in groups.items():
             _validate.check_parts_sum(df, [*parts, unknown], total, f"age_groups_total_{total}")

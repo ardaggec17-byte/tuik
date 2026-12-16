@@ -99,9 +99,3 @@ Hazır veri setlerinin hepsinde `start`, `end`, `save`, `csv_format` ve `refresh
 ::: tuik.ProvinceNotFoundError
 
 ::: tuik.TuikDataWarning
-
-## Kullanımdan kalkanlar
-
-::: tuik.datasets
-
-::: tuik.dataset

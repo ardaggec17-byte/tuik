@@ -19,7 +19,7 @@ _RECENT = timedelta(days=1)
 
 @collects_stale
 def revisions(
-    dataflow: str,
+    table: str,
     *,
     filters: Mapping[str, object] | None = None,
     lang: str = "tr",
@@ -40,7 +40,7 @@ def revisions(
     other ``filters`` or another ``lang`` has its own log; downloads limited with
     ``start``/``end`` are not compared. ``clear_cache()`` deletes the copies and logs.
     """
-    flow_id = str(flow(dataflow)["id"])
+    flow_id = str(flow(table)["id"])
     with warnings.catch_warnings():
         warnings.filterwarnings("ignore", "TÜİK changed", UserWarning)  # listed here
         df = get(flow_id, filters=filters, lang=lang, progress=progress, refresh=refresh)

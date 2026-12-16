@@ -1,10 +1,11 @@
 """Unofficial Python client for TÜİK (Turkish Statistical Institute) data."""
 
+from typing import TYPE_CHECKING
+
 from tuik import _cache
 from tuik._sdmx_catalog import update_catalog
 from tuik._version import __version__
 from tuik.bulk import download
-from tuik.catalog import dataset, datasets
 from tuik.cite import cite
 from tuik.demography import (
     age_dependency,
@@ -55,8 +56,6 @@ __all__ = [  # noqa: RUF022 - order is part of the documented public API
     "TuikResponseError",
     "ProvinceNotFoundError",
     "TuikDataWarning",
-    "datasets",
-    "dataset",
     "births",
     "deaths",
     "marriages",
@@ -86,3 +85,13 @@ __all__ = [  # noqa: RUF022 - order is part of the documented public API
     "revisions",
     "download",
 ]
+
+if not TYPE_CHECKING:  # a type checker would accept any name if it saw this
+
+    def __getattr__(name: str) -> object:
+        if name in ("datasets", "dataset"):
+            raise AttributeError(
+                f"tuik.{name}() was removed in 1.0: "
+                "find datasets with tuik.search() and download them with tuik.get(id)"
+            )
+        raise AttributeError(f"module 'tuik' has no attribute {name!r}")

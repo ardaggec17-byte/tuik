@@ -1,4 +1,4 @@
-"""Live contract tests for the v0.2 topic functions and ``datasets()``.
+"""Live contract tests for the v0.2 topic functions.
 
 Run with ``pytest -m live``. For each function the country table is fetched first, so
 the province-total consistency checks are exercised when the province table follows.
@@ -79,8 +79,3 @@ def test_topic_function_live(name: str) -> None:
     if len(older):
         assert (older.groupby("year")["province"].nunique() <= 81).all()
         assert older["province"].notna().all()
-
-
-def test_datasets_live() -> None:
-    df = tuik.datasets()
-    assert len(df) == 50

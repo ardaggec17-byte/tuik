@@ -1,3 +1,4 @@
+import pandas as pd
 import pytest
 
 import tuik
@@ -8,29 +9,29 @@ from tuik.provinces import canonical_from_tuik, resolve_province, resolve_provin
 def test_provinces_table():
     df = tuik.provinces()
     assert len(df) == 81 and list(df.columns) == [
-        "code",
-        "name",
-        "name_upper",
+        "province_code",
+        "province",
+        "province_upper",
         "nuts1",
         "nuts2",
         "nuts3",
     ]
-    assert df.code.tolist() == list(range(1, 82))
-    assert df.set_index("code").loc[6, "name"] == "Ankara"
+    assert df.province_code.tolist() == list(range(1, 82))
+    assert df.set_index("province_code").loc[6, "province"] == "Ankara"
 
 
 def test_provinces_returns_copy():
     df = tuik.provinces()
-    df.loc[0, "name"] = "X"
-    assert tuik.provinces().loc[0, "name"] != "X"
+    df.loc[0, "province"] = "X"
+    assert tuik.provinces().loc[0, "province"] != "X"
 
 
 def test_provinces_integrity():
     df = tuik.provinces()
-    assert df.code.is_unique and df.name.is_unique and df.name_upper.is_unique
+    assert df.province_code.is_unique and df.province.is_unique and df.province_upper.is_unique
     assert df.nuts3.is_unique
     assert all(r.nuts3.startswith(r.nuts2) and r.nuts2.startswith(r.nuts1) for r in df.itertuples())
-    by = df.set_index("name")
+    by = df.set_index("province")
     for name, nuts3 in [
         ("Ankara", "TR510"),
         ("İstanbul", "TR100"),
@@ -39,8 +40,19 @@ def test_provinces_integrity():
         ("Van", "TRB21"),
     ]:
         assert by.loc[name, "nuts3"] == nuts3
-    assert by.loc["Iğdır", "name_upper"] == "IĞDIR"
-    assert by.loc["Afyonkarahisar", "name_upper"] == "AFYONKARAHİSAR"
+    assert by.loc["Iğdır", "province_upper"] == "IĞDIR"
+    assert by.loc["Afyonkarahisar", "province_upper"] == "AFYONKARAHİSAR"
+
+
+def test_provinces_merges_with_every_province_table():
+    # with a column called "name", a merge with baby_names matched provinces to babies
+    df = tuik.provinces()
+    names = pd.DataFrame(
+        {"province_code": pd.array([6], "Int64"), "province": ["Ankara"], "name": ["Asel"]}
+    )
+    assert df.merge(names)[["province", "name", "nuts3"]].values.tolist() == [
+        ["Ankara", "Asel", "TR510"]
+    ]
 
 
 @pytest.mark.parametrize(

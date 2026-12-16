@@ -110,7 +110,7 @@ def province_shapes(refresh: bool = False) -> geopandas.GeoDataFrame:
     )
     features = sorted(_features(payload), key=lambda f: f[0])
 
-    table = provinces().set_index("code")
+    table = provinces().set_index("province_code")
     for field, column in (("bolgeKodu", "nuts2"), ("nutsKodu", "nuts3")):
         mismatched = [
             (code, f"file {props.get(field)} vs {table.loc[code, column]!s}")
@@ -123,7 +123,7 @@ def province_shapes(refresh: bool = False) -> geopandas.GeoDataFrame:
     frame = pd.DataFrame(
         {
             "province_code": pd.array(codes, dtype="Int64"),
-            "province": [table.loc[c, "name"] for c in codes],
+            "province": [table.loc[c, "province"] for c in codes],
             "nuts1": [table.loc[c, "nuts1"] for c in codes],
             "nuts2": [table.loc[c, "nuts2"] for c in codes],
             "nuts3": [table.loc[c, "nuts3"] for c in codes],

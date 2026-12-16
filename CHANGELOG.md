@@ -9,7 +9,20 @@ All notable changes to this project are documented here. The format follows
 - A [documentation site](https://ardaggec17-byte.github.io/tuik/) in Turkish and English: first steps, examples to copy, every dataset and function, and answers to common questions.
 
 ### Changed
+- **Breaking:** some names changed so that the same thing has the same name everywhere. They will stay as they are from 1.0 on.
+
+  | Where | Before | Now |
+  |---|---|---|
+  | `provinces` | `code`, `name`, `name_upper` | `province_code`, `province`, `province_upper` |
+  | `international_migration_by_country` | `citizenship` | `country` |
+  | `age_dependency` | `male_0_14`, `female_0_14`, `share_0_14` (and the other age groups) | `age_0_14_male`, `age_0_14_female`, `age_0_14_pct` |
+  | `sdmx_table()`, `sdmx_info()`, `quality()`, `revisions()` | `dataflow=` | `table=` |
+
+  `tuik.provinces()` now merges with every province table. Before, a merge with `baby_names` matched province names to baby names and returned no rows.
 - The README is much shorter; the details moved to the site.
+
+### Removed
+- **Breaking:** `tuik.datasets()` and `tuik.dataset()`, deprecated since 0.6.0. Use `tuik.search()` and `tuik.get()`; every table they downloaded is there.
 
 ## [0.9.0] - 2026-12-16
 
