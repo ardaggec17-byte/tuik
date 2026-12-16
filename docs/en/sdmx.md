@@ -82,6 +82,8 @@ Without `filters`, `tuik.get("DF_YABANCILARA_SATIS_V3", lang="en")` downloads th
 
 - A breakdown with a single value in the whole table is not a column; it is in `df.attrs["constant"]`. The unit of measure is often there.
 - When an empty value is marked confidential in `status`, TÜİK withheld the number to protect people or firms. It does not mean zero.
+- Totals are checked on download: a `TuikDataWarning` names any that differ from the sum of their parts in TÜİK's own figures. Index and rate tables are not checked.
+- `sdmx_info()` also returns a table with every category, its code and label, and whether it counts as a total.
 
 ## Filters
 
@@ -104,3 +106,5 @@ Columns are then called `gozlem_sikligi` instead of `frequency_of_observation`. 
 ## Download time and cache
 
 Tables come from TÜİK with your own key and are kept for 7 days. A few are very large and can take minutes; `tuik` says so first. Use `refresh=True` to download again.
+
+A few tables on TÜİK's list have no data yet; `search()` marks them.

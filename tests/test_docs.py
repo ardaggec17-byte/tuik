@@ -11,12 +11,15 @@ import pytest
 from tests import doc_code
 
 import tuik
+from tuik._sdmx import README_URL
 from tuik.registry import registry
 
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
 PAGES = sorted([*DOCS.glob("tr/*.md"), *DOCS.glob("en/*.md")])
 CONFIGS = {"tr": "mkdocs.yml", "en": "mkdocs.en.yml"}
+READMES = {"tr": "README.tr.md", "en": "README.md"}
+SITE = "https://ardaggec17-byte.github.io/tuik"
 
 
 def _id(path: Path) -> str:
@@ -72,6 +75,27 @@ def test_every_public_name_has_a_reference(lang: str) -> None:
 
 @pytest.mark.parametrize("lang", CONFIGS)
 def test_the_number_of_datasets_is_right(lang: str) -> None:
-    text = (DOCS / lang / "index.md").read_text(encoding="utf-8")
     count = int((registry()["frequency"] != "").sum())
-    assert re.search(rf"\*\*{count} (hazır|ready)", text)
+    for path in (DOCS / lang / "index.md", ROOT / READMES[lang]):
+        text = path.read_text(encoding="utf-8")
+        assert re.search(rf"\*\*{count} (hazır|ready)", text), path.name
+
+
+@pytest.mark.parametrize("lang", READMES)
+def test_readme_code_and_links_are_real(lang: str) -> None:
+    text = (ROOT / READMES[lang]).read_text(encoding="utf-8")
+    doc_code.check_calls(text)
+    doc_code.check_sdmx_ids(text)
+    links = re.findall(rf"\]\({SITE}/([^)]*)\)", text)
+    assert links
+    for link in links:
+        folder, _, page = link.strip("/").partition("/")
+        assert folder == lang, link
+        assert (DOCS / folder / f"{page or 'index'}.md").is_file(), link
+    # PyPI shows the README too, where a relative link leads nowhere
+    assert all(t.startswith("https://") for t in re.findall(r"\]\(([^)\s]+)\)", text))
+
+
+def test_error_messages_link_to_a_heading_of_the_readme() -> None:
+    assert README_URL.endswith("#api-key")
+    assert "\n## API key\n" in (ROOT / "README.md").read_text(encoding="utf-8")

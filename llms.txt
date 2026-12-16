@@ -175,6 +175,8 @@ Deprecated, do not use in new code: `tuik.datasets()` and `tuik.dataset("<name>"
 
 ## Docs
 
+- [Documentation (English)](https://ardaggec17-byte.github.io/tuik/en/)
+- [Documentation (Türkçe)](https://ardaggec17-byte.github.io/tuik/tr/)
 - [README (English)](https://github.com/ardaggec17-byte/tuik/blob/main/README.md)
 - [README (Türkçe)](https://github.com/ardaggec17-byte/tuik/blob/main/README.tr.md)
 - [Example notebook: internal migration 2008–2025](https://github.com/ardaggec17-byte/tuik/blob/main/examples/internal_migration.ipynb)

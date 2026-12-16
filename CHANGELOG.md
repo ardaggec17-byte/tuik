@@ -6,7 +6,10 @@ All notable changes to this project are documented here. The format follows
 ## [Unreleased]
 
 ### Added
-- A documentation site in Turkish and English: first steps, examples to copy, every dataset and function, and answers to common questions.
+- A [documentation site](https://ardaggec17-byte.github.io/tuik/) in Turkish and English: first steps, examples to copy, every dataset and function, and answers to common questions.
+
+### Changed
+- The README is much shorter; the details moved to the site.
 
 ## [0.9.0] - 2026-12-16
 

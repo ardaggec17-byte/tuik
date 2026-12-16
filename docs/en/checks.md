@@ -23,7 +23,7 @@ When it finds something, it returns one row per finding. The `check` column is t
 | `gap` | A series skips a period that others have |
 | `ends_early` | A series stops before the table does |
 
-A finding is not always an error. TÜİK leaves confidential values empty and ends old series on purpose.
+A finding is not always an error. TÜİK leaves confidential values empty and ends old series on purpose. The counts are in `report.attrs["summary"]`.
 
 ## What did TÜİK change later
 

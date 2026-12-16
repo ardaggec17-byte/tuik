@@ -81,6 +81,8 @@ Filtre yazmadan `tuik.get("DF_YABANCILARA_SATIS_V3")` derseniz tablonun tamamı 
 
 - Bütün tabloda tek değeri olan kırılımlar sütun olmaz; `df.attrs["constant"]` içindedir. Ölçü birimi de çoğu zaman oradadır.
 - Boş bir değerin `status` sütununda "Gizli veri" yazıyorsa, TÜİK o sayıyı kişi ya da firmaları korumak için yayımlamamıştır. Sıfır demek değildir.
+- Toplamlar indirirken kontrol edilir: TÜİK'in kendi rakamlarında parçalarının toplamından farklı bir toplam varsa `TuikDataWarning` onu bildirir. Endeks ve oran tabloları kontrol edilmez.
+- `sdmx_info()` ayrıca her kategoriyi kodu ve etiketiyle listeleyen bir tablo döndürür; hangilerinin toplam sayıldığı da yazar.
 
 ## Filtreler
 
@@ -101,3 +103,5 @@ Etiketler ve sütun adları İngilizce gelir (`gozlem_sikligi` yerine `frequency
 ## İndirme süresi ve önbellek
 
 Tablolar TÜİK'ten sizin anahtarınızla iner ve 7 gün saklanır. Birkaç tablo çok büyüktür ve dakikalar sürebilir; `tuik` bunu baştan söyler. Yeniden indirmek için `refresh=True` kullanın.
+
+TÜİK'in listesindeki birkaç tabloda henüz veri yok; `search()` bunları işaretler.

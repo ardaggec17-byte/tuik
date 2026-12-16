@@ -23,7 +23,7 @@ Bir şey bulursa her bulgu için bir satır döndürür. `check` sütunu bulgunu
 | `gap` | Bir seri, diğerlerinde olan bir dönemi atlamış |
 | `ends_early` | Bir seri tablodan önce bitmiş |
 
-Bulgu her zaman hata demek değildir. TÜİK gizli değerleri bilerek boş bırakır, eski serileri de bilerek sonlandırır.
+Bulgu her zaman hata demek değildir. TÜİK gizli değerleri bilerek boş bırakır, eski serileri de bilerek sonlandırır. Sayıların özeti `rapor.attrs["summary"]` içindedir.
 
 ## TÜİK neyi sonradan değiştirdi
 

@@ -16,6 +16,7 @@ TÜİK'in SDMX servisi istekler arasında beklenmezse cevap vermeyi kesebiliyor.
 
 - Yalnızca gereken kısmı indirin: `filters=`, `start=` ve `end=`.
 - Aynı tabloyu yeniden istediğinizde 7 gün boyunca bilgisayarınızdaki kopya kullanılır ve beklemezsiniz.
+- Uzun indirmelerde ilerleme çubuğu görünür. `DF_` tablolarında `progress=False` gizler; `TUIK_PROGRESS=0` ortam değişkeni hepsinde kapatır.
 
 ## Sayılar TÜİK'in sitesindekiyle aynı mı
 

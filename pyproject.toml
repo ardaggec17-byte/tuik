@@ -43,6 +43,7 @@ parquet = ["pyarrow>=14"]
 
 [project.urls]
 Homepage = "https://github.com/ardaggec17-byte/tuik"
+Documentation = "https://ardaggec17-byte.github.io/tuik/"
 Source = "https://github.com/ardaggec17-byte/tuik"
 Issues = "https://github.com/ardaggec17-byte/tuik/issues"
 

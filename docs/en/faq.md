@@ -16,6 +16,7 @@ TÜİK's SDMX service can stop answering when requests follow each other too qui
 
 - Download only what you need with `filters=`, `start=` and `end=`.
 - Asking for the same table again within 7 days uses the copy on your computer, with no waiting.
+- Long downloads show a progress bar. `progress=False` hides it for a `DF_` table; the environment variable `TUIK_PROGRESS=0` turns it off everywhere.
 
 ## Are the numbers the same as on TÜİK's site
 

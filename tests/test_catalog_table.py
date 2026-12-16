@@ -12,11 +12,9 @@ catalog_table = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(catalog_table)
 
 
-@pytest.mark.parametrize(
-    ("lang", "file"),
-    [(lang, file) for lang, t in catalog_table._TEXT.items() for file in t["files"]],
-)
-def test_readme_catalog_matches_registry(lang: str, file: str) -> None:
+@pytest.mark.parametrize("lang", ["en", "tr"])
+def test_catalog_table_matches_registry(lang: str) -> None:
+    file = catalog_table._TEXT[lang]["file"]
     text = (ROOT / file).read_text(encoding="utf-8")
     assert catalog_table.section(text) == catalog_table.render(lang), (
         f"{file} catalog is out of date: run python scripts/catalog_table.py"
