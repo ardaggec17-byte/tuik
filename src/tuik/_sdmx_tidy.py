@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import re
 from collections import Counter
 
@@ -18,6 +19,10 @@ _RESERVED = {"period", "date", "is_total", "value", "status"}
 _NON_ALNUM = re.compile(r"[^a-z0-9]+")
 _QUARTER_MONTH = {"Q1": 1, "Q2": 4, "Q3": 7, "Q4": 10, "S1": 1, "S2": 7}
 _MAX_LISTED = 5
+# TÜİK's names for the attribute that says whether a value is confidential ("C").
+_CONFIDENTIALITY = ("CONF_STATUS", "CONF", "GIZLILIK", "GIZLILIK_DURUMU")
+# Statuses that do not say why a value is empty: none, "normal", "provisional".
+_NO_REASON = {"", "A", "P"}
 _MAX_DECIMALS = 6
 
 
@@ -69,12 +74,22 @@ def _totals(dim: Dimension, codes: pd.Series) -> pd.Series:
     return codes.isin(total_codes(dim, set(codes.unique())))
 
 
+def _status_labels(struct: Structure, attribute: str, lang: str) -> dict[str, str]:
+    labels = dict(struct.attributes.get(attribute, {}))
+    if lang == "en":
+        labels.update({k: v for k, v in struct.attributes_en.get(attribute, {}).items() if v})
+    return labels
+
+
 def tidy(
     series: list[tuple[dict[str, str], list[Obs]]], struct: Structure, lang: str = "tr"
 ) -> pd.DataFrame:
     """One row per observation: period, date, a label and code column per dimension
     that varies, ``is_total``, ``value`` and ``status``. ``lang="en"`` uses TÜİK's
     English names and labels where it has them, Turkish where not.
+
+    A confidential value is published empty, often marked "normal" or not at all; its
+    ``status`` is TÜİK's label for confidential.
 
     Dimensions with one code in the whole table are left out and recorded in
     ``df.attrs["constant"]`` as ``{column: label}``.
@@ -87,7 +102,9 @@ def tidy(
     codes: dict[str, list[str]] = {d.id: [] for d in dims}
     periods: list[str] = []
     values: list[float] = []
-    status_codes: list[str] = []
+    statuses: list[str] = []
+    status_labels = _status_labels(struct, "OBS_STATUS", lang)
+    confidential = {a: _status_labels(struct, a, lang).get("C", "C") for a in _CONFIDENTIALITY}
     for key, obs in series:
         n = len(obs)
         for d in dims:
@@ -95,7 +112,13 @@ def tidy(
         for period, value, attrs in obs:
             periods.append(period)
             values.append(value)
-            status_codes.append(attrs.get("OBS_STATUS", ""))
+            code = attrs.get("OBS_STATUS", "")
+            status = status_labels.get(code, code)
+            if math.isnan(value) and code in _NO_REASON:
+                status = next(
+                    (confidential[a] for a in _CONFIDENTIALITY if attrs.get(a) == "C"), status
+                )
+            statuses.append(status)
 
     period_s = pd.Series(periods, dtype=object)
     dates = {p: _period_date(p) for p in set(periods)}
@@ -115,14 +138,9 @@ def tidy(
         out[name] = labels.astype(object)
         out[f"{name}_code"] = code_s
         is_total |= _totals(dim, code_s).to_numpy()
-    status_labels = dict(struct.attributes.get("OBS_STATUS", {}))
-    if lang == "en":
-        status_labels.update(
-            {k: v for k, v in struct.attributes_en.get("OBS_STATUS", {}).items() if v}
-        )
     out["is_total"] = pd.Series(is_total, dtype=bool)
     out["value"] = pd.Series(values, dtype="float64")
-    out["status"] = pd.Series([status_labels.get(c, c) for c in status_codes], dtype=object)
+    out["status"] = pd.Series(statuses, dtype=object)
     df = pd.DataFrame(out)
     sort_by = [c for c in df.columns if c.endswith("_code")] + ["date", "period"]
     df = df.sort_values(sort_by, kind="stable", na_position="last").reset_index(drop=True)

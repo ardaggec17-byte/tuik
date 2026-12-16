@@ -13,6 +13,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 - `DF_` tables are asked for in TÜİK's smaller structure-specific format: a 40 MB table is now a 12 MB download and took 23 seconds instead of about 73. The data is the same.
+- `status` of a confidential value is now TÜİK's label for it ("Gizli veri"). These empty cells had no status or were marked as normal values, in 35 tables with detailed business or product data.
 - The bundled list of SDMX tables is TÜİK's list of 16 December 2026: 587 tables instead of 539.
 
 ## [0.8.1] - 2026-12-16

@@ -6,6 +6,7 @@ import math
 from pathlib import Path
 
 import pandas as pd
+import pytest
 
 from tuik._sdmx import Obs, parse_any
 from tuik._sdmx_struct import Dimension, Structure, parse_structure
@@ -236,3 +237,37 @@ def test_name_ending_in_code_is_not_a_code_column() -> None:
     tr = tidy(series, struct)
     assert [c for c in en.columns if c.startswith("activity")] == ["activity", "activity_code"]
     assert en["value"].equals(tr["value"])  # same row order in both languages
+
+
+@pytest.mark.parametrize("attribute", ["CONF_STATUS", "CONF", "GIZLILIK", "GIZLILIK_DURUMU"])
+def test_confidential_empty_values_say_so(attribute: str) -> None:
+    nan = math.nan
+    struct = Structure(
+        [Dimension("FREQ", "Sıklık", {"A": "Yıllık"})],
+        {
+            "OBS_STATUS": {"A": "Normal değer", "P": "Geçici", "_Z": "Uygulanabilir değil"},
+            attribute: {"C": "Gizli veri", "F": "Yayıma serbest"},
+        },
+        "X",
+        {attribute: {"C": "Confidential"}},
+    )
+    obs: list[Obs] = [
+        ("2017", nan, {attribute: "C"}),
+        ("2018", nan, {attribute: "C", "OBS_STATUS": "A"}),
+        ("2019", nan, {attribute: "C", "OBS_STATUS": "P"}),
+        ("2020", nan, {attribute: "C", "OBS_STATUS": "_Z"}),  # TÜİK's own reason stays
+        ("2021", nan, {attribute: "F", "OBS_STATUS": "A"}),
+        ("2022", 5.0, {attribute: "C", "OBS_STATUS": "A"}),  # published after all
+        ("2023", 6.0, {attribute: "F"}),
+    ]
+    series: list[tuple[dict[str, str], list[Obs]]] = [({"FREQ": "A"}, obs)]
+    assert list(tidy(series, struct)["status"]) == [
+        "Gizli veri",
+        "Gizli veri",
+        "Gizli veri",
+        "Uygulanabilir değil",
+        "Normal değer",
+        "Normal değer",
+        "",
+    ]
+    assert tidy(series, struct, "en")["status"][0] == "Confidential"
