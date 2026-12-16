@@ -3,7 +3,9 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [1.0.0] - 2026-12-16
+
+The names are now stable: code written for 1.0 keeps working in every 1.x version.
 
 ### Added
 - A [documentation site](https://ardaggec17-byte.github.io/tuik/) in Turkish and English: first steps, examples to copy, every dataset and function, and answers to common questions.
