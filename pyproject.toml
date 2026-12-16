@@ -33,7 +33,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest", "responses", "ruff", "mypy", "pandas-stubs", "types-requests", "types-tqdm", "openpyxl>=3.1", "pyreadstat>=1.2", "pyarrow>=14"]
+dev = ["pytest", "pytest-cov", "responses", "ruff", "mypy", "pandas-stubs", "types-requests", "types-tqdm", "openpyxl>=3.1", "pyreadstat>=1.2", "pyarrow>=14"]
 docs = ["zensical==0.1.6", "mkdocstrings-python>=2.0"]
 examples = ["matplotlib"]
 geo = ["geopandas>=0.14", "matplotlib"]
@@ -74,3 +74,12 @@ strict = true
 [[tool.mypy.overrides]]
 module = ["geopandas", "geopandas.*", "shapely", "shapely.*"]
 ignore_missing_imports = true
+
+[tool.coverage.run]
+source = ["tuik"]
+
+[tool.coverage.report]
+fail_under = 95
+show_missing = true
+skip_covered = true
+exclude_also = ["if TYPE_CHECKING:"]

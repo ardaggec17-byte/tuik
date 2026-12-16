@@ -22,6 +22,7 @@ nav:
   - Referans:
       - Fonksiyonlar: reference.md
       - Veri notları ve atıf: notes.md
+      - Neler değişmeyecek: stability.md
       - Sürüm notları: changelog.md
 theme:
   name: material

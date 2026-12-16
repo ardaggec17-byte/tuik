@@ -12,10 +12,18 @@ pip install -e ".[dev]"
 
 ```bash
 pytest                 # offline tests (fixtures, no network)
+pytest --cov           # the same, with test coverage; CI wants at least 95%
 pytest -m live         # hits the real TÜİK servers; run sparingly
 ruff check . && ruff format --check .
 mypy
 ```
+
+## Names are a promise
+
+Since 1.0, published names stay: see [What will not change](https://ardaggec17-byte.github.io/tuik/en/stability/).
+`tests/api_contract.json` lists them and `tests/test_contract.py` compares. If you add a
+function, an argument or a dataset, add it to the file. Do not rename or remove a line
+before a new major version; deprecate it with a `FutureWarning` instead.
 
 ## Reporting a TÜİK format change
 

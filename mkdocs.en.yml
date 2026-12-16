@@ -22,6 +22,7 @@ nav:
   - Reference:
       - Functions: reference.md
       - Data notes and citing: notes.md
+      - What will not change: stability.md
       - Changelog: changelog.md
 theme:
   name: material

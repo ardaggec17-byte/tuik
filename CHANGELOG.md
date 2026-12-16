@@ -7,6 +7,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 - A [documentation site](https://ardaggec17-byte.github.io/tuik/) in Turkish and English: first steps, examples to copy, every dataset and function, and answers to common questions.
+- [What will not change](https://ardaggec17-byte.github.io/tuik/en/stability/): the names that stay from 1.0 on, and how anything is removed (a warning for at least 6 months, then a new major version).
 
 ### Changed
 - **Breaking:** some names changed so that the same thing has the same name everywhere. They will stay as they are from 1.0 on.

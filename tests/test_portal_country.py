@@ -124,7 +124,21 @@ def test_reasons_by_education(fake_portal: FakePortalClient) -> None:
         "higher_education",
         "unknown",
     ]
-    assert list(y["reason"].iloc[:3]) == ["total", "job_transfer", "new_job"]
+    assert list(y["reason"].iloc[:13]) == [
+        "total",
+        "job_transfer",
+        "new_job",
+        "education",
+        "family",
+        "better_housing",
+        "family_dependent",
+        "return",
+        "health_care",
+        "home_purchase",
+        "retirement",
+        "other",
+        "unknown",
+    ]
     row = y[(y["education"] == "primary_school") & (y["reason"] == "better_housing")]
     assert row["count"].iloc[0] == 84703
 

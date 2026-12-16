@@ -26,4 +26,9 @@ jobs:
       - name: Mypy
         run: mypy
       - name: Pytest
-        run: pytest
+        run: pytest --cov
+      - name: Coverage summary
+        if: always() && matrix.os == 'ubuntu-latest' && matrix.python-version == '3.13'
+        run: |
+          echo "## Test coverage" >> "$GITHUB_STEP_SUMMARY"
+          coverage report --format=markdown >> "$GITHUB_STEP_SUMMARY"
