@@ -29,7 +29,7 @@ _PREFIX = "Could not reach TÜİK; using cached data from "
 class stale_collector:
     """Collect stale-cache fallbacks and emit one warning when the outermost block exits.
 
-    Nested use joins the enclosing collector. Outside a collector, :func:`get_raw`
+    Nested use joins the enclosing collector. Outside a collector, ``get_raw()``
     warns immediately, once per source.
     """
 
@@ -51,7 +51,7 @@ class stale_collector:
 
 
 def collects_stale(func: Callable[_P, _R]) -> Callable[_P, _R]:
-    """Decorator: run a public function inside :func:`stale_collector`."""
+    """Decorator: run a public function inside ``stale_collector()``."""
 
     @functools.wraps(func)
     def wrapper(*args: _P.args, **kwargs: _P.kwargs) -> _R:
@@ -119,7 +119,7 @@ def get_parsed(
     parse: Callable[[str], _T],
     refresh: bool = False,
 ) -> tuple[_T, datetime]:
-    """Like :func:`get_raw`, but return ``parse(payload)``.
+    """Like ``get_raw()``, but return ``parse(payload)``.
 
     A fresh download is parsed before it is cached (so an unparsable response is
     never cached) and that result is reused; a cached payload is parsed once here.

@@ -52,7 +52,7 @@ def download(
 ) -> pd.DataFrame:
     """Download several tables and save each to its own file in ``folder``.
 
-    ``tables`` are ids shown by :func:`tuik.search`: SDMX tables (``"DF_…"``) or catalog
+    ``tables`` are ids shown by ``tuik.search()``: SDMX tables (``"DF_…"``) or catalog
     datasets. Files are named ``<id>.<format>``; ``format`` is csv, xlsx, dta, sav or
     parquet, ``csv_format`` is ``"excel"`` or ``"international"``, and ``lang="en"``
     gives SDMX tables in English.

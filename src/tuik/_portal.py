@@ -238,7 +238,7 @@ _EDU_LABELS = {
 def migration_reasons_by_education(year: YearArg = None, refresh: bool = False) -> pd.DataFrame:
     """Internal migrants by educational attainment and reason (Türkiye only), long format.
 
-    ``reason`` uses the codes of :func:`tuik.migration_reasons`; ``total`` appears both
+    ``reason`` uses the codes of ``tuik.migration_reasons()``; ``total`` appears both
     as an ``education`` and as a ``reason``.
     """
     header = ["Yıl", "Egitim Durumu", *_REASON_CODES]
@@ -314,7 +314,7 @@ def migration_reasons_by_age(year: YearArg = None, refresh: bool = False) -> pd.
     """Internal migrants by age group, reason and sex (Türkiye only).
 
     ``age_group`` is ``total``, ``0-4`` … ``60-64`` or ``65+``; ``reason`` uses the codes of
-    :func:`tuik.migration_reasons`. TÜİK leaves out some empty age × reason cells.
+    ``tuik.migration_reasons()``. TÜİK leaves out some empty age × reason cells.
     """
     header = ["Yıl", "Yaş Grubu", "Göç Nedeni", "Toplam", "Erkek", "Kadın"]
     raw, when = _tables.html_table(_AGE_REASONS, _REASONS_PAGE, "", header, refresh)

@@ -3,6 +3,11 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+- A documentation site in Turkish and English: first steps, examples to copy, every dataset and function, and answers to common questions.
+
 ## [0.9.0] - 2026-12-16
 
 ### Added

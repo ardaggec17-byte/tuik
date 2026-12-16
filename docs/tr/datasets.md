@@ -1,0 +1,188 @@
+# Veri setleri
+
+Aşağıdaki her veri seti `tuik.get("<kimlik>")` ile çalışır. Tablo, paketin kataloğundan üretilir.
+
+<!-- catalog:start -->
+| id | Veri | Sıklık | Düzey | Yıllar |
+|---|---|---|---|---|
+| `population` | Cinsiyete göre nüfus | yıllık | Türkiye, il | 1927 – 2025 |
+| `population_by_age` | Yaş grubuna göre nüfus | yıllık | Türkiye | 1935 – 2025 |
+| `population_indicators` | Nüfus artış hızı, yoğunluk ve ortanca yaş | yıllık | Türkiye, il | 1935 – 2025 |
+| `age_dependency` | Yaş bağımlılık oranı | yıllık | Türkiye, il | 1935 – 2025 |
+| `marital_status` | Medeni durum | yıllık | Türkiye, il | 1935 – 2025 |
+| `households` | Hanehalkı sayısı ve büyüklüğü | yıllık | Türkiye, il | 2008 – 2025 |
+| `foreign_population` | Yabancı nüfus | yıllık | Türkiye, il | 2008 – 2025 |
+| `births` | Doğum ve doğurganlık | yıllık | Türkiye, il | 2009 – 2025 |
+| `deaths` | Ölüm ve bebek ölümleri | yıllık | Türkiye, il | 2009 – 2025 |
+| `marriages` | Evlenme | yıllık | Türkiye, il | 2010 – 2025 |
+| `divorces` | Boşanma | yıllık | Türkiye, il | 2001 – 2025 |
+| `migration` | İller arası göç (nereden nereye) | yıllık | il | 2008 – 2025 |
+| `migration_summary` | İl bazında göç özeti (giden, gelen, net göç) | yıllık | Türkiye, il | 2008 – 2025 |
+| `migration_reasons` | Göç etme nedenleri | yıllık | Türkiye, il | 2018 – 2025 |
+| `international_migration` | İl düzeyinde uluslararası göç | yıllık | Türkiye, il | 2016 – 2024 |
+| `baby_names` | En çok verilen bebek isimleri | yıllık | Türkiye, il | 2018 – 2025 |
+| `common_names` | En çok kullanılan isimler | yıllık | Türkiye, il | 2018 – 2025 |
+| `common_surnames` | En çok kullanılan soyisimler | yıllık | Türkiye, il | 2018 – 2025 |
+| `inflation` | Aylık enflasyon (TÜFE) | aylık | Türkiye | 2005-01 – 2026-11 |
+| `unemployment` | Aylık işsizlik ve istihdam | aylık | Türkiye | 2005-01 – 2026-10 |
+| `education` | Eğitim durumu (6 ve üstü yaş) | yıllık | Türkiye, il | 2008 – 2025 |
+| `place_of_birth` | Doğum yerine göre nüfus | yıllık | Türkiye, il | 2014 – 2025 |
+| `citizenship` | Uyruğa göre yabancı nüfus | yıllık | Türkiye, il | 2012 – 2025 |
+| `foreign_born_population` | Yurt dışında doğan nüfus | yıllık | Türkiye | 2014 – 2025 |
+| `international_migration_by_country` | Vatandaşlık ülkesine göre uluslararası göç | yıllık | Türkiye | 2016 – 2024 |
+| `migration_reasons_by_education` | Eğitim durumuna göre göç etme nedenleri | yıllık | Türkiye | 2018 – 2024 |
+| `migration_reasons_by_age` | Yaş grubuna göre göç etme nedenleri | yıllık | Türkiye | 2018 – 2024 |
+| `household_size` | Hanehalkı büyüklüğüne göre hanehalkı sayısı | yıllık | Türkiye, il | 2012 – 2025 |
+| `dwellings` | Konut özellikleri (mülkiyet, oda, ısınma, yakıt) | yıllık | Türkiye, il | 2021 |
+| `dwelling_facilities` | Konuttaki kolaylıklar (su, tuvalet, banyo) | yıllık | Türkiye, il | 2021 |
+| `buildings` | Bina özellikleri (inşa yılı, kat sayısı) | yıllık | Türkiye, il | 2021 |
+<!-- catalog:end -->
+
+## Bütün veri setlerinde ortak argümanlar
+
+`tuik.get("<kimlik>", ...)` ile de, fonksiyonu doğrudan çağırarak da (`tuik.population(...)`) her veri seti aynı birkaç argümanı alır.
+
+| Argüman | Ne yapar | Örnek |
+|---|---|---|
+| `start`, `end` | İki tarih arasındaki satırları tutar, iki uç da dahil. Yıllık veride bir yıl (`2015` ya da `"2015"`); aylık veride ayrıca bir ay (`"2024-07"`) ya da bir tarih (`df["date"].max()`, `datetime.date.today()`). | `start=2015, end=2024` |
+| `province` | İl düzeyi olan veri setlerinde. Verilmezse Türkiye gelir; `"all"` bütün illeri verir; il adı, plaka kodu ya da bir liste bazılarını seçer. Türkçe karakter ve büyük-küçük harf fark etmez. | `province="all"`, `province=["Adana", 34]` |
+| `save` | Tabloyu ayrıca bir dosyaya yazar; uzantı türü belirler: `.csv`, `.xlsx`, `.dta` (Stata), `.sav` (SPSS), `.parquet`. Tablo yine döndürülür. | `save="veri.xlsx"` |
+| `csv_format` | `.csv` için: `"excel"` (varsayılan; `;` ayraç ve virgüllü ondalık, Türkçe Excel'de doğru açılır) ya da `"international"` (`,` ayraç ve noktalı ondalık). | `csv_format="international"` |
+| `refresh` | Önbellekteki kopya yerine yeniden indirir. | `refresh=True` |
+
+Argümanlar indirme başlamadan kontrol edilir: yanlış yazılmış bir il, yıllık veride bir ay ya da `.xlsx` için eksik bir ek paket hemen hata verir. Bazı veri setlerinin kendi filtreleri de vardır; isimlerde `sex=`, göçte `origin=`/`destination=` gibi. Bunlar aşağıda her konunun altında anlatılır.
+
+Her konu, veri setlerini döndürdükleri sütunlarla birlikte listeler. Her tablo `year` ile başlar; il düzeyi olan tablolarda ayrıca `level` (`"country"` ya da `"province"`), `province_code` (plaka kodu) ve `province` vardır. Sayılar tam sayı, oranlar ondalıklıdır; TÜİK'in yayımladığı gibidir (hiç yuvarlanmaz).
+
+## Nüfus
+
+![Türkiye nüfus piramidi, son yıl ve 2007](https://raw.githubusercontent.com/ardaggec17-byte/tuik/main/examples/population_pyramid.png)
+
+```python
+tuik.get("population", province="all", start=2020)
+```
+
+| Kimlik | Ne verir | Kırılım sütunları | Yıllar |
+|---|---|---|---|
+| `population` | `total`, `male`, `female` | — | 1927 – 2025, iller de |
+| `population_by_age` | beşli yaş grubuna göre `total`, `male`, `female` | `age_group` (`"0-4"` … `"85+"`), `age_min` | 1935 – 2025, yalnızca Türkiye |
+| `population_indicators` | `growth_rate`, `density`, `median_age`, `median_age_male`, `median_age_female` | — | 1935 – 2025, iller de (bazı sütunlar daha geç başlar) |
+| `age_dependency` | geniş yaş gruplarına göre sayılar (`age_0_14`, `age_15_64`, `age_65_plus`, cinsiyete göre de), payları ve toplam, çocuk ve yaşlı bağımlılık oranları | — | 1935 – 2025, iller de |
+| `marital_status` | `count` | `status` (`total`, `never_married`, `married`, `divorced`, `widowed`, `unknown`), `sex` (`total`, `male`, `female`) | 1935 – 2025, iller 2008'den |
+| `foreign_population` | `total`, `male`, `female` (Türkiye'de yaşayan yabancı uyruklular) | — | 2008 – 2025, iller de |
+| `citizenship` | `total` | `country_code`, `country` (uyruk) | 2012 – 2025, iller de |
+| `place_of_birth` | `total`, `male`, `female` | `birth_province_code`, `birth_place` (bir il, `"Yurt dışı"` ya da `"Bilinmeyen"`) | 2014 – 2025, iller de |
+| `foreign_born_population` | `total`, `male`, `female` | `country_of_birth` | 2014 – 2025, yalnızca Türkiye |
+
+Kırılım sütunu olan tablolar uzundur: her kategori için bir satır, TÜİK yayımlıyorsa bir de `total` satırı. pandas ile süzün, örneğin `df[df["sex"] == "female"]`.
+
+## Hanehalkı
+
+```python
+tuik.get("households", province="all", start=2024)
+```
+
+| Kimlik | Ne verir | Kırılım sütunları | Yıllar |
+|---|---|---|---|
+| `households` | `households`, `mean_household_size` ve tipine göre hane sayısı: `one_person`, `single_nuclear_family`, `nuclear_family_plus_others`, `multi_person_no_nuclear` | — | 2008 – 2025, iller de (`households` 2012'den, tipler 2014'ten) |
+| `household_size` | 1, 2, … 9 ve 10+ kişilik hane sayısı: `size_1` … `size_9`, `size_10_plus` | — | 2012 – 2025, iller de |
+
+## Doğum, ölüm, evlenme, boşanma
+
+![Türkiye'de yıllara göre doğum ve ölüm sayıları](https://raw.githubusercontent.com/ardaggec17-byte/tuik/main/examples/births_deaths.png)
+
+```python
+tuik.get("deaths", province=["Ankara", "İzmir"], start=2023)
+```
+
+| Kimlik | Ne verir | Yıllar |
+|---|---|---|
+| `births` | `births`, `crude_birth_rate` (binde), `total_fertility_rate` (kadın başına çocuk) | 2009 – 2025, iller de |
+| `deaths` | `deaths`, `crude_death_rate`, `infant_deaths`, `infant_mortality_rate`, `under5_deaths`, `under5_mortality_rate` (oranlar binde) | 2009 – 2025, iller de |
+| `marriages` | `marriages`, `crude_marriage_rate`, `mean_age_first_marriage_male`, `mean_age_first_marriage_female` | 2010 – 2025, iller de |
+| `divorces` | `divorces`, `crude_divorce_rate` | 2001 – 2025, iller de |
+
+Bu dördünde kırılım sütunu yoktur: her yıl ve yer için bir satır. Grafikler `examples/population_pyramid.py` ve `examples/births_deaths.py` ile çizilir.
+
+## Göç
+
+![Net göç veren ilk 10 il](https://raw.githubusercontent.com/ardaggec17-byte/tuik/main/examples/net_migration.png)
+
+```python
+tuik.get("migration", origin="Adana", start=2024)
+```
+
+| Kimlik | Ne verir | Kırılım sütunları | Yıllar |
+|---|---|---|---|
+| `migration` | iki il arasında göç edenler: `migrants` | `origin_code`, `origin`, `destination_code`, `destination` | 2008 – 2025 |
+| `migration_summary` | `inflow`, `outflow`, `net`, `net_migration_rate` (binde) | — | 2008 – 2025, iller de |
+| `migration_reasons` | `count` | `direction` (`in`, `out`), `reason` | 2018 – 2025, iller de |
+| `migration_reasons_by_education` | `count` | `education`, `reason` | 2018 – 2024, yalnızca Türkiye |
+| `migration_reasons_by_age` | `total`, `male`, `female` | `age_group`, `reason` | 2018 – 2024, yalnızca Türkiye |
+| `international_migration` | `inflow`, `outflow`, ikisi de cinsiyete göre | — | 2016 – 2024, iller de |
+| `international_migration_by_country` | `total`, `male`, `female` | `direction` (`in`, `out`), `citizenship` | 2016 – 2024, yalnızca Türkiye |
+
+- `migration` filtreleri: `origin=` ve `destination=` (il adı, plaka kodu ya da liste). Tek bir `year=` ile `format="matrix"`, 81 × 81 bir çıkış-varış tablosu verir.
+- `reason` değerleri: `total`, `job_transfer`, `new_job`, `education`, `family`, `better_housing`, `family_dependent`, `return`, `health_care`, `home_purchase`, `retirement`, `other`, `unknown`.
+- `migration_summary`'de Türkiye satırında `inflow = outflow` ve `net = 0` olur: Türkiye içinde bir ilden ayrılan herkes başka bir ile varır.
+
+## İsimler
+
+```python
+tuik.get("baby_names", sex="female", start=2024)
+```
+
+| Kimlik | Ne verir | Kırılım sütunları | Yıllar |
+|---|---|---|---|
+| `baby_names` | yeni doğanlara en çok verilen isimler: `rank`, `name`, `count` | `sex` | 2018 – 2025, iller de |
+| `common_names` | bütün nüfusta en yaygın isimler: `rank`, `name`, `count` | `sex` | 2018 – 2025, iller de |
+| `common_surnames` | en yaygın soyadları: `rank`, `surname`, `count` | — | 2018 – 2025, iller de |
+
+- `sex=`: `"male"` ya da `"female"` (`"erkek"` ve `"kadın"` da olur); verilmezse ikisi de gelir.
+- TÜİK her yer, yıl ve cinsiyet için yalnızca ilk 30 sırayı yayımlar. Sayısı eşit isimler aynı sırayı paylaşır; bu yüzden bir grupta 30'dan birkaç fazla ya da eksik satır olabilir.
+- `name_upper` / `surname_upper`, TÜİK'in büyük harfli yazımıdır; başka kaynaklarla birleştirmede işe yarar.
+- İlk çağrı her yıl ve cinsiyet için ayrı bir tablo indirir (aralarında yaklaşık bir saniye); sonraki çağrılar önbellekten okur.
+
+## Fiyatlar ve işgücü
+
+Bu ikisi ücretsiz bir TÜİK API anahtarı ister; bkz. [API anahtarı](api-key.md).
+
+```python
+tuik.get("inflation", start="2025-01")
+```
+
+| Kimlik | Ne verir | Yıllar |
+|---|---|---|
+| `inflation` | aylık `date`, `cpi` (tüketici fiyat endeksi, 2025=100), `monthly_change`, `ytd_change`, `annual_change`, `annual_avg_change` (yüzde, yayımlandığı gibi) | 2005-01'den bugüne, yalnızca Türkiye |
+| `unemployment` | aylık `date`, `unemployment_rate`, `employment_rate`, `participation_rate` (yüzde, 15+ yaş), hepsinin mevsimsellikten arındırılmışı da (`_sa`), ve `labour_force`, `employed`, `unemployed` (bin kişi) | 2005-01'den bugüne, yalnızca Türkiye |
+
+- İkisinde de `date` sütunu var; tek bir `merge(on="date")` ile birleşirler.
+- TÜİK, TÜFE'yi Ocak 2026'da 2025=100 tabanına taşıdı; önceki aylar TÜİK'in zincirlenmiş geriye dönük serisidir. Hanehalkı İşgücü Araştırması'nın yöntemi 2021'de değişti; 2021 öncesiyle karşılaştırırken dikkatli olun. İki not da `df.attrs["notes"]` içindedir.
+
+## Eğitim ve konut
+
+```python
+tuik.get("education", province="all", start=2024)
+```
+
+| Kimlik | Ne verir | Kırılım sütunları | Yıllar |
+|---|---|---|---|
+| `education` | `total`, `male`, `female` ve her cinsiyetin kendi toplamı içindeki payı (`male_pct`, `female_pct`), 6 ve üstü yaş | `education` (`total`, `illiterate`, `literate_no_school`, `primary_school`, `primary_education`, `lower_secondary`, `upper_secondary`, `higher_education`, `masters_or_higher`, `unknown`) | 2008 – 2025, iller de |
+| `dwellings` | mülkiyet durumuna (`tenure_owner`, `tenure_tenant`, …), oda sayısına, ısınma türüne ve yakıta göre hane sayıları; `mean_rooms`, `rooms_per_person` | — | 2021 sayımı, iller de |
+| `dwelling_facilities` | olanağı konutun `inside` (içinde), `outside` (dışında) olan ya da hiç olmayan (`none`) haneler ve `total` | `facility` (`piped_water`, `toilet`, `bathroom`) | 2021 sayımı, iller de |
+| `buildings` | binanın yapım yılına (`built_1980_or_earlier`, …) ve kat sayısına (`floors_1` … `floors_6_or_more`) göre hane sayıları, `mean_floors` | — | 2021 sayımı, iller de |
+
+## Haritalar ve iller
+
+```python
+tuik.province_shapes().merge(tuik.get("migration_summary", province="all", start=2025))
+```
+
+| Kimlik | Ne verir |
+|---|---|
+| `provinces` | 81 il: `code` (plaka kodu), `name`, `name_upper` (TÜİK yazımı), `nuts1`, `nuts2`, `nuts3` |
+| `province_shapes` | il sınırları, geopandas `GeoDataFrame` olarak: `province_code`, `province`, `nuts1`–`nuts3`, `geometry` (WGS 84). `pip install "tuik[geo]"` gerekir. |
+
+- `province_shapes()`, il düzeyindeki her tabloyla aynı `province_code` ve `province` sütunlarını taşır; harita tek bir `merge` uzaklıktadır. Ardından `.plot("net_migration_rate")` haritayı çizer (örneği: [`examples/net_migration_map.py`](https://github.com/ardaggec17-byte/tuik/blob/main/examples/net_migration_map.py)). `.explore()` notebook'ta etkileşimli harita verir (`pip install folium mapclassify` gerekir).
+- Sınır dosyası ilk kullanımda TÜİK'in coğrafi portalından (cip.tuik.gov.tr) indirilir ve önbelleğe alınır; pakete gömülü değildir. Yalnızca bugünkü 81 ilin sınırları vardır.
+- İl argümanları her yerde yaygın kısa ve eski adları da tanır: Afyon, Antep, Urfa, Maraş, K.Maraş, İçel ve Elaziz.

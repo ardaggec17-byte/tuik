@@ -1,7 +1,7 @@
-"""Write the dataset catalog table of README.md and README.tr.md from registry.csv.
+"""Write the dataset catalog table of the READMEs and the site from registry.csv.
 
 Run ``python scripts/catalog_table.py`` after editing ``src/tuik/data/registry.csv``;
-``tests/test_readme_catalog.py`` fails while the READMEs are out of date.
+``tests/test_readme_catalog.py`` fails while any of them is out of date.
 """
 
 from __future__ import annotations
@@ -21,7 +21,7 @@ _TEXT = {
         "country": "Türkiye",
         "province": "provinces",
         "title": "title_en",
-        "file": "README.md",
+        "files": ("README.md", "docs/en/datasets.md"),
     },
     "tr": {
         "head": "| id | Veri | Sıklık | Düzey | Yıllar |",
@@ -30,7 +30,7 @@ _TEXT = {
         "country": "Türkiye",
         "province": "il",
         "title": "title_tr",
-        "file": "README.tr.md",
+        "files": ("README.tr.md", "docs/tr/datasets.md"),
     },
 }
 
@@ -52,17 +52,18 @@ def render(lang: str) -> str:
 
 
 def section(text: str) -> str:
-    """The part of a README between the catalog markers."""
+    """The part of a page between the catalog markers."""
     return text.split(START, 1)[1].split(END, 1)[0].strip()
 
 
 def main() -> None:
     for lang, t in _TEXT.items():
-        path = ROOT / t["file"]
-        text = path.read_text(encoding="utf-8")
-        before, rest = text.split(START, 1)
-        after = rest.split(END, 1)[1]
-        path.write_text(f"{before}{START}\n{render(lang)}\n{END}{after}", encoding="utf-8")
+        for file in t["files"]:
+            path = ROOT / file
+            text = path.read_text(encoding="utf-8")
+            before, rest = text.split(START, 1)
+            after = rest.split(END, 1)[1]
+            path.write_text(f"{before}{START}\n{render(lang)}\n{END}{after}", encoding="utf-8")
 
 
 if __name__ == "__main__":

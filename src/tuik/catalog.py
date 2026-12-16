@@ -44,9 +44,9 @@ def datasets() -> pd.DataFrame:
 
     Columns: ``name`` (TÜİK name, e.g. ``"CanliDogum"``), ``title_tr`` (Turkish
     title), ``topic``, ``function`` (named ``tuik`` function that wraps it, else
-    ``<NA>``), ``supported`` (whether :func:`dataset` can fetch it) and ``page``.
+    ``<NA>``), ``supported`` (whether ``dataset()`` can fetch it) and ``page``.
 
-    Deprecated: use :func:`tuik.search` to list datasets and :func:`tuik.get` to
+    Deprecated: use ``tuik.search()`` to list datasets and ``tuik.get()`` to
     download them.
     """
     warnings.warn(
@@ -68,12 +68,12 @@ def dataset(
 ) -> pd.DataFrame:
     """Fetch one supported dataset as a tidy table.
 
-    ``name`` is a TÜİK dataset name from :func:`datasets` (case and spaces are
+    ``name`` is a TÜİK dataset name from ``datasets()`` (case and spaces are
     ignored). ``province`` is ``None`` for Türkiye, ``"all"`` for every province,
     or a province name/plate code (or a list of them). ``year`` filters years.
     Datasets that need extra filters are not supported by ``dataset()``.
 
-    Deprecated: use :func:`tuik.get` with an id from :func:`tuik.search`; it covers
+    Deprecated: use ``tuik.get()`` with an id from ``tuik.search()``; it covers
     these tables and more, with tidy English column names and checks.
 
     Value columns are nullable: ``Int64`` for counts, ``Float64`` for rates and

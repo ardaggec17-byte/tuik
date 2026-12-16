@@ -317,7 +317,7 @@ def common_names(
 ) -> pd.DataFrame:
     """Most common first names of the whole population (top 30 ranks, ties included).
 
-    Arguments and columns as in :func:`baby_names`.
+    Arguments and columns as in ``baby_names()``.
     """
     return _names("common", sex, province, year, refresh)
 

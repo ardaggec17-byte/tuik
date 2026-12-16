@@ -65,7 +65,7 @@ def resolve(name: str) -> Callable[..., pd.DataFrame]:
 def get(name: str, /, **kwargs: Any) -> pd.DataFrame:
     """Download dataset ``name`` from the catalog as a tidy, validated table.
 
-    ``name`` is an id shown by :func:`tuik.search` (e.g. ``"inflation"``); it is never
+    ``name`` is an id shown by ``tuik.search()`` (e.g. ``"inflation"``); it is never
     guessed: an unknown id raises ``ValueError`` and nothing is downloaded. Keyword
     arguments go to the dataset's own function, e.g. ``start``/``end`` (date range),
     ``province``, ``save="file.xlsx"`` and filters such as ``sex="female"``.

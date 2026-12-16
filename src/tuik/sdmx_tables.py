@@ -60,12 +60,12 @@ def sdmx_table(
     of the period), a label column and a ``_code`` column for every dimension that
     varies, ``is_total`` (the row is a total of other rows in the table), ``value``
     and ``status``. Dimensions with a single value are listed in
-    ``df.attrs["constant"]``. Find ids with :func:`tuik.search`.
+    ``df.attrs["constant"]``. Find ids with ``tuik.search()``.
 
     ``filters`` downloads only some rows: ``{"alici_ortam": "Deniz"}`` or
     ``{"UNIT_MEASURE": ["PT"]}``. Keys are column names (Turkish or English) or
     dimension ids; values are codes or labels, alone or in a list. See what a table
-    holds with :func:`tuik.sdmx_info`. ``lang="en"`` gives English labels and
+    holds with ``tuik.sdmx_info()``. ``lang="en"`` gives English labels and
     column names. ``progress=False`` hides the progress line of long downloads.
 
     Needs your own free TÜİK API key in ``TUIK_API_KEY``. The table is cached for 7
@@ -189,7 +189,7 @@ def sdmx_info(dataflow: str, *, lang: str = "tr", refresh: bool = False) -> pd.D
     """What one of TÜİK's SDMX tables holds, without downloading its data.
 
     Returns one row per code the table uses: ``column`` (the column name in
-    :func:`tuik.get`), ``dimension`` (the SDMX id), ``dimension_name``, ``code``,
+    ``tuik.get()``), ``dimension`` (the SDMX id), ``dimension_name``, ``code``,
     ``label`` and ``is_total`` (``get()`` marks the code as a total). Dimensions with
     one code are listed too, and in ``attrs["constant"]``: ``get()`` leaves them out
     of its columns. ``attrs`` also holds the titles, versions and ``periods`` (first

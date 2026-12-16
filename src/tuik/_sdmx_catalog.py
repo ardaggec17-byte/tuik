@@ -1,6 +1,6 @@
 """The list of TÜİK's SDMX tables (dataflows): metadata only, never data.
 
-The package brings a list; :func:`update_catalog` downloads today's from TÜİK and keeps
+The package brings a list; ``update_catalog()`` downloads today's from TÜİK and keeps
 it in the cache, where this version of tuik uses it instead. Refresh the bundled list
 with ``python scripts/update_sdmx_catalog.py``.
 """

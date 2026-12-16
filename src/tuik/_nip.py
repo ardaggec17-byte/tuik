@@ -415,7 +415,7 @@ def merge(frames: list[pd.DataFrame]) -> pd.DataFrame:
     """Outer-join frames on ``(year, level, province)``.
 
     ``province_code`` is the first non-missing code across the inputs; value
-    columns must not overlap. Row order is unspecified (see :func:`finalize`).
+    columns must not overlap. Row order is unspecified (see ``finalize()``).
     """
     if not frames:
         raise ValueError("merge() needs at least one frame")

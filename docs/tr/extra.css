@@ -1,0 +1,4 @@
+/* dataset ids stay on one line on phones; the table scrolls */
+.md-typeset td:first-child code {
+  white-space: nowrap;
+}

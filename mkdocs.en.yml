@@ -1,0 +1,89 @@
+# English site, under /en/. The Turkish one is mkdocs.yml.
+# Build both with: python scripts/build_docs.py
+site_name: tuik
+site_description: Turkish official statistics in one line of Python
+site_url: https://ardaggec17-byte.github.io/tuik/en/
+repo_url: https://github.com/ardaggec17-byte/tuik
+repo_name: ardaggec17-byte/tuik
+docs_dir: docs/en
+site_dir: site/tuik/en
+nav:
+  - Home: index.md
+  - Getting started:
+      - Install: install.md
+      - Quick start: quickstart.md
+      - API key: api-key.md
+  - Data:
+      - Datasets: datasets.md
+      - SDMX tables: sdmx.md
+      - Quality, revisions, bulk download: checks.md
+  - Examples: recipes.md
+  - Questions: faq.md
+  - Reference:
+      - Functions: reference.md
+      - Data notes and citing: notes.md
+      - Changelog: changelog.md
+theme:
+  name: material
+  language: en
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - content.code.copy
+    - search.highlight
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: red
+      toggle:
+        icon: lucide/sun
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: red
+      toggle:
+        icon: lucide/moon
+        name: Switch to light mode
+extra:
+  alternate:
+    - name: Türkçe
+      link: /tuik/tr/
+      lang: tr
+    - name: English
+      link: /tuik/en/
+      lang: en
+extra_css:
+  - extra.css
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+      slugify: !!python/object/apply:pymdownx.slugs.slugify
+        kwds:
+          case: lower
+  - pymdownx.details
+  - pymdownx.highlight
+  - pymdownx.snippets:
+      base_path: ["."]
+      check_paths: true
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+plugins:
+  - search
+  - mkdocstrings:
+      handlers:
+        python:
+          paths: [src]
+          options:
+            heading_level: 3
+            show_root_heading: true
+            show_root_full_path: false
+            show_source: false
+            show_signature_annotations: false
+            separate_signature: true
