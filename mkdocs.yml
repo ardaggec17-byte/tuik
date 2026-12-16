@@ -19,7 +19,7 @@ nav:
       - Kalite, revizyon, toplu indirme: checks.md
   - Örnekler: recipes.md
   - Sık sorulanlar: faq.md
-  - Başvuru:
+  - Referans:
       - Fonksiyonlar: reference.md
       - Veri notları ve atıf: notes.md
       - Sürüm notları: changelog.md
