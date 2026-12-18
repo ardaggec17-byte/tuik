@@ -3,6 +3,11 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Changed
+- The package description and the text of `tuik.cite()` no longer name only population, migration and vital statistics; the package covers much more.
+
 ## [1.0.0] - 2026-12-16
 
 The names are now stable: code written for 1.0 keeps working in every 1.x version.

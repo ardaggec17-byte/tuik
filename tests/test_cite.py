@@ -15,9 +15,7 @@ def test_cite_package() -> None:
     assert "tuik" in text
     assert tuik.__version__ in text
     assert REPO in text
-    assert (
-        "Unofficial Python client for TÜİK population, migration and vital statistics data" in text
-    )
+    assert "Unofficial Python client for TÜİK (Turkish Statistical Institute) data" in text
 
 
 def test_cite_with_df() -> None:
